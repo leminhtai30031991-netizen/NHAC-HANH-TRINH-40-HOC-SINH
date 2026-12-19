@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đề Kiểm Tra Cuối Học Kì I - Toán Lớp 5 (Đề số 1)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Tone.js & Confetti -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #eef2ff 0%, #e0f2fe 50%, #fef9c3 100%);
+            min-height: 100vh;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Quicksand', sans-serif;
+        }
+        .bubble-btn {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.14);
+        }
+        .bubble-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.16);
+        }
+        .bubble-btn:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.14);
+        }
+        .card-shadow {
+            box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.12), 0 8px 10px -6px rgba(79, 70, 229, 0.08);
+        }
+        /* Fraction styling */
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 3px;
+            font-size: 0.9em;
+            line-height: 1.05;
+        }
+        .frac > span:first-child {
+            border-bottom: 1.5px solid currentColor;
+            padding: 0 3px;
+        }
+        .frac > span:last-child {
+            padding: 0 3px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 pb-12">
+
+    <!-- STICKY HEADER -->
+    <header class="bg-white/95 backdrop-blur-md border-b-2 border-indigo-200 sticky top-0 z-40 px-4 py-3 shadow-sm">
+        <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 to-sky-500 text-white flex items-center justify-center text-xl shadow-md">
+                    <i class="fa-solid fa-calculator"></i>
+                </div>
+                <div>
+                    <h1 class="font-display font-extrabold text-base sm:text-xl text-indigo-950 leading-tight">
+                        ĐỀ KIỂM TRA ĐỊNH KÌ CUỐI HỌC KÌ I – TOÁN 5
+                    </h1>
+                    <p class="text-xs font-bold text-indigo-600">Đề số 1 • Năm học 2026 – 2027</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Sound Toggle -->
+                <button onclick="toggleSound()" class="bubble-btn w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center" title="Bật/Tắt âm thanh">
+                    <i id="soundIcon" class="fa-solid fa-volume-high text-indigo-600"></i>
+                </button>
+
+                <!-- Live Score -->
+                <div class="bg-gradient-to-r from-amber-400 to-orange-500 text-white px-4 py-1.5 rounded-2xl font-extrabold flex items-center gap-2 shadow-sm text-sm">
+                    <i class="fa-solid fa-star text-yellow-100"></i>
+                    <span id="headerScore">0.0 / 10 điểm</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="max-w-5xl mx-auto px-4 pt-6 space-y-6">
+
+        <!-- RESULT BANNER (HIDDEN UNTIL SUBMITTED) -->
+        <section id="resultSummaryCard" class="hidden bg-white rounded-3xl p-6 sm:p-8 card-shadow border-2 border-emerald-300 text-center space-y-5">
+            <div class="w-20 h-20 rounded-full bg-gradient-to-tr from-yellow-400 to-amber-500 text-white flex items-center justify-center text-4xl mx-auto shadow-lg animate-bounce">
+                <i class="fa-solid fa-award"></i>
+            </div>
+            <div>
+                <span class="px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-extrabold text-xs uppercase">Kết quả bài kiểm tra Toán 5 – Đề 1</span>
+                <h2 id="resFinalTitle" class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-2">Tổng điểm: 10.0 / 10 điểm</h2>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 max-w-xl mx-auto bg-indigo-50/80 p-4 rounded-2xl border border-indigo-200">
+                <div>
+                    <p class="text-xs font-bold text-slate-500">Trắc nghiệm (3đ)</p>
+                    <p id="resMcqScore" class="text-xl font-extrabold text-indigo-700">0.0 / 3.0</p>
+                </div>
+                <div class="border-x border-indigo-200">
+                    <p class="text-xs font-bold text-slate-500">Tự luận (7đ)</p>
+                    <p id="resEssayScore" class="text-xl font-extrabold text-sky-700">0.0 / 7.0</p>
+                </div>
+                <div>
+                    <p class="text-xs font-bold text-slate-500">Xếp loại</p>
+                    <p id="resGradeText" class="text-base font-extrabold text-emerald-600">Hoàn thành tốt ⭐</p>
+                </div>
+            </div>
+
+            <p id="resTeacherComment" class="max-w-2xl mx-auto text-sm font-bold text-slate-700 bg-amber-50 p-4 rounded-2xl border border-amber-200">
+                Nhận xét của giáo viên: Em nắm vững kiến thức về số thập phân, đổi đơn vị đo diện tích và giải toán hình học!
+            </p>
+
+            <div class="flex flex-wrap justify-center gap-3">
+                <button onclick="resetExam()" class="bubble-btn px-5 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm">
+                    <i class="fa-solid fa-rotate-right mr-1.5"></i> Làm lại đề này
+                </button>
+                <a href="#part1" class="bubble-btn px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm">
+                    <i class="fa-solid fa-magnifying-glass mr-1.5"></i> Xem chi tiết lời giải bên dưới
+                </a>
+            </div>
+        </section>
+
+        <!-- PART 1: MULTIPLE CHOICE (3.0 POINTS) -->
+        <section id="part1" class="bg-white rounded-3xl p-6 sm:p-8 card-shadow border-2 border-indigo-100 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-indigo-100 pb-4">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-2xl bg-indigo-600 text-white font-extrabold flex items-center justify-center shadow">I</span>
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-indigo-950">PHẦN TRẮC NGHIỆM (3,0 ĐIỂM)</h2>
+                        <p class="text-xs font-bold text-slate-500">Chọn đáp án đúng nhất cho mỗi câu hỏi (mỗi câu đúng được 0,5 điểm)</p>
+                    </div>
+                </div>
+                <span id="mcqLiveBadge" class="px-3 py-1 rounded-xl bg-indigo-50 text-indigo-700 font-extrabold text-xs border border-indigo-200">
+                    6 câu • 3,0 điểm
+                </span>
+            </div>
+
+            <div id="mcqContainer" class="space-y-5">
+                <!-- Injected by JS -->
+            </div>
+        </section>
+
+        <!-- PART 2: ESSAY / PROBLEM SOLVING (7.0 POINTS) -->
+        <section id="part2" class="bg-white rounded-3xl p-6 sm:p-8 card-shadow border-2 border-sky-100 space-y-7">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-sky-100 pb-4">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-2xl bg-sky-600 text-white font-extrabold flex items-center justify-center shadow">II</span>
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-sky-950">PHẦN TỰ LUẬN (7,0 ĐIỂM)</h2>
+                        <p class="text-xs font-bold text-slate-500">Nhập kết quả tính toán và trình bày bài giải rõ ràng vào các ô tương tác bên dưới</p>
+                    </div>
+                </div>
+                <span class="px-3 py-1 rounded-xl bg-sky-50 text-sky-700 font-extrabold text-xs border border-sky-200">
+                    6 bài • 7,0 điểm
+                </span>
+            </div>
+
+            <!-- BÀI 1: ĐẶT TÍNH RỒI TÍNH (2,0 điểm) -->
+            <div class="p-5 rounded-2xl bg-slate-50/80 border-2 border-slate-200 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="font-extrabold text-base sm:text-lg text-slate-800">
+                        <span class="text-sky-600">Bài 1 (2,0 điểm):</span> Tính kết quả các phép tính sau:
+                    </h3>
+                    <span class="text-xs font-bold text-slate-500">(Mỗi ý đúng 0,5 điểm)</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 flex items-center justify-between gap-3">
+                        <span class="font-extrabold text-base text-slate-700">a) 48,75 + 26,48 =</span>
+                        <input id="b1_a" type="text" placeholder="Nhập kết quả..." class="w-36 px-3 py-2 rounded-xl border-2 border-sky-200 font-extrabold text-right text-indigo-700 focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 flex items-center justify-between gap-3">
+                        <span class="font-extrabold text-base text-slate-700">b) 92,4 − 37,65 =</span>
+                        <input id="b1_b" type="text" placeholder="Nhập kết quả..." class="w-36 px-3 py-2 rounded-xl border-2 border-sky-200 font-extrabold text-right text-indigo-700 focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 flex items-center justify-between gap-3">
+                        <span class="font-extrabold text-base text-slate-700">c) 15,4 × 3,6 =</span>
+                        <input id="b1_c" type="text" placeholder="Nhập kết quả..." class="w-36 px-3 py-2 rounded-xl border-2 border-sky-200 font-extrabold text-right text-indigo-700 focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 flex items-center justify-between gap-3">
+                        <span class="font-extrabold text-base text-slate-700">d) 43,2 : 1,8 =</span>
+                        <input id="b1_d" type="text" placeholder="Nhập kết quả..." class="w-36 px-3 py-2 rounded-xl border-2 border-sky-200 font-extrabold text-right text-indigo-700 focus:outline-none focus:border-indigo-500">
+                    </div>
+                </div>
+
+                <div id="sol_b1" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-sm text-emerald-950 space-y-1">
+                    <p class="font-extrabold text-emerald-700"><i class="fa-solid fa-check-circle mr-1"></i> Đáp án chuẩn Bài 1:</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-bold pt-1">
+                        <div>a) <strong>75,23</strong></div>
+                        <div>b) <strong>54,75</strong></div>
+                        <div>c) <strong>55,44</strong></div>
+                        <div>d) <strong>24</strong></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BÀI 2: ĐỔI ĐƠN VỊ ĐO DIỆN TÍCH (1,0 điểm) -->
+            <div class="p-5 rounded-2xl bg-slate-50/80 border-2 border-slate-200 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="font-extrabold text-base sm:text-lg text-slate-800">
+                        <span class="text-sky-600">Bài 2 (1,0 điểm):</span> Viết số thập phân thích hợp vào chỗ chấm:
+                    </h3>
+                    <span class="text-xs font-bold text-slate-500">(Mỗi ý đúng 0,25 điểm)</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 flex items-center justify-between gap-2">
+                        <span class="font-extrabold text-sm sm:text-base text-slate-700">a) 6 km<sup>2</sup> 35 ha =</span>
+                        <div class="flex items-center gap-1.5">
+                            <input id="b2_a" type="text" placeholder="..." class="w-28 px-3 py-1.5 rounded-xl border-2 border-sky-200 font-extrabold text-right text-indigo-700 focus:outline-none focus:border-indigo-500">
+                            <span class="font-extrabold text-slate-600 text-sm">km<sup>2</sup></span>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 flex items-center justify-between gap-2">
+                        <span class="font-extrabold text-sm sm:text-base text-slate-700">b) 4 ha 850 m<sup>2</sup> =</span>
+                        <div class="flex items-center gap-1.5">
+                            <input id="b2_b" type="text" placeholder="..." class="w-28 px-3 py-1.5 rounded-xl border-2 border-sky-200 font-extrabold text-right text-indigo-700 focus:outline-none focus:border-indigo-500">
+                            <span class="font-extrabold text-slate-600 text-sm">ha</span>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 flex items-center justify-between gap-2">
+                        <span class="font-extrabold text-sm sm:text-base text-slate-700">c) 7 m<sup>2</sup> 9 dm<sup>2</sup> =</span>
+                        <div class="flex items-center gap-1.5">
+                            <input id="b2_c" type="text" placeholder="..." class="w-28 px-3 py-1.5 rounded-xl border-2 border-sky-200 font-extrabold text-right text-indigo-700 focus:outline-none focus:border-indigo-500">
+                            <span class="font-extrabold text-slate-600 text-sm">m<sup>2</sup></span>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 flex items-center justify-between gap-2">
+                        <span class="font-extrabold text-sm sm:text-base text-slate-700">d) 3 200 cm<sup>2</sup> =</span>
+                        <div class="flex items-center gap-1.5">
+                            <input id="b2_d" type="text" placeholder="..." class="w-28 px-3 py-1.5 rounded-xl border-2 border-sky-200 font-extrabold text-right text-indigo-700 focus:outline-none focus:border-indigo-500">
+                            <span class="font-extrabold text-slate-600 text-sm">m<sup>2</sup></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="sol_b2" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-sm text-emerald-950 space-y-1">
+                    <p class="font-extrabold text-emerald-700"><i class="fa-solid fa-check-circle mr-1"></i> Đáp án chuẩn Bài 2:</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 font-bold pt-1">
+                        <div>a) 6 km<sup>2</sup> 35 ha = <strong>6,35</strong> km<sup>2</sup> <span class="text-xs font-normal text-slate-600">(vì 1 km<sup>2</sup> = 100 ha)</span></div>
+                        <div>b) 4 ha 850 m<sup>2</sup> = <strong>4,085</strong> ha <span class="text-xs font-normal text-slate-600">(vì 1 ha = 10 000 m<sup>2</sup>)</span></div>
+                        <div>c) 7 m<sup>2</sup> 9 dm<sup>2</sup> = <strong>7,09</strong> m<sup>2</sup> <span class="text-xs font-normal text-slate-600">(vì 1 m<sup>2</sup> = 100 dm<sup>2</sup>)</span></div>
+                        <div>d) 3 200 cm<sup>2</sup> = <strong>0,32</strong> m<sup>2</sup> <span class="text-xs font-normal text-slate-600">(vì 1 m<sup>2</sup> = 10 000 cm<sup>2</sup>)</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BÀI 3: DIỆN TÍCH HÌNH THANG (1,0 điểm) -->
+            <div class="p-5 rounded-2xl bg-slate-50/80 border-2 border-slate-200 space-y-3">
+                <h3 class="font-extrabold text-base sm:text-lg text-slate-800">
+                    <span class="text-sky-600">Bài 3 (1,0 điểm):</span> Một hình thang có độ dài đáy lớn là 18,5 m, đáy bé là 11,5 m và chiều cao là 8,4 m. Tính diện tích hình thang đó.
+                </h3>
+                <textarea id="b3_work" rows="3" placeholder="Trình bày bài giải của em (lời giải, phép tính, đáp số)..." class="w-full p-3.5 rounded-2xl bg-white border-2 border-sky-200 font-semibold text-sm focus:outline-none focus:border-indigo-500"></textarea>
+                <div class="flex flex-wrap items-center gap-3 bg-white p-3.5 rounded-2xl border border-slate-200">
+                    <span class="font-extrabold text-sm text-indigo-900">Đáp số cuối cùng (m<sup>2</sup>):</span>
+                    <input id="b3_ans" type="text" placeholder="VD: 126" class="w-36 px-3 py-1.5 rounded-xl border-2 border-indigo-300 font-extrabold text-right text-indigo-700 focus:outline-none focus:border-indigo-600">
+                    <span class="font-bold text-sm text-slate-600">m<sup>2</sup></span>
+                </div>
+                <div id="sol_b3" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-sm text-emerald-950 space-y-1">
+                    <p class="font-extrabold text-emerald-700"><i class="fa-solid fa-lightbulb mr-1"></i> Bài giải chuẩn Bài 3:</p>
+                    <p>Diện tích hình thang đó là:</p>
+                    <p class="font-bold">(18,5 + 11,5) × 8,4 : 2 = 30 × 8,4 : 2 = 126 (m<sup>2</sup>)</p>
+                    <p class="font-extrabold">Đáp số: 126 m<sup>2</sup></p>
+                </div>
+            </div>
+
+            <!-- BÀI 4: TỈ SỐ PHẦN TRĂM (1,0 điểm) -->
+            <div class="p-5 rounded-2xl bg-slate-50/80 border-2 border-slate-200 space-y-3">
+                <h3 class="font-extrabold text-base sm:text-lg text-slate-800">
+                    <span class="text-sky-600">Bài 4 (1,0 điểm):</span> Một mảnh vườn dạng hình chữ nhật có chiều dài 24,5 m và chiều rộng 16 m. Người ta dành 35% diện tích mảnh vườn để trồng hoa, phần diện tích còn lại để trồng rau. Tính diện tích phần đất trồng rau.
+                </h3>
+                <textarea id="b4_work" rows="4" placeholder="Trình bày các bước giải của em..." class="w-full p-3.5 rounded-2xl bg-white border-2 border-sky-200 font-semibold text-sm focus:outline-none focus:border-indigo-500"></textarea>
+                <div class="flex flex-wrap items-center gap-3 bg-white p-3.5 rounded-2xl border border-slate-200">
+                    <span class="font-extrabold text-sm text-indigo-900">Đáp số diện tích trồng rau (m<sup>2</sup>):</span>
+                    <input id="b4_ans" type="text" placeholder="VD: 254,8" class="w-36 px-3 py-1.5 rounded-xl border-2 border-indigo-300 font-extrabold text-right text-indigo-700 focus:outline-none focus:border-indigo-600">
+                    <span class="font-bold text-sm text-slate-600">m<sup>2</sup></span>
+                </div>
+                <div id="sol_b4" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-sm text-emerald-950 space-y-1">
+                    <p class="font-extrabold text-emerald-700"><i class="fa-solid fa-lightbulb mr-1"></i> Bài giải chuẩn Bài 4:</p>
+                    <p>Diện tích mảnh vườn hình chữ nhật là: <span class="font-bold">24,5 × 16 = 392 (m<sup>2</sup>)</span></p>
+                    <p>Tỉ số phần trăm diện tích đất trồng rau chiếm là: <span class="font-bold">100% − 35% = 65%</span></p>
+                    <p>Diện tích phần đất trồng rau là: <span class="font-bold">392 × 65 : 100 = 254,8 (m<sup>2</sup>)</span></p>
+                    <p class="font-extrabold">Đáp số: 254,8 m<sup>2</sup></p>
+                </div>
+            </div>
+
+            <!-- BÀI 5: TÍNH BẰNG CÁCH THUẬN TIỆN NHẤT (1,0 điểm) -->
+            <div class="p-5 rounded-2xl bg-slate-50/80 border-2 border-slate-200 space-y-3">
+                <h3 class="font-extrabold text-base sm:text-lg text-slate-800">
+                    <span class="text-sky-600">Bài 5 (1,0 điểm):</span> Tính bằng cách thuận tiện nhất: <span class="text-indigo-700">12,5 × 4,8 + 12,5 × 4,2 + 12,5</span>
+                </h3>
+                <textarea id="b5_work" rows="3" placeholder="Trình bày các bước tính thuận tiện (đặt thừa số chung 12,5)..." class="w-full p-3.5 rounded-2xl bg-white border-2 border-sky-200 font-semibold text-sm focus:outline-none focus:border-indigo-500"></textarea>
+                <div class="flex flex-wrap items-center gap-3 bg-white p-3.5 rounded-2xl border border-slate-200">
+                    <span class="font-extrabold text-sm text-indigo-900">Giá trị biểu thức bằng:</span>
+                    <input id="b5_ans" type="text" placeholder="VD: 125" class="w-36 px-3 py-1.5 rounded-xl border-2 border-indigo-300 font-extrabold text-right text-indigo-700 focus:outline-none focus:border-indigo-600">
+                </div>
+                <div id="sol_b5" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-sm text-emerald-950 space-y-1">
+                    <p class="font-extrabold text-emerald-700"><i class="fa-solid fa-lightbulb mr-1"></i> Cách làm thuận tiện Bài 5:</p>
+                    <p class="font-bold">&nbsp;&nbsp;12,5 × 4,8 + 12,5 × 4,2 + 12,5</p>
+                    <p class="font-bold">= 12,5 × 4,8 + 12,5 × 4,2 + 12,5 × 1</p>
+                    <p class="font-bold">= 12,5 × (4,8 + 4,2 + 1)</p>
+                    <p class="font-bold">= 12,5 × 10 = 125</p>
+                </div>
+            </div>
+
+            <!-- BÀI 6: CHU VI HÌNH TRÒN & BÀI TOÁN THỰC TẾ (1,0 điểm) -->
+            <div class="p-5 rounded-2xl bg-slate-50/80 border-2 border-slate-200 space-y-3">
+                <h3 class="font-extrabold text-base sm:text-lg text-slate-800">
+                    <span class="text-sky-600">Bài 6 (1,0 điểm):</span> Bác Năm làm một bồn hoa hình tròn có bán kính 1,5 m ở giữa sân trường. Xung quanh mép bồn hoa, bác dự định xếp các viên gạch trang trí có chiều dài mỗi viên là 0,3 m (khoảng cách giữa các viên gạch không đáng kể). Hỏi bác Năm cần chuẩn bị ít nhất bao nhiêu viên gạch như thế để xếp kín vòng quanh bồn hoa?
+                </h3>
+                <textarea id="b6_work" rows="4" placeholder="Trình bày bài giải (tính chu vi bồn hoa rồi tính số viên gạch)..." class="w-full p-3.5 rounded-2xl bg-white border-2 border-sky-200 font-semibold text-sm focus:outline-none focus:border-indigo-500"></textarea>
+                <div class="flex flex-wrap items-center gap-3 bg-white p-3.5 rounded-2xl border border-slate-200">
+                    <span class="font-extrabold text-sm text-indigo-900">Số viên gạch ít nhất cần chuẩn bị:</span>
+                    <input id="b6_ans" type="text" placeholder="VD: 32" class="w-36 px-3 py-1.5 rounded-xl border-2 border-indigo-300 font-extrabold text-right text-indigo-700 focus:outline-none focus:border-indigo-600">
+                    <span class="font-bold text-sm text-slate-600">viên gạch</span>
+                </div>
+                <div id="sol_b6" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-sm text-emerald-950 space-y-1">
+                    <p class="font-extrabold text-emerald-700"><i class="fa-solid fa-lightbulb mr-1"></i> Bài giải chuẩn Bài 6:</p>
+                    <p>Chu vi của bồn hoa hình tròn là: <span class="font-bold">1,5 × 2 × 3,14 = 9,42 (m)</span></p>
+                    <p>Ta có: <span class="font-bold">9,42 : 0,3 = 31,4 (viên)</span></p>
+                    <p>Vì số viên gạch phải là số tự nhiên và cần xếp kín vòng quanh bồn hoa nên bác Năm cần chuẩn bị ít nhất <span class="font-bold">32</span> viên gạch.</p>
+                    <p class="font-extrabold">Đáp số: 32 viên gạch</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SUBMIT BUTTON BAR -->
+        <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
+            <button id="submitAllBtn" onclick="submitFullMathExam()" class="bubble-btn px-8 py-4 rounded-3xl bg-gradient-to-r from-emerald-500 via-teal-500 to-sky-600 text-white font-extrabold text-base sm:text-lg shadow-xl flex items-center gap-3">
+                <i class="fa-solid fa-paper-plane"></i>
+                <span>NỘP BÀI & TỔNG KẾT ĐIỂM</span>
+            </button>
+        </div>
+
+    </main>
+
+    <script>
+        // ============================================================
+        // DỮ LIỆU 6 CÂU TRẮC NGHIỆM (3,0 ĐIỂM)
+        // ============================================================
+        const MCQ_QUESTIONS = [
+            {
+                id: "q1",
+                num: "Câu 1 (0,5 điểm)",
+                prompt: "Số thập phân gồm hai mươi lăm đơn vị, bốn phần trăm và bảy phần nghìn được viết là:",
+                options: [
+                    "A. 25,47",
+                    "B. 25,047",
+                    "C. 25,407",
+                    "D. 250,47"
+                ],
+                correct: 1,
+                explanation: "Phần nguyên là 25; phần thập phân có 0 phần mười, 4 phần trăm, 7 phần nghìn → viết là 25,047."
+            },
+            {
+                id: "q2",
+                num: "Câu 2 (0,5 điểm)",
+                prompt: "Chữ số 6 trong số thập phân 148,269 có giá trị là:",
+                options: [
+                    "A. 60",
+                    `B. <span class="frac"><span>6</span><span>10</span></span>`,
+                    `C. <span class="frac"><span>6</span><span>100</span></span>`,
+                    `D. <span class="frac"><span>6</span><span>1000</span></span>`
+                ],
+                correct: 2,
+                explanation: "Trong số 148,269, chữ số 6 đứng ở hàng phần trăm nên có giá trị là 6/100."
+            },
+            {
+                id: "q3",
+                num: "Câu 3 (0,5 điểm)",
+                prompt: "Trong các số thập phân sau: 42,58 ; 42,85 ; 42,508 ; 42,085, số thập phân lớn nhất là:",
+                options: [
+                    "A. 42,58",
+                    "B. 42,85",
+                    "C. 42,508",
+                    "D. 42,085"
+                ],
+                correct: 1,
+                explanation: "Cả 4 số đều có phần nguyên là 42. So sánh hàng phần mười: 8 > 5 > 0 nên 42,85 là số lớn nhất."
+            },
+            {
+                id: "q4",
+                num: "Câu 4 (0,5 điểm)",
+                prompt: "Làm tròn số thập phân 36,472 đến hàng phần mười ta được số:",
+                options: [
+                    "A. 36,4",
+                    "B. 36,5",
+                    "C. 36,47",
+                    "D. 37,0"
+                ],
+                correct: 1,
+                explanation: "Chữ số hàng phần trăm là 7 (lớn hơn 5) nên khi làm tròn đến hàng phần mười ta cộng thêm 1 vào 4 được 36,5."
+            },
+            {
+                id: "q5",
+                num: "Câu 5 (0,5 điểm)",
+                prompt: "Diện tích của một khu bảo tồn thiên nhiên khoảng 450 ha. Nếu viết số đo diện tích khu bảo tồn đó theo đơn vị ki-lô-mét vuông thì được:",
+                options: [
+                    "A. 4,5 km²",
+                    "B. 45 km²",
+                    "C. 0,45 km²",
+                    "D. 45 000 km²"
+                ],
+                correct: 0,
+                explanation: "Vì 1 km² = 100 ha nên 450 ha = 450 : 100 = 4,5 km²."
+            },
+            {
+                id: "q6",
+                num: "Câu 6 (0,5 điểm)",
+                prompt: "Một hình tam giác có độ dài đáy là 12 cm và chiều cao tương ứng là 7,5 cm. Diện tích của hình tam giác đó là:",
+                options: [
+                    "A. 90 cm²",
+                    "B. 45 cm²",
+                    "C. 19,5 cm²",
+                    "D. 45 cm"
+                ],
+                correct: 1,
+                explanation: "Diện tích tam giác = (12 × 7,5) : 2 = 90 : 2 = 45 (cm²). Lưu ý đơn vị diện tích là cm²."
+            }
+        ];
+
+        // ============================================================
+        // TRẠNG THÁI & ÂM THANH
+        // ============================================================
+        let mcqAnswers = {}; // { qIdx: optIdx }
+        let isSubmitted = false;
+        let soundOn = true;
+        let synth = null;
+
+        function playSfx(type) {
+            if (!soundOn) return;
+            try {
+                if (!synth && typeof Tone !== 'undefined') {
+                    synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                }
+                if (Tone.context.state !== 'running') Tone.start();
+                const now = Tone.now();
+                if (type === 'click') synth.triggerAttackRelease("C5", "32n", now);
+                if (type === 'win') {
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("E5", "16n", now + 0.1);
+                    synth.triggerAttackRelease("G5", "16n", now + 0.2);
+                    synth.triggerAttackRelease("C6", "4n", now + 0.3);
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundOn = !soundOn;
+            document.getElementById('soundIcon').className = soundOn
+                ? 'fa-solid fa-volume-high text-indigo-600'
+                : 'fa-solid fa-volume-xmark text-slate-400';
+        }
+
+        // ============================================================
+        // RENDER PHẦN TRẮC NGHIỆM
+        // ============================================================
+        function renderMCQ() {
+            const container = document.getElementById('mcqContainer');
+            container.innerHTML = '';
+
+            MCQ_QUESTIONS.forEach((q, qIdx) => {
+                const chosen = mcqAnswers[qIdx];
+                const card = document.createElement('div');
+                card.className = 'p-5 rounded-2xl bg-slate-50/80 border-2 border-slate-200 space-y-3';
+
+                let optionsHtml = '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">';
+                q.options.forEach((opt, oIdx) => {
+                    const isSelected = chosen === oIdx;
+                    const isRight = q.correct === oIdx;
+                    let btnStyle = 'bg-white hover:bg-indigo-50 border-slate-200 text-slate-800';
+                    let icon = '<i class="fa-regular fa-circle text-slate-400"></i>';
+
+                    if (isSubmitted) {
+                        if (isRight) {
+                            btnStyle = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-extrabold';
+                            icon = '<i class="fa-solid fa-circle-check text-emerald-600"></i>';
+                        } else if (isSelected && !isRight) {
+                            btnStyle = 'bg-rose-50 border-rose-400 text-rose-900';
+                            icon = '<i class="fa-solid fa-circle-xmark text-rose-500"></i>';
+                        }
+                    } else if (isSelected) {
+                        btnStyle = 'bg-indigo-100 border-indigo-500 text-indigo-950 font-extrabold shadow-sm';
+                        icon = '<i class="fa-solid fa-circle-dot text-indigo-600"></i>';
+                    }
+
+                    optionsHtml += `
+                        <button type="button" ${isSubmitted ? 'disabled' : ''} onclick="selectMcq(${qIdx}, ${oIdx})"
+                            class="p-3.5 rounded-xl border-2 text-left font-bold text-sm sm:text-base flex items-center gap-3 transition-all ${btnStyle}">
+                            <span class="shrink-0 text-lg">${icon}</span>
+                            <span>${opt}</span>
+                        </button>
+                    `;
+                });
+                optionsHtml += '</div>';
+
+                let expHtml = '';
+                if (isSubmitted) {
+                    const gotPoint = chosen === q.correct;
+                    expHtml = `
+                        <div class="mt-2 p-3 rounded-xl ${gotPoint ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-amber-50 border border-amber-200 text-amber-950'} text-xs sm:text-sm">
+                            <span class="font-extrabold">${gotPoint ? '✓ Đúng (+0,5đ):' : '✗ Chưa đúng (0đ):'}</span> ${q.explanation}
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <h3 class="font-extrabold text-sm sm:text-base text-slate-800">
+                        <span class="text-indigo-600">${q.num}:</span> ${q.prompt}
+                    </h3>
+                    ${optionsHtml}
+                    ${expHtml}
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function selectMcq(qIdx, oIdx) {
+            if (isSubmitted) return;
+            playSfx('click');
+            mcqAnswers[qIdx] = oIdx;
+            renderMCQ();
+        }
+
+        // ============================================================
+        // CHUẨN HÓA SỐ THẬP PHÂN ĐỂ CHẤM CHÍNH XÁC (VD: "75,23" == "75.23")
+        // ============================================================
+        function parseVnNumber(str) {
+            if (!str) return NaN;
+            const cleaned = str.toString().trim().replace(/\s+/g, '').replace(',', '.');
+            return parseFloat(cleaned);
+        }
+
+        function isNumEqual(userStr, targetNum, tolerance = 0.001) {
+            const val = parseVnNumber(userStr);
+            if (isNaN(val)) return false;
+            return Math.abs(val - targetNum) <= tolerance;
+        }
+
+        function styleInputField(el, isCorrect) {
+            el.disabled = true;
+            el.classList.remove('border-sky-200', 'border-indigo-300');
+            if (isCorrect) {
+                el.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-800');
+            } else {
+                el.classList.add('border-rose-400', 'bg-rose-50', 'text-rose-800');
+            }
+        }
+
+        // ============================================================
+        // NỘP BÀI, CHẤM ĐIỂM TOÀN BÀI & ĐỒNG BỘ IFRAME
+        // ============================================================
+        function submitFullMathExam() {
+            if (isSubmitted) return;
+            isSubmitted = true;
+            playSfx('win');
+
+            // 1. Chấm Trắc nghiệm (6 câu x 0.5 = 3.0 điểm)
+            let mcqScore = 0;
+            MCQ_QUESTIONS.forEach((q, idx) => {
+                if (mcqAnswers[idx] === q.correct) {
+                    mcqScore += 0.5;
+                }
+            });
+            renderMCQ();
+
+            // 2. Chấm Tự luận (7.0 điểm)
+            let essayScore = 0;
+
+            // Bài 1 (2.0đ - 4 ý x 0.5đ)
+            const b1Checks = [
+                { id: 'b1_a', ans: 75.23 },
+                { id: 'b1_b', ans: 54.75 },
+                { id: 'b1_c', ans: 55.44 },
+                { id: 'b1_d', ans: 24 }
+            ];
+            b1Checks.forEach(item => {
+                const el = document.getElementById(item.id);
+                const ok = isNumEqual(el.value, item.ans);
+                if (ok) essayScore += 0.5;
+                styleInputField(el, ok);
+            });
+            document.getElementById('sol_b1').classList.remove('hidden');
+
+            // Bài 2 (1.0đ - 4 ý x 0.25đ)
+            const b2Checks = [
+                { id: 'b2_a', ans: 6.35 },
+                { id: 'b2_b', ans: 4.085 },
+                { id: 'b2_c', ans: 7.09 },
+                { id: 'b2_d', ans: 0.32 }
+            ];
+            b2Checks.forEach(item => {
+                const el = document.getElementById(item.id);
+                const ok = isNumEqual(el.value, item.ans);
+                if (ok) essayScore += 0.25;
+                styleInputField(el, ok);
+            });
+            document.getElementById('sol_b2').classList.remove('hidden');
+
+            // Bài 3 (1.0đ: đáp số 126 -> 0.75đ, có trình bày lời giải -> +0.25đ)
+            const b3AnsEl = document.getElementById('b3_ans');
+            const b3WorkEl = document.getElementById('b3_work');
+            const ok3 = isNumEqual(b3AnsEl.value, 126);
+            if (ok3) essayScore += (b3WorkEl.value.trim().length >= 10 ? 1.0 : 0.75);
+            else if (b3WorkEl.value.includes('18,5') && b3WorkEl.value.includes('11,5')) essayScore += 0.25;
+            styleInputField(b3AnsEl, ok3);
+            b3WorkEl.disabled = true;
+            document.getElementById('sol_b3').classList.remove('hidden');
+
+            // Bài 4 (1.0đ: đáp số 254,8)
+            const b4AnsEl = document.getElementById('b4_ans');
+            const b4WorkEl = document.getElementById('b4_work');
+            const ok4 = isNumEqual(b4AnsEl.value, 254.8);
+            if (ok4) essayScore += (b4WorkEl.value.trim().length >= 12 ? 1.0 : 0.75);
+            else if (b4WorkEl.value.includes('392')) essayScore += 0.25;
+            styleInputField(b4AnsEl, ok4);
+            b4WorkEl.disabled = true;
+            document.getElementById('sol_b4').classList.remove('hidden');
+
+            // Bài 5 (1.0đ: giá trị 125)
+            const b5AnsEl = document.getElementById('b5_ans');
+            const b5WorkEl = document.getElementById('b5_work');
+            const ok5 = isNumEqual(b5AnsEl.value, 125);
+            if (ok5) essayScore += (b5WorkEl.value.includes('10') || b5WorkEl.value.includes('4,8') ? 1.0 : 0.75);
+            styleInputField(b5AnsEl, ok5);
+            b5WorkEl.disabled = true;
+            document.getElementById('sol_b5').classList.remove('hidden');
+
+            // Bài 6 (1.0đ: số viên gạch 32)
+            const b6AnsEl = document.getElementById('b6_ans');
+            const b6WorkEl = document.getElementById('b6_work');
+            const ok6 = isNumEqual(b6AnsEl.value, 32);
+            if (ok6) essayScore += (b6WorkEl.value.trim().length >= 12 ? 1.0 : 0.75);
+            else if (b6WorkEl.value.includes('9,42')) essayScore += 0.25;
+            styleInputField(b6AnsEl, ok6);
+            b6WorkEl.disabled = true;
+            document.getElementById('sol_b6').classList.remove('hidden');
+
+            // Tổng hợp điểm
+            mcqScore = Math.round(mcqScore * 100) / 100;
+            essayScore = Math.round(essayScore * 100) / 100;
+            const totalScore = Math.min(10, Math.round((mcqScore + essayScore) * 100) / 100);
+
+            document.getElementById('headerScore').textContent = `${totalScore} / 10 điểm`;
+            document.getElementById('submitAllBtn').classList.add('hidden');
+
+            // Hiển thị thẻ Tổng kết
+            const resCard = document.getElementById('resultSummaryCard');
+            resCard.classList.remove('hidden');
+
+            document.getElementById('resFinalTitle').textContent = `Tổng điểm: ${totalScore} / 10 điểm`;
+            document.getElementById('resMcqScore').textContent = `${mcqScore} / 3.0`;
+            document.getElementById('resEssayScore').textContent = `${essayScore} / 7.0`;
+
+            let grade = "Cần cố gắng thêm 💪";
+            let comment = "Nhận xét: Em cần ôn lại cách đặt dấu phẩy khi tính toán với số thập phân và công thức tính diện tích hình thang, chu vi hình tròn.";
+            if (totalScore >= 9) {
+                grade = "Hoàn thành xuất sắc ⭐⭐⭐";
+                comment = "Nhận xét: Xuất sắc! Em nắm rất chắc kiến thức về số thập phân, đổi đơn vị đo diện tích và vận dụng giải toán hình học thực tế cực kì chính xác!";
+            } else if (totalScore >= 7) {
+                grade = "Hoàn thành tốt ⭐⭐";
+                comment = "Nhận xét: Làm bài tốt! Em đã nắm vững các kĩ năng cơ bản. Hãy xem lại phần lời giải chi tiết bên dưới để đạt điểm tối đa nhé.";
+            } else if (totalScore >= 5) {
+                grade = "Hoàn thành ⭐";
+                comment = "Nhận xét: Em đã hoàn thành bài kiểm tra. Hãy luyện tập thêm các bài toán tỉ số phần trăm và chu vi hình tròn nhé.";
+            }
+
+            document.getElementById('resGradeText').textContent = grade;
+            document.getElementById('resTeacherComment').textContent = comment;
+
+            if (typeof confetti === 'function' && totalScore >= 5) {
+                confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+            }
+
+            resCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            // Gửi điểm tổng kết qua postMessage cho Iframe Parent
+            try {
+                if (window.parent && window.parent !== window) {
+                    window.parent.postMessage({
+                        type: 'QUIZ_COMPLETED',
+                        source: 'de_kiem_tra_toan_5_hk1_de1',
+                        score: totalScore,
+                        maxScore: 10,
+                        mcqScore: mcqScore,
+                        essayScore: essayScore,
+                        timestamp: new Date().toISOString()
+                    }, '*');
+                }
+            } catch (e) {}
+        }
+
+        function resetExam() {
+            playSfx('click');
+            isSubmitted = false;
+            mcqAnswers = {};
+            document.getElementById('headerScore').textContent = '0.0 / 10 điểm';
+            document.getElementById('resultSummaryCard').classList.add('hidden');
+            document.getElementById('submitAllBtn').classList.remove('hidden');
+
+            ['b1_a','b1_b','b1_c','b1_d','b2_a','b2_b','b2_c','b2_d','b3_ans','b4_ans','b5_ans','b6_ans'].forEach(id => {
+                const el = document.getElementById(id);
+                el.value = '';
+                el.disabled = false;
+                el.classList.remove('border-emerald-500', 'bg-emerald-50', 'text-emerald-800', 'border-rose-400', 'bg-rose-50', 'text-rose-800');
+                el.classList.add('border-sky-200');
+            });
+
+            ['b3_work','b4_work','b5_work','b6_work'].forEach(id => {
+                const el = document.getElementById(id);
+                el.value = '';
+                el.disabled = false;
+            });
+
+            ['sol_b1','sol_b2','sol_b3','sol_b4','sol_b5','sol_b6'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+
+            renderMCQ();
+            startExamTimer();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function startExamTimer() {
+            clearInterval(timerId);
+            timerId = setInterval(() => {
+                if (isSubmitted) {
+                    clearInterval(timerId);
+                    return;
+                }
+                secondsRemaining--;
+                const m = Math.floor(Math.max(0, secondsRemaining) / 60).toString().padStart(2, '0');
+                const s = (Math.max(0, secondsRemaining) % 60).toString().padStart(2, '0');
+                document.getElementById('examTimer').textContent = `${m}:${s}`;
+                if (secondsRemaining <= 0) {
+                    submitFullMathExam();
+                }
+            }, 1000);
+        }
+
+        window.onload = function() {
+            renderMCQ();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.onload = function() {
+            renderMCQ();
+        };
+    </script>
+</body>
+</html>
