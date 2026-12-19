@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài 33: Ôn Tập Diện Tích, Chu Vi Một Số Hình Phẳng (Trang 130 - 132)</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Font Google: Nunito -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tải Confetti hiệu ứng chúc mừng -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Tải Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 50%, #ddd6fe 100%);
+            min-height: 100vh;
+            user-select: none;
+        }
+
+        .card-3d {
+            transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 10px 25px -5px rgba(109, 40, 217, 0.14), 0 8px 10px -6px rgba(109, 40, 217, 0.08);
+        }
+        .card-3d:hover {
+            transform: translateY(-3px);
+        }
+
+        .btn-game {
+            transition: all 0.15s ease;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.16);
+        }
+        .btn-game:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.16);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop {
+            animation: pop 0.3s ease-out;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col justify-between">
+
+    <!-- Thanh điều hướng trên cùng -->
+    <header class="bg-white/95 backdrop-blur-md sticky top-0 z-50 border-b border-violet-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('explore')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-violet-600 to-indigo-600 flex items-center justify-center text-white font-black text-xl shadow-md">
+                    <i class="fa-solid fa-puzzle-piece"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded-md bg-blue-600 text-white text-[11px] font-black">BÀI 33</span>
+                        <h1 class="font-extrabold text-base sm:text-xl text-violet-950 leading-tight">Ôn Tập Diện Tích, Chu Vi Hình Phẳng</h1>
+                    </div>
+                    <p class="text-xs text-violet-700 font-semibold">Trang 130 • 131 • 132 • Tư Duy Tách Ghép Hình & Luyện Tập</p>
+                </div>
+            </div>
+
+            <!-- Bộ chuyển đổi chế độ -->
+            <nav class="flex bg-violet-100/90 p-1 rounded-xl">
+                <button id="tab-explore" onclick="switchTab('explore')" class="px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all bg-white text-violet-800 shadow-sm flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Góc Gợi Mở Tách Ghép
+                </button>
+                <button id="tab-practice" onclick="switchTab('practice')" class="px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all text-violet-800 hover:text-violet-950 flex items-center gap-2">
+                    <i class="fa-solid fa-gamepad"></i> 14 Thử Thách SGK
+                </button>
+            </nav>
+
+            <!-- Nút bật/tắt âm thanh -->
+            <button id="btn-sound" onclick="toggleSound()" class="w-9 h-9 rounded-full bg-violet-50 hover:bg-violet-100 text-violet-700 flex items-center justify-center transition-colors border border-violet-200" title="Bật/Tắt âm thanh">
+                <i id="icon-sound" class="fa-solid fa-volume-high"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Nội dung chính -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ==================== PHẦN 1: GÓC GỢI MỞ TÁCH & GHÉP HÌNH TRANG 132 ==================== -->
+        <section id="section-explore" class="space-y-8">
+            
+            <!-- Banner giới thiệu -->
+            <div class="bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+                <div class="relative z-10 max-w-2xl">
+                    <span class="inline-block px-3 py-1 bg-white/25 backdrop-blur-sm rounded-full text-xs font-extrabold uppercase tracking-wider mb-3">
+                        <i class="fa-solid fa-sparkles text-yellow-200 mr-1"></i> Toán 5 • Kết Nối Tri Thức Với Cuộc Sống
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-black mb-2">Tuyệt Chiêu Chia Tách & Ghép Hình Phức Hợp!</h2>
+                    <p class="text-violet-50 text-sm sm:text-base leading-relaxed">
+                        Khi gặp những hình đặc biệt như <strong>tứ giác ABCD</strong> hay <strong>bồn hoa 4 cánh bán nguyệt</strong> ở <strong>Trang 132</strong>, em chỉ cần kẻ thêm một đường nối hoặc ghép các mảnh lại là sẽ ra ngay các hình cơ bản quen thuộc!
+                    </p>
+                </div>
+                <div class="hidden md:flex absolute right-10 top-1/2 -translate-y-1/2 items-center gap-3 opacity-30 font-black text-5xl">
+                    <i class="fa-solid fa-puzzle-piece"></i>
+                </div>
+            </div>
+
+            <!-- 2 CÔNG CỤ TƯƠNG TÁC GỢI MỞ CHO BÀI TOÁN KHÓ TRANG 132 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Gợi mở 1: Tách tứ giác ABCD thành 2 tam giác vuông (Trang 132 - Bài 1) -->
+                <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-sky-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="px-3 py-1 rounded-full text-xs font-black bg-sky-100 text-sky-800">Gợi mở Trang 132 • Bài 1</span>
+                            <span class="text-xs font-bold text-slate-400">Kỹ thuật tách hình</span>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-slate-800 mb-2">Tách Tứ Giác ABCD Thành 2 Tam Giác Vuông</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mb-4">
+                            Tứ giác ABCD chưa có công thức tính trực tiếp, nhưng đã biết <strong>góc A và góc C vuông</strong>. Hãy bấm nút bên dưới để nối đỉnh <strong>B với D</strong> xem điều gì xuất hiện nhé!
+                        </p>
+
+                        <div class="bg-sky-50/60 rounded-2xl p-3 border border-sky-200 flex justify-center">
+                            <svg viewBox="0 0 260 155" class="w-64 h-36">
+                                <!-- Đa giác ABCD -->
+                                <polygon points="165,22 215,72 215,125 35,125" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5" stroke-linejoin="round"/>
+                                <!-- Đường chéo BD tách hình -->
+                                <line id="split-bd-line" x1="215" y1="72" x2="35" y2="125" stroke="#e11d48" stroke-width="3" stroke-dasharray="6,4" class="hidden"/>
+                                <!-- Ký hiệu góc vuông tại A và C -->
+                                <polyline points="157,30 165,38 173,30" fill="none" stroke="#0369a1" stroke-width="2"/>
+                                <polyline points="203,125 203,113 215,113" fill="none" stroke="#0369a1" stroke-width="2"/>
+                                <!-- Đỉnh & kích thước -->
+                                <text x="165" y="15" text-anchor="middle" font-weight="900" font-size="12">A</text>
+                                <text x="223" y="75" font-weight="900" font-size="12">B</text>
+                                <text x="223" y="132" font-weight="900" font-size="12">C</text>
+                                <text x="24" y="132" font-weight="900" font-size="12">D</text>
+                                <text x="92" y="65" text-anchor="end" font-weight="800" font-size="11" fill="#0369a1">56 cm</text>
+                                <text x="195" y="42" text-anchor="start" font-weight="800" font-size="11" fill="#0369a1">33 cm</text>
+                                <text x="223" y="102" text-anchor="start" font-weight="800" font-size="11" fill="#0369a1">16 cm</text>
+                                <text x="125" y="142" text-anchor="middle" font-weight="800" font-size="11" fill="#0369a1">63 cm</text>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 space-y-2.5">
+                        <button onclick="toggleSplitABCD()" id="btn-split-abcd" class="w-full btn-game bg-sky-600 hover:bg-sky-700 text-white font-black py-2.5 px-4 rounded-xl text-sm">
+                            <i class="fa-solid fa-scissors mr-1.5"></i> Nối B với D Để Tách Hình
+                        </button>
+                        <div id="split-abcd-note" class="text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            Nhấn nút phía trên để quan sát 2 hình tam giác vuông tạo thành!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gợi mở 2: Bồn hoa 4 cánh bán nguyệt (Trang 132 - Bài 4) -->
+                <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-emerald-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-800">Gợi mở Trang 132 • Bài 4</span>
+                            <span class="text-xs font-bold text-slate-400">Kỹ thuật ghép hình</span>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-slate-800 mb-2">Bồn Hoa Hình Vuông & 4 Nửa Hình Tròn</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mb-4">
+                            Bồn hoa gồm phần giữa là <strong>hình vuông cạnh 2 m</strong> và 4 cánh xung quanh là <strong>4 nửa hình tròn</strong> có đường kính <strong>d = 2 m</strong>. Bấm nút để tô màu phân tách các phần nhé!
+                        </p>
+
+                        <div class="bg-emerald-50/60 rounded-2xl p-3 border border-emerald-200 flex justify-center">
+                            <svg viewBox="0 0 220 155" class="w-56 h-36">
+                                <!-- 4 nửa hình tròn đường kính 60px (r = 30px) -->
+                                <path id="petal-top" d="M 80 48 A 30 30 0 0 1 140 48 Z" fill="#bbf7d0" stroke="#16a34a" stroke-width="2"/>
+                                <path id="petal-bot" d="M 80 108 A 30 30 0 0 0 140 108 Z" fill="#bbf7d0" stroke="#16a34a" stroke-width="2"/>
+                                <path id="petal-left" d="M 80 48 A 30 30 0 0 0 80 108 Z" fill="#bbf7d0" stroke="#16a34a" stroke-width="2"/>
+                                <path id="petal-right" d="M 140 48 A 30 30 0 0 1 140 108 Z" fill="#bbf7d0" stroke="#16a34a" stroke-width="2"/>
+                                <!-- Hình vuông ở giữa -->
+                                <rect id="petal-center" x="80" y="48" width="60" height="60" fill="#86efac" stroke="#15803d" stroke-width="2"/>
+                                <text x="110" y="82" text-anchor="middle" font-weight="900" font-size="11" fill="#064e3b">Vuông 2m</text>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 space-y-2.5">
+                        <button onclick="toggleHighlightPetals()" id="btn-petal-highlight" class="w-full btn-game bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 px-4 rounded-xl text-sm">
+                            <i class="fa-solid fa-palette mr-1.5"></i> Tô Màu Phân Tách Các Mảnh Ghép
+                        </button>
+                        <div id="petal-note" class="text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            Nhấn nút phía trên để thấy 4 nửa hình tròn ghép lại thành <strong>2 hình tròn trọn vẹn</strong>!
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bảng nhắc nhanh công thức chuẩn Toán 5 -->
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-violet-100 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs sm:text-sm">
+                <div class="bg-violet-50/70 p-3.5 rounded-2xl border border-violet-100">
+                    <strong class="text-violet-800 block mb-1">▲ Diện tích Hình tam giác:</strong>
+                    S = (a × h) : 2<br>
+                    <span class="text-slate-500 text-xs">Suy ra đáy: a = (S × 2) : h</span>
+                </div>
+                <div class="bg-amber-50/70 p-3.5 rounded-2xl border border-amber-100">
+                    <strong class="text-amber-800 block mb-1">⏢ Diện tích Hình thang:</strong>
+                    S = (a + b) × h : 2<br>
+                    <span class="text-slate-500 text-xs">(a: đáy lớn, b: đáy bé, h: chiều cao)</span>
+                </div>
+                <div class="bg-pink-50/70 p-3.5 rounded-2xl border border-pink-100">
+                    <strong class="text-pink-800 block mb-1">● Chu vi & Diện tích Hình tròn:</strong>
+                    C = 3,14 × d = 3,14 × r × 2<br>
+                    <strong>S = 3,14 × r × r</strong>
+                </div>
+            </div>
+
+            <!-- Nút bắt đầu luyện tập -->
+            <div class="text-center pt-2">
+                <button onclick="startNewGame()" class="btn-game bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-black text-lg px-8 py-4 rounded-2xl inline-flex items-center gap-3 shadow-lg">
+                    <span>Bắt Đầu Chinh Phục 14 Thử Thách SGK (Trang 130 - 132)</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== PHẦN 2: 14 THỬ THÁCH TƯƠNG TÁC TỪ 3 TRANG SGK ==================== -->
+        <section id="section-practice" class="hidden space-y-6">
+            
+            <!-- Thanh trạng thái trò chơi -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-violet-200 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <span id="badge-page" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-violet-100 text-violet-800">
+                        Trang 130 • Bài 1
+                    </span>
+                    <span class="text-sm font-bold text-slate-500">
+                        Thử thách <span id="q-current" class="text-slate-800 font-black">1</span> / <span id="q-total">14</span>
+                    </span>
+                </div>
+
+                <!-- Thanh tiến trình -->
+                <div class="flex-grow max-w-xs bg-slate-100 h-3 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="bg-gradient-to-r from-violet-500 to-indigo-500 h-full transition-all duration-500 rounded-full" style="width: 7%"></div>
+                </div>
+
+                <!-- Điểm số & Nút làm lại -->
+                <div class="flex items-center gap-3">
+                    <div class="bg-amber-50 border border-amber-200 px-3 py-1 rounded-xl flex items-center gap-1.5">
+                        <i class="fa-solid fa-star text-amber-500"></i>
+                        <span id="score-display" class="font-black text-amber-700">0</span>
+                    </div>
+                    <button onclick="confirmRestart()" class="text-xs font-bold text-slate-500 hover:text-violet-700 bg-slate-100 hover:bg-violet-50 px-3 py-1.5 rounded-xl transition-colors flex items-center gap-1" title="Làm lại từ đầu">
+                        <i class="fa-solid fa-rotate"></i> Làm lại
+                    </button>
+                </div>
+            </div>
+
+            <!-- Khu vực hiển thị câu hỏi chính -->
+            <div id="quiz-container" class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-violet-100 relative overflow-hidden">
+                <!-- Nội dung câu hỏi sẽ được render động bằng JavaScript -->
+            </div>
+
+            <!-- Khu vực Bảng Tổng Kết Kết Quả -->
+            <div id="result-container" class="hidden bg-white rounded-3xl p-6 sm:p-10 shadow-xl border border-violet-100 text-center space-y-6">
+                <div class="w-24 h-24 mx-auto rounded-full bg-gradient-to-tr from-amber-400 to-orange-500 text-white flex items-center justify-center text-5xl shadow-lg animate-bounce">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <div>
+                    <h2 id="result-title" class="text-2xl sm:text-3xl font-black text-slate-800">Chúc Mừng Hoàn Thành!</h2>
+                    <p id="result-subtitle" class="text-slate-500 mt-1">Em đã hoàn thành trọn vẹn Bài 33: Ôn tập diện tích, chu vi một số hình phẳng (Trang 130 - 132)!</p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-4 max-w-md mx-auto">
+                    <div class="bg-violet-50 p-4 rounded-2xl border border-violet-100">
+                        <div class="text-xs font-bold text-violet-700 uppercase">Tổng điểm</div>
+                        <div id="final-score" class="text-2xl font-black text-violet-950 mt-1">140/140</div>
+                    </div>
+                    <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-100">
+                        <div class="text-xs font-bold text-emerald-600 uppercase">Số câu đúng</div>
+                        <div id="final-correct" class="text-2xl font-black text-emerald-900 mt-1">14/14</div>
+                    </div>
+                    <div class="bg-amber-50 p-4 rounded-2xl border border-amber-100">
+                        <div class="text-xs font-bold text-amber-600 uppercase">Danh hiệu</div>
+                        <div id="final-rank" class="text-base font-black text-amber-700 mt-2">Chuyên Gia Hình Học</div>
+                    </div>
+                </div>
+
+                <!-- Xem lại chi tiết từng câu -->
+                <div class="text-left max-w-2xl mx-auto bg-slate-50 rounded-2xl p-4 border border-slate-200 max-h-72 overflow-y-auto space-y-2" id="review-list">
+                    <!-- Danh sách xem lại -->
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-4 pt-2">
+                    <button onclick="switchTab('explore')" class="btn-game bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-6 py-3 rounded-2xl">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-2"></i> Về Góc Gợi Mở Tách Ghép
+                    </button>
+                    <button onclick="startNewGame()" class="btn-game bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-black px-8 py-3 rounded-2xl shadow-md">
+                        <i class="fa-solid fa-rotate-right mr-2"></i> Luyện Tập Lại Từ Đầu
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Hộp thoại xác nhận làm lại -->
+    <div id="modal-restart" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl text-center space-y-4 animate-pop">
+            <div class="w-14 h-14 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mx-auto">
+                <i class="fa-solid fa-rotate"></i>
+            </div>
+            <h3 class="font-black text-xl text-slate-800">Làm Lại Từ Đầu?</h3>
+            <p class="text-sm text-slate-600">Em muốn bắt đầu lại hành trình 14 thử thách và đặt lại điểm số về 0 chứ?</p>
+            <div class="flex gap-3 pt-2">
+                <button onclick="closeRestartModal()" class="flex-1 py-2.5 rounded-xl font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Hủy</button>
+                <button onclick="closeRestartModal(); startNewGame();" class="flex-1 py-2.5 rounded-xl font-black bg-violet-600 text-white hover:bg-violet-700">Đồng Ý</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chân trang -->
+    <footer class="text-center py-4 text-xs text-violet-950/60 font-semibold">
+        Toán 5 (Kết Nối Tri Thức Với Cuộc Sống) • Bài 33: Ôn Tập Diện Tích, Chu Vi Một Số Hình Phẳng (Trang 130 - 132)
+    </footer>
+
+    <!-- ==================== MÃ JAVASCRIPT ĐIỀU KHIỂN TOÀN BỘ ỨNG DỤNG ==================== -->
+    <script>
+        /* =========================================================================
+           1. HỆ THỐNG ÂM THANH TỔNG HỢP (WEB AUDIO API)
+           ========================================================================= */
+        let soundEnabled = true;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.1);
+                    osc.frequency.setValueAtTime(783.99, now + 0.2);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                    osc.start(now);
+                    osc.stop(now + 0.4);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(150, now + 0.25);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'click') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(600, now);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                    osc.start(now);
+                    osc.stop(now + 0.06);
+                } else if (type === 'win') {
+                    osc.type = 'sine';
+                    [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+                    });
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+                    osc.start(now);
+                    osc.stop(now + 0.6);
+                }
+            } catch (e) {
+                console.warn("Audio error:", e);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('icon-sound');
+            if (soundEnabled) {
+                icon.className = 'fa-solid fa-volume-high';
+                playSound('click');
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-slate-400';
+            }
+        }
+
+        function parseDecimalVN(str) {
+            if (str === null || str === undefined) return NaN;
+            const cleaned = str.toString().trim().replace(/\s+/g, '').replace(',', '.');
+            return parseFloat(cleaned);
+        }
+
+        /* =========================================================================
+           2. ĐIỀU HƯỚNG TAB & GÓC GỢI MỞ TÁCH GHÉP HÌNH TRANG 132
+           ========================================================================= */
+        function switchTab(tabName) {
+            playSound('click');
+            const secExplore = document.getElementById('section-explore');
+            const secPractice = document.getElementById('section-practice');
+            const btnExplore = document.getElementById('tab-explore');
+            const btnPractice = document.getElementById('tab-practice');
+
+            if (tabName === 'explore') {
+                secExplore.classList.remove('hidden');
+                secPractice.classList.add('hidden');
+                btnExplore.className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all bg-white text-violet-800 shadow-sm flex items-center gap-2';
+                btnPractice.className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all text-violet-800 hover:text-violet-950 flex items-center gap-2';
+            } else {
+                secExplore.classList.add('hidden');
+                secPractice.classList.remove('hidden');
+                btnPractice.className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all bg-white text-violet-800 shadow-sm flex items-center gap-2';
+                btnExplore.className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all text-violet-800 hover:text-violet-950 flex items-center gap-2';
+                if (questions.length === 0) startNewGame();
+            }
+        }
+
+        let isSplitABCD = false;
+        function toggleSplitABCD() {
+            playSound('click');
+            isSplitABCD = !isSplitABCD;
+            const line = document.getElementById('split-bd-line');
+            const note = document.getElementById('split-abcd-note');
+            if (isSplitABCD) {
+                line.classList.remove('hidden');
+                note.innerHTML = `Nối <strong>B với D</strong> chia tứ giác ABCD thành <strong>2 tam giác vuông</strong>: Tam giác vuông <strong>ABD</strong> (hai cạnh góc vuông 56 cm và 33 cm) và Tam giác vuông <strong>BCD</strong> (hai cạnh góc vuông 16 cm và 63 cm)!`;
+                note.className = 'text-xs text-sky-950 bg-sky-50 p-3 rounded-xl border border-sky-300 animate-pop';
+            } else {
+                line.classList.add('hidden');
+                note.innerHTML = `Nhấn nút phía trên để quan sát 2 hình tam giác vuông tạo thành!`;
+                note.className = 'text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200';
+            }
+        }
+
+        let isPetalHighlighted = false;
+        function toggleHighlightPetals() {
+            playSound('click');
+            isPetalHighlighted = !isPetalHighlighted;
+            const pTop = document.getElementById('petal-top');
+            const pBot = document.getElementById('petal-bot');
+            const pLeft = document.getElementById('petal-left');
+            const pRight = document.getElementById('petal-right');
+            const pCenter = document.getElementById('petal-center');
+            const note = document.getElementById('petal-note');
+
+            if (isPetalHighlighted) {
+                pTop.setAttribute('fill', '#fbcfe8');
+                pBot.setAttribute('fill', '#fbcfe8');
+                pLeft.setAttribute('fill', '#bae6fd');
+                pRight.setAttribute('fill', '#bae6fd');
+                pCenter.setAttribute('fill', '#fef08a');
+                note.innerHTML = `• Cánh trên + cánh dưới (hồng) = <strong>1 hình tròn</strong> (d = 2 m ⇒ r = 1 m).<br>• Cánh trái + cánh phải (xanh) = <strong>1 hình tròn</strong> (r = 1 m).<br>• Phần giữa (vàng) = <strong>1 hình vuông cạnh 2 m</strong>!`;
+                note.className = 'text-xs text-emerald-950 bg-emerald-50 p-3 rounded-xl border border-emerald-300 animate-pop';
+            } else {
+                [pTop, pBot, pLeft, pRight].forEach(el => el.setAttribute('fill', '#bbf7d0'));
+                pCenter.setAttribute('fill', '#86efac');
+                note.innerHTML = `Nhấn nút phía trên để thấy 4 nửa hình tròn ghép lại thành <strong>2 hình tròn trọn vẹn</strong>!`;
+                note.className = 'text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200';
+            }
+        }
+
+        /* =========================================================================
+           3. BỘ 14 THỬ THÁCH CHUYỂN THỂ TỪ ĐẦY ĐỦ 3 TRANG SGK (TRANG 130 - 132)
+           ========================================================================= */
+        const questionsBank = [
+            // ================= TRANG 130 =================
+            // --- CÂU 1: Trang 130 - Bài 1 (Diện tích tam giác vuông ABC) ---
+            {
+                type: 'mcq',
+                pageBadge: 'Trang 130 • Bài 1',
+                badgeColor: 'bg-violet-100 text-violet-800',
+                title: '<strong>Luyện tập 1 (Trang 130):</strong> Chọn câu trả lời đúng.<br>Diện tích của hình tam giác vuông <strong>ABC</strong> (biết AB = <strong>1,6 dm</strong>, BC = <strong>3,5 dm</strong>) là:',
+                customSVG: `
+                    <svg viewBox="0 0 240 125" class="w-60 h-32 mx-auto">
+                        <polygon points="55,20 55,95 195,95" fill="#ede9fe" stroke="#7c3aed" stroke-width="2.5"/>
+                        <polyline points="55,83 67,83 67,95" fill="none" stroke="#7c3aed" stroke-width="2"/>
+                        <text x="55" y="14" text-anchor="middle" font-weight="bold" font-size="11">A</text>
+                        <text x="45" y="105" font-weight="bold" font-size="11">B</text>
+                        <text x="202" y="100" font-weight="bold" font-size="11">C</text>
+                        <text x="48" y="60" text-anchor="end" font-weight="800" font-size="11" fill="#5b21b6">1,6 dm</text>
+                        <text x="125" y="112" text-anchor="middle" font-weight="800" font-size="11" fill="#5b21b6">3,5 dm</text>
+                    </svg>
+                `,
+                options: ['A. 2,3 dm²', 'B. 5,6 dm²', 'C. 2,8 dm²', 'D. 2,8 m²'],
+                answer: 'C. 2,8 dm²',
+                explanation: 'Diện tích hình tam giác vuông ABC là: (3,5 × 1,6) : 2 = 5,6 : 2 = 2,8 (dm²). Lưu ý đơn vị là dm² (không phải m²).'
+            },
+
+            // --- CÂU 2: Trang 130 - Bài 2 (Đ, S: Diện tích hình thang MNPQ) ---
+            {
+                type: 'true_false_group',
+                pageBadge: 'Trang 130 • Bài 2',
+                badgeColor: 'bg-violet-100 text-violet-800',
+                title: '<strong>Luyện tập 2 (Trang 130):</strong> Quan sát hình thang <strong>MNPQ</strong> có đáy bé <strong>NP = 14 cm</strong>, đáy lớn <strong>MQ = 36 cm</strong> và chiều cao <strong>NH = 17 cm</strong>. Chọn <strong>Đ (Đúng)</strong> hoặc <strong>S (Sai)</strong>:',
+                customSVG: `
+                    <svg viewBox="0 0 250 130" class="w-64 h-32 mx-auto">
+                        <polygon points="75,25 155,25 215,105 35,105" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+                        <line x1="75" y1="25" x2="75" y2="105" stroke="#e11d48" stroke-width="2" stroke-dasharray="4,3"/>
+                        <polyline points="75,93 87,93 87,105" fill="none" stroke="#e11d48" stroke-width="1.8"/>
+                        <text x="115" y="18" text-anchor="middle" font-weight="800" font-size="11">14 cm</text>
+                        <text x="125" y="122" text-anchor="middle" font-weight="800" font-size="11">36 cm</text>
+                        <text x="82" y="68" font-weight="800" font-size="11" fill="#e11d48">17 cm</text>
+                    </svg>
+                `,
+                items: [
+                    { text: 'a) Diện tích hình thang MNPQ là 850 cm².', answer: 'S' },
+                    { text: 'b) Diện tích hình thang MNPQ là 425 cm².', answer: 'Đ' }
+                ],
+                hint: 'Áp dụng công thức S = (a + b) × h : 2 = (36 + 14) × 17 : 2 = 50 × 17 : 2 = 425 (cm²).',
+                explanation: 'Diện tích hình thang MNPQ là: (36 + 14) × 17 : 2 = 425 (cm²).\nVậy câu a) Sai (S) và câu b) Đúng (Đ).'
+            },
+
+            // --- CÂU 3: Trang 130 - Bài 3 (Mảnh đất hình thang vuông của bác Tư hiến đất mở đường) ---
+            {
+                type: 'fill_steps',
+                pageBadge: 'Trang 130 • Bài 3',
+                badgeColor: 'bg-violet-100 text-violet-800',
+                title: '<strong>Vận dụng 3 (Trang 130):</strong> Mảnh đất của bác Tư dạng hình thang vuông có chiều cao <strong>12 m</strong>, đáy bé <strong>18 m</strong> và đáy lớn bằng <strong>4/3 đáy bé</strong>. Bác Tư dành phần đất hình tam giác <strong>BKC</strong> (đáy KC = <strong>5 m</strong>) để hiến đất mở rộng đường. Hãy giải bài toán theo từng bước:',
+                customSVG: `
+                    <svg viewBox="0 0 260 130" class="w-64 h-32 mx-auto">
+                        <polygon points="45,25 165,25 205,105 45,105" fill="#d1fae5" stroke="#059669" stroke-width="2.5"/>
+                        <line x1="165" y1="25" x2="175" y2="105" stroke="#0284c7" stroke-width="2"/>
+                        <text x="105" y="18" text-anchor="middle" font-weight="800" font-size="11">18 m</text>
+                        <text x="38" y="68" text-anchor="end" font-weight="800" font-size="11">12 m</text>
+                        <text x="190" y="120" text-anchor="middle" font-weight="800" font-size="11" fill="#e11d48">KC = 5 m</text>
+                        <text x="38" y="25" text-anchor="end" font-weight="bold" font-size="10">A</text>
+                        <text x="172" y="22" font-weight="bold" font-size="10">B</text>
+                        <text x="212" y="108" font-weight="bold" font-size="10">C</text>
+                        <text x="170" y="118" font-weight="bold" font-size="10">K</text>
+                        <text x="38" y="112" text-anchor="end" font-weight="bold" font-size="10">D</text>
+                    </svg>
+                `,
+                steps: [
+                    { label: 'a) Diện tích đất bác Tư đã hiến (tam giác BKC, đáy 5 m, cao 12 m) =', answer: 30, unit: 'm²' },
+                    { label: '• Độ dài đáy lớn CD của mảnh đất ban đầu (18 × 4/3) =', answer: 24, unit: 'm' },
+                    { label: '• Diện tích mảnh đất hình thang ban đầu (24 + 18) × 12 : 2 =', answer: 252, unit: 'm²' },
+                    { label: 'b) Diện tích phần đất còn lại của bác Tư (252 - 30) =', answer: 222, unit: 'm²' }
+                ],
+                hint: 'a) Tam giác BKC có đáy KC = 5 m và chiều cao hạ từ B đúng bằng chiều cao hình thang (12 m) ⇒ S = (5 × 12) : 2 = 30 (m²).\nb) Đáy lớn = 18 × 4/3 = 24 (m). Tính S hình thang ban đầu rồi trừ đi 30 m²!',
+                explanation: '• a) Diện tích đất bác Tư đã hiến là: (5 × 12) : 2 = 30 (m²).\n• Đáy lớn mảnh đất ban đầu là: 18 × 4/3 = 24 (m).\n• Diện tích mảnh đất ban đầu là: (24 + 18) × 12 : 2 = 252 (m²).\n• b) Diện tích phần đất còn lại là: 252 - 30 = 222 (m²).'
+            },
+
+            // --- CÂU 4: Trang 130 - Bài 4 (Tìm đáy NP mảnh tôn hình tam giác MNP) ---
+            {
+                type: 'fill_steps',
+                pageBadge: 'Trang 130 • Bài 4',
+                badgeColor: 'bg-violet-100 text-violet-800',
+                title: '<strong>Luyện tập 4 (Trang 130):</strong> Chú Ba cắt được một mảnh tôn hình tam giác <strong>MNP</strong> có diện tích là <strong>72 dm²</strong> và chiều cao là <strong>9 dm</strong>. Tính độ dài đáy <strong>NP</strong> của hình tam giác đó:',
+                steps: [
+                    { label: '• Độ dài đáy NP của mảnh tôn là (72 × 2) : 9 =', answer: 16, unit: 'dm' }
+                ],
+                hint: 'Áp dụng công thức tìm đáy hình tam giác: a = (S × 2) : h = (72 × 2) : 9 = 144 : 9 = 16 (dm).',
+                explanation: 'Độ dài đáy NP của mảnh tôn hình tam giác là: (72 × 2) : 9 = 16 (dm).'
+            },
+
+            // ================= TRANG 131 =================
+            // --- CÂU 5: Trang 131 - Bài 1a (Chu vi tấm thảm hình tròn bán kính 3 dm) ---
+            {
+                type: 'mcq',
+                pageBadge: 'Trang 131 • Bài 1a',
+                badgeColor: 'bg-sky-100 text-sky-800',
+                title: '<strong>Luyện tập 1a (Trang 131):</strong> Chọn câu trả lời đúng.<br>Một tấm thảm hình tròn có <strong>bán kính r = 3 dm</strong>. Chu vi của tấm thảm đó là:',
+                options: ['A. 9,42 dm', 'B. 18,84 dm', 'C. 188,4 dm', 'D. 28,26 dm'],
+                answer: 'B. 18,84 dm',
+                explanation: 'Chu vi tấm thảm hình tròn là: C = 3,14 × 3 × 2 = 18,84 (dm).'
+            },
+
+            // --- CÂU 6: Trang 131 - Bài 1b (Diện tích tấm thảm hình tròn bán kính 3 dm) ---
+            {
+                type: 'mcq',
+                pageBadge: 'Trang 131 • Bài 1b',
+                badgeColor: 'bg-sky-100 text-sky-800',
+                title: '<strong>Luyện tập 1b (Trang 131):</strong> Chọn câu trả lời đúng.<br>Một tấm thảm hình tròn có <strong>bán kính r = 3 dm</strong>. Diện tích của tấm thảm đó là:',
+                options: ['A. 2 826 dm²', 'B. 2,826 dm²', 'C. 28,26 dm²', 'D. 18,84 dm²'],
+                answer: 'C. 28,26 dm²',
+                explanation: 'Diện tích tấm thảm hình tròn là: S = 3,14 × 3 × 3 = 28,26 (dm²).'
+            },
+
+            // --- CÂU 7: Trang 131 - Bài 2 (Bánh xe lăn tay đường kính 50 cm lăn 1 000 vòng) ---
+            {
+                type: 'fill_steps',
+                pageBadge: 'Trang 131 • Bài 2',
+                badgeColor: 'bg-sky-100 text-sky-800',
+                title: '<strong>Vận dụng 2 (Trang 131):</strong> Bánh xe lăn tay dành cho người khuyết tật có <strong>đường kính d = 50 cm</strong>. Hỏi người đi xe đó sẽ đi được bao nhiêu <strong>mét (m)</strong> nếu bánh xe lăn trên mặt đất <strong>1 000 vòng</strong>?',
+                steps: [
+                    { label: '• Bước 1: Chu vi bánh xe (quãng đường lăn 1 vòng) = 3,14 × 50 =', answer: 157, unit: 'cm' },
+                    { label: '• Bước 2: Quãng đường lăn 1 000 vòng (đổi ra đơn vị mét) =', answer: 1570, unit: 'm' }
+                ],
+                hint: '• Chu vi bánh xe = 3,14 × 50 = 157 (cm).\n• Lăn 1 000 vòng được: 157 × 1 000 = 157 000 (cm). Đổi sang mét (chia cho 100): 157 000 cm = 1 570 m!',
+                explanation: '• Chu vi của bánh xe lăn là: 3,14 × 50 = 157 (cm).\n• Quãng đường đi được khi bánh xe lăn 1 000 vòng là: 157 × 1 000 = 157 000 (cm) = 1 570 (m).'
+            },
+
+            // --- CÂU 8: Trang 131 - Bài 3 (Mặt bàn hình tròn đường kính 1,4 m) ---
+            {
+                type: 'fill_steps',
+                pageBadge: 'Trang 131 • Bài 3',
+                badgeColor: 'bg-sky-100 text-sky-800',
+                title: '<strong>Vận dụng 3 (Trang 131):</strong> Mai đo được <strong>đường kính</strong> của một mặt bàn hình tròn là <strong>1,4 m</strong>. Tính diện tích của mặt bàn đó:',
+                steps: [
+                    { label: '• Bước 1: Bán kính mặt bàn hình tròn là (1,4 : 2) =', answer: 0.7, unit: 'm' },
+                    { label: '• Bước 2: Diện tích mặt bàn hình tròn là (3,14 × 0,7 × 0,7) =', answer: 1.5386, unit: 'm²' }
+                ],
+                hint: '• Tìm bán kính trước: r = 1,4 : 2 = 0,7 (m).\n• Tính diện tích: S = 3,14 × 0,7 × 0,7 = 1,5386 (m²).',
+                explanation: '• Bán kính mặt bàn hình tròn là: 1,4 : 2 = 0,7 (m).\n• Diện tích của mặt bàn đó là: 3,14 × 0,7 × 0,7 = 1,5386 (m²).'
+            },
+
+            // --- CÂU 9: Trang 131 - Bài 4 (Biển báo cấm đi ngược chiều) ---
+            {
+                type: 'fill_steps',
+                pageBadge: 'Trang 131 • Bài 4',
+                badgeColor: 'bg-sky-100 text-sky-800',
+                title: '<strong>Vận dụng 4 (Trang 131):</strong> Một biển báo cấm đi ngược chiều là hình tròn có <strong>bán kính 35 cm</strong>; phần hình chữ nhật màu trắng ở giữa có <strong>chiều dài 50 cm, chiều rộng 12 cm</strong>. Tính <strong>diện tích phần màu đỏ</strong> của tấm biển đó:',
+                steps: [
+                    { label: '• Bước 1: Diện tích cả tấm biển hình tròn (3,14 × 35 × 35) =', answer: 3846.5, unit: 'cm²' },
+                    { label: '• Bước 2: Diện tích phần hình chữ nhật màu trắng (50 × 12) =', answer: 600, unit: 'cm²' },
+                    { label: '• Bước 3: Diện tích phần màu đỏ của tấm biển (3846,5 - 600) =', answer: 3246.5, unit: 'cm²' }
+                ],
+                hint: 'Lấy diện tích cả hình tròn (3,14 × 35 × 35 = 3846,5 cm²) trừ đi diện tích hình chữ nhật màu trắng (50 × 12 = 600 cm²)!',
+                explanation: '• Diện tích tấm biển hình tròn là: 3,14 × 35 × 35 = 3 846,5 (cm²).\n• Diện tích phần hình chữ nhật màu trắng là: 50 × 12 = 600 (cm²).\n• Diện tích phần màu đỏ của tấm biển là: 3 846,5 - 600 = 3 246,5 (cm²).'
+            },
+
+            // ================= TRANG 132 =================
+            // --- CÂU 10: Trang 132 - Bài 1 (Diện tích mảnh bìa tứ giác ABCD tách thành 2 tam giác vuông) ---
+            {
+                type: 'fill_steps',
+                pageBadge: 'Trang 132 • Bài 1',
+                badgeColor: 'bg-emerald-100 text-emerald-800',
+                title: '<strong>Luyện tập 1 (Trang 132):</strong> Tính diện tích mảnh bìa hình tứ giác <strong>ABCD</strong> (biết góc A và góc C vuông; AD = 56 cm, AB = 33 cm, BC = 16 cm, DC = 63 cm) bằng cách nối B với D để chia thành 2 tam giác vuông:',
+                steps: [
+                    { label: '• Bước 1: Diện tích tam giác vuông ABD (56 × 33) : 2 =', answer: 924, unit: 'cm²' },
+                    { label: '• Bước 2: Diện tích tam giác vuông BCD (63 × 16) : 2 =', answer: 504, unit: 'cm²' },
+                    { label: '• Bước 3: Diện tích mảnh bìa tứ giác ABCD (924 + 504) =', answer: 1428, unit: 'cm²' }
+                ],
+                hint: '• Diện tích tam giác vuông ABD = (56 × 33) : 2 = 924 (cm²).\n• Diện tích tam giác vuông BCD = (63 × 16) : 2 = 504 (cm²).\n• Cộng hai diện tích lại được 1 428 cm²!',
+                explanation: '• Diện tích hình tam giác vuông ABD là: (56 × 33) : 2 = 924 (cm²).\n• Diện tích hình tam giác vuông BCD là: (63 × 16) : 2 = 504 (cm²).\n• Diện tích mảnh bìa tứ giác ABCD là: 924 + 504 = 1 428 (cm²).'
+            },
+
+            // --- CÂU 11: Trang 132 - Bài 2 (Đ, S: Tam giác ABC có M là trung điểm cạnh BC) ---
+            {
+                type: 'true_false_group',
+                pageBadge: 'Trang 132 • Bài 2',
+                badgeColor: 'bg-emerald-100 text-emerald-800',
+                title: '<strong>Luyện tập 2 (Trang 132):</strong> Cho hình tam giác <strong>ABC</strong> và <strong>M là trung điểm của cạnh BC</strong> (tức BM = MC). Chọn <strong>Đ (Đúng)</strong> hoặc <strong>S (Sai)</strong>:',
+                customSVG: `
+                    <svg viewBox="0 0 220 115" class="w-56 h-28 mx-auto">
+                        <polygon points="95,18 35,95 185,95" fill="#d1fae5" stroke="#059669" stroke-width="2.5"/>
+                        <line x1="95" y1="18" x2="110" y2="95" stroke="#e11d48" stroke-width="2"/>
+                        <text x="95" y="12" text-anchor="middle" font-weight="bold" font-size="11">A</text>
+                        <text x="26" y="100" font-weight="bold" font-size="11">B</text>
+                        <text x="110" y="108" text-anchor="middle" font-weight="bold" font-size="11" fill="#e11d48">M</text>
+                        <text x="190" y="100" font-weight="bold" font-size="11">C</text>
+                    </svg>
+                `,
+                items: [
+                    { text: 'a) Diện tích hình tam giác ABM bé hơn diện tích hình tam giác ACM.', answer: 'S' },
+                    { text: 'b) Diện tích hình tam giác ABM bằng diện tích hình tam giác ACM.', answer: 'Đ' }
+                ],
+                hint: 'Hai tam giác ABM và ACM có chung chiều cao hạ từ đỉnh A xuống BC và có hai đáy bằng nhau (BM = MC) nên diện tích của chúng BẰNG NHAU!',
+                explanation: 'Hai tam giác ABM và ACM có chung chiều cao hạ từ đỉnh A xuống đáy BC và có hai đáy BM = MC (vì M là trung điểm BC) nên diện tích hai tam giác bằng nhau.\nVậy a) Sai (S), b) Đúng (Đ).'
+            },
+
+            // --- CÂU 12: Trang 132 - Bài 3 (Thửa ruộng hình thang thu hoạch thóc đổi ra tấn) ---
+            {
+                type: 'fill_steps',
+                pageBadge: 'Trang 132 • Bài 3',
+                badgeColor: 'bg-emerald-100 text-emerald-800',
+                title: '<strong>Vận dụng 3 (Trang 132):</strong> Một thửa ruộng dạng hình thang có độ dài hai đáy là <strong>56 m</strong> và <strong>34 m</strong>, chiều cao là <strong>20 m</strong>. Cứ <strong>100 m²</strong> thu được <strong>70 kg thóc</strong>. Hỏi trên cả thửa ruộng đó người ta thu được bao nhiêu <strong>tấn thóc</strong>?',
+                steps: [
+                    { label: '• Bước 1: Diện tích thửa ruộng hình thang (56 + 34) × 20 : 2 =', answer: 900, unit: 'm²' },
+                    { label: '• Bước 2: Số ki-lô-gam thóc thu được (900 : 100 × 70) =', answer: 630, unit: 'kg' },
+                    { label: '• Bước 3: Đổi số thóc thu được sang đơn vị tấn =', answer: 0.63, unit: 'tấn' }
+                ],
+                hint: '• Diện tích thửa ruộng = (56 + 34) × 20 : 2 = 900 (m²).\n• Số thóc thu được = 900 : 100 × 70 = 630 (kg).\n• Đổi 630 kg sang tấn (chia cho 1000) = 0,63 tấn!',
+                explanation: '• Diện tích thửa ruộng hình thang là: (56 + 34) × 20 : 2 = 900 (m²).\n• Số ki-lô-gam thóc thu được trên cả thửa ruộng là: 900 : 100 × 70 = 630 (kg).\n• Đổi: 630 kg = 0,63 tấn.'
+            },
+
+            // --- CÂU 13: Trang 132 - Bài 4 (Bước tính phụ diện tích bồn hoa) ---
+            {
+                type: 'fill_steps',
+                pageBadge: 'Trang 132 • Bài 4 (Phân tích)',
+                badgeColor: 'bg-emerald-100 text-emerald-800',
+                title: '<strong>Vận dụng 4 (Trang 132):</strong> Một bồn hoa gồm phần giữa là <strong>hình vuông cạnh 2 m</strong> và <strong>4 nửa hình tròn</strong> có đường kính <strong>2 m</strong>. Hãy tính diện tích từng phần:',
+                steps: [
+                    { label: '• Diện tích phần hình vuông ở giữa (2 × 2) =', answer: 4, unit: 'm²' },
+                    { label: '• Diện tích 2 hình tròn (ghép từ 4 nửa hình tròn, r = 1 m) =', answer: 6.28, unit: 'm²' }
+                ],
+                hint: '• Diện tích hình vuông cạnh 2 m = 2 × 2 = 4 (m²).\n• 4 nửa hình tròn đường kính 2 m (bán kính r = 1 m) ghép lại bằng 2 hình tròn trọn vẹn: S = (3,14 × 1 × 1) × 2 = 6,28 (m²).',
+                explanation: '• Diện tích hình vuông ở giữa là: 2 × 2 = 4 (m²).\n• Diện tích 2 hình tròn (từ 4 nửa hình tròn bán kính 1 m) là: (3,14 × 1 × 1) × 2 = 6,28 (m²).'
+            },
+
+            // --- CÂU 14: Trang 132 - Bài 4 (Chọn câu trả lời đúng diện tích bồn hoa) ---
+            {
+                type: 'mcq',
+                pageBadge: 'Trang 132 • Bài 4 (Đáp số)',
+                badgeColor: 'bg-emerald-100 text-emerald-800',
+                title: '<strong>Vận dụng 4 (Trang 132):</strong> Chọn câu trả lời đúng.<br>Tổng diện tích của bồn hoa (gồm hình vuông ở giữa và 4 cánh nửa hình tròn) là:',
+                options: ['A. 6,28 m²', 'B. 10,28 m²', 'C. 7,14 m²', 'D. 16,56 m²'],
+                answer: 'B. 10,28 m²',
+                explanation: 'Tổng diện tích của bồn hoa là: 4 + 6,28 = 10,28 (m²). Đáp án đúng là B.'
+            }
+        ];
+
+        /* =========================================================================
+           4. ĐIỀU KHIỂN LUỒNG TRÒ CHƠI & HIỂN THỊ TỪNG DẠNG BÀI TƯƠNG TÁC
+           ========================================================================= */
+        let questions = [];
+        let currentIdx = 0;
+        let score = 0;
+        let userHistory = [];
+        let isAnswered = false;
+
+        function startNewGame() {
+            playSound('click');
+            questions = [...questionsBank];
+            currentIdx = 0;
+            score = 0;
+            userHistory = [];
+
+            document.getElementById('section-explore').classList.add('hidden');
+            document.getElementById('section-practice').classList.remove('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            document.getElementById('result-container').classList.add('hidden');
+
+            document.getElementById('tab-practice').className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all bg-white text-violet-800 shadow-sm flex items-center gap-2';
+            document.getElementById('tab-explore').className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all text-violet-800 hover:text-violet-950 flex items-center gap-2';
+
+            updateHeaderStats();
+            renderCurrentQuestion();
+        }
+
+        function confirmRestart() {
+            playSound('click');
+            document.getElementById('modal-restart').classList.remove('hidden');
+        }
+
+        function closeRestartModal() {
+            document.getElementById('modal-restart').classList.add('hidden');
+        }
+
+        function updateHeaderStats() {
+            document.getElementById('q-current').innerText = currentIdx + 1;
+            document.getElementById('q-total').innerText = questions.length;
+            document.getElementById('score-display').innerText = score;
+            const pct = ((currentIdx + 1) / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+
+            const q = questions[currentIdx];
+            const badge = document.getElementById('badge-page');
+            badge.innerText = q.pageBadge;
+            badge.className = `px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide ${q.badgeColor}`;
+        }
+
+        function renderCurrentQuestion() {
+            isAnswered = false;
+            const q = questions[currentIdx];
+            const container = document.getElementById('quiz-container');
+
+            let html = `
+                <div class="space-y-6">
+                    <div class="text-base sm:text-xl font-bold text-slate-800 leading-relaxed">
+                        ${q.title}
+                    </div>
+            `;
+
+            if (q.customSVG) {
+                html += `<div class="py-1">${q.customSVG}</div>`;
+            }
+
+            // 1. Dạng điền nhiều ô trống (Fill Steps)
+            if (q.type === 'fill_steps') {
+                html += `<div class="space-y-3 bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200 max-w-xl mx-auto">`;
+                q.steps.forEach((step, idx) => {
+                    html += `
+                        <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-3 rounded-xl border border-slate-200">
+                            <span class="font-bold text-slate-700 text-sm sm:text-base">${step.label}</span>
+                            <div class="flex items-center gap-2">
+                                <input type="text" inputmode="decimal" id="step-input-${idx}" onkeydown="if(event.key==='Enter') checkFillSteps()" class="step-input w-28 text-center font-black text-lg sm:text-xl text-violet-800 bg-violet-50 border-2 border-violet-300 rounded-xl py-1.5 px-2 focus:outline-none focus:border-violet-600" placeholder="?">
+                                ${step.unit ? `<span class="font-bold text-slate-500 text-sm w-12">${step.unit}</span>` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+                html += `
+                        <div class="flex justify-center gap-3 pt-2">
+                            <button onclick="toggleHint()" class="px-4 py-2.5 rounded-xl font-bold text-sm bg-amber-50 text-amber-800 border border-amber-200">
+                                <i class="fa-solid fa-lightbulb mr-1"></i> Gợi ý
+                            </button>
+                            <button id="btn-submit-steps" onclick="checkFillSteps()" class="btn-game bg-violet-600 hover:bg-violet-700 text-white font-black py-2.5 px-7 rounded-xl text-base">
+                                Kiểm Tra Đáp Án
+                            </button>
+                        </div>
+                        <div id="hint-box" class="hidden bg-amber-50 border border-amber-200 p-3 rounded-xl text-xs sm:text-sm text-amber-950 whitespace-pre-line">
+                            ${q.hint}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // 2. Dạng Đúng / Sai (Đ, S)
+            if (q.type === 'true_false_group') {
+                html += `<div class="space-y-3 bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200 max-w-2xl mx-auto">`;
+                q.items.forEach((item, idx) => {
+                    html += `
+                        <div id="tf-row-${idx}" class="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-slate-200">
+                            <span class="font-bold text-slate-800 text-sm sm:text-base">${item.text}</span>
+                            <div class="flex gap-2">
+                                <button onclick="pickTF(${idx}, 'Đ')" id="tf-${idx}-Đ" class="tf-btn-${idx} w-11 h-11 rounded-xl font-black text-base border-2 border-slate-300 bg-slate-50 hover:border-emerald-500">Đ</button>
+                                <button onclick="pickTF(${idx}, 'S')" id="tf-${idx}-S" class="tf-btn-${idx} w-11 h-11 rounded-xl font-black text-base border-2 border-slate-300 bg-slate-50 hover:border-rose-500">S</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += `
+                        <div class="flex justify-center gap-3 pt-2">
+                            <button onclick="toggleHint()" class="px-4 py-2.5 rounded-xl font-bold text-sm bg-amber-50 text-amber-800 border border-amber-200">
+                                <i class="fa-solid fa-lightbulb mr-1"></i> Gợi ý
+                            </button>
+                            <button id="btn-submit-tf" onclick="checkTFGroup()" class="btn-game bg-violet-600 hover:bg-violet-700 text-white font-black py-2.5 px-7 rounded-xl text-base">
+                                Kiểm Tra Đúng / Sai
+                            </button>
+                        </div>
+                        <div id="hint-box" class="hidden bg-amber-50 border border-amber-200 p-3 rounded-xl text-xs sm:text-sm text-amber-950">
+                            ${q.hint}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // 3. Dạng trắc nghiệm MCQ
+            if (q.type === 'mcq') {
+                html += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 max-w-xl mx-auto">`;
+                q.options.forEach(opt => {
+                    html += `
+                        <button onclick="checkMCQ(this, '${opt}')" class="mcq-btn btn-game p-4 rounded-2xl border-2 border-slate-200 hover:border-violet-400 bg-slate-50 hover:bg-violet-50 font-black text-slate-700 text-left flex items-center gap-3 transition-all">
+                            <span class="text-base sm:text-lg">${opt}</span>
+                        </button>
+                    `;
+                });
+                html += `</div>`;
+            }
+
+            // Khu vực phản hồi Đúng/Sai
+            html += `
+                <div id="feedback-area" class="hidden mt-6 p-5 rounded-2xl border-2 transition-all">
+                    <div class="flex items-start gap-3">
+                        <div id="feedback-icon" class="w-10 h-10 rounded-full flex items-center justify-center text-white text-xl shrink-0"></div>
+                        <div class="flex-grow space-y-1">
+                            <h4 id="feedback-title" class="font-black text-lg"></h4>
+                            <p id="feedback-explain" class="text-sm whitespace-pre-line leading-relaxed"></p>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-right">
+                        <button onclick="nextQuestion()" class="btn-game bg-slate-800 hover:bg-slate-900 text-white font-black px-6 py-3 rounded-xl inline-flex items-center gap-2">
+                            <span>${currentIdx < questions.length - 1 ? 'Thử Thách Tiếp Theo' : 'Xem Bảng Tổng Kết'}</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>`;
+
+            container.innerHTML = html;
+        }
+
+        function toggleHint() {
+            playSound('click');
+            const box = document.getElementById('hint-box');
+            if (box) box.classList.toggle('hidden');
+        }
+
+        /* =========================================================================
+           5. LOGIC KIỂM TRA ĐÁP ÁN CHO TỪNG DẠNG TƯƠNG TÁC
+           ========================================================================= */
+        function checkFillSteps() {
+            if (isAnswered) return;
+            const q = questions[currentIdx];
+            let allFilled = true;
+            let allCorrect = true;
+
+            q.steps.forEach((_, idx) => {
+                const inp = document.getElementById(`step-input-${idx}`);
+                if (isNaN(parseDecimalVN(inp.value))) allFilled = false;
+            });
+
+            if (!allFilled) {
+                document.getElementById('btn-submit-steps').classList.add('animate-shake');
+                setTimeout(() => document.getElementById('btn-submit-steps').classList.remove('animate-shake'), 400);
+                return;
+            }
+
+            isAnswered = true;
+            document.getElementById('btn-submit-steps').disabled = true;
+
+            q.steps.forEach((step, idx) => {
+                const inp = document.getElementById(`step-input-${idx}`);
+                inp.disabled = true;
+                const val = parseDecimalVN(inp.value);
+                if (Math.abs(val - step.answer) < 0.0001) {
+                    inp.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                } else {
+                    allCorrect = false;
+                    inp.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900');
+                }
+            });
+
+            showFeedback(allCorrect, q.explanation);
+        }
+
+        let tfAnswers = {};
+        function pickTF(idx, val) {
+            if (isAnswered) return;
+            playSound('click');
+            tfAnswers[idx] = val;
+            document.querySelectorAll(`.tf-btn-${idx}`).forEach(b => {
+                b.className = `tf-btn-${idx} w-11 h-11 rounded-xl font-black text-base border-2 border-slate-300 bg-slate-50`;
+            });
+            const picked = document.getElementById(`tf-${idx}-${val}`);
+            picked.className = val === 'Đ'
+                ? `tf-btn-${idx} w-11 h-11 rounded-xl font-black text-base border-2 border-emerald-600 bg-emerald-500 text-white`
+                : `tf-btn-${idx} w-11 h-11 rounded-xl font-black text-base border-2 border-rose-600 bg-rose-500 text-white`;
+        }
+
+        function checkTFGroup() {
+            if (isAnswered) return;
+            const q = questions[currentIdx];
+            if (Object.keys(tfAnswers).length < q.items.length) {
+                document.getElementById('btn-submit-tf').classList.add('animate-shake');
+                setTimeout(() => document.getElementById('btn-submit-tf').classList.remove('animate-shake'), 400);
+                return;
+            }
+            isAnswered = true;
+            document.getElementById('btn-submit-tf').disabled = true;
+            let allCorrect = true;
+            q.items.forEach((item, idx) => {
+                const row = document.getElementById(`tf-row-${idx}`);
+                if (tfAnswers[idx] === item.answer) {
+                    row.classList.add('bg-emerald-50', 'border-emerald-400');
+                } else {
+                    allCorrect = false;
+                    row.classList.add('bg-rose-50', 'border-rose-400');
+                }
+            });
+            tfAnswers = {};
+            showFeedback(allCorrect, q.explanation);
+        }
+
+        function checkMCQ(btnEl, selectedOpt) {
+            if (isAnswered) return;
+            isAnswered = true;
+            const q = questions[currentIdx];
+            const isCorrect = (selectedOpt === q.answer);
+
+            document.querySelectorAll('.mcq-btn').forEach(b => {
+                b.disabled = true;
+                const optText = b.innerText.trim();
+                if (optText === q.answer) {
+                    b.classList.remove('bg-slate-50', 'border-slate-200');
+                    b.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                }
+            });
+
+            if (!isCorrect) {
+                btnEl.classList.remove('bg-slate-50', 'border-slate-200');
+                btnEl.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900', 'animate-shake');
+            } else {
+                btnEl.classList.add('animate-pop');
+            }
+            showFeedback(isCorrect, q.explanation);
+        }
+
+        /* =========================================================================
+           6. HIỂN THỊ PHẢN HỒI & BẢNG TỔNG KẾT
+           ========================================================================= */
+        function showFeedback(isCorrect, explanation) {
+            const fbArea = document.getElementById('feedback-area');
+            const fbIcon = document.getElementById('feedback-icon');
+            const fbTitle = document.getElementById('feedback-title');
+            const fbExplain = document.getElementById('feedback-explain');
+
+            fbArea.classList.remove('hidden');
+
+            if (isCorrect) {
+                playSound('correct');
+                score += 10;
+                document.getElementById('score-display').innerText = score;
+                fbArea.className = 'mt-6 p-5 rounded-2xl border-2 bg-emerald-50 border-emerald-300 text-emerald-900 animate-pop';
+                fbIcon.className = 'w-10 h-10 rounded-full flex items-center justify-center text-white text-xl shrink-0 bg-emerald-500';
+                fbIcon.innerHTML = '<i class="fa-solid fa-check"></i>';
+                fbTitle.innerText = 'Chính xác! +10 điểm';
+            } else {
+                playSound('wrong');
+                fbArea.className = 'mt-6 p-5 rounded-2xl border-2 bg-rose-50 border-rose-300 text-rose-900';
+                fbIcon.className = 'w-10 h-10 rounded-full flex items-center justify-center text-white text-xl shrink-0 bg-rose-500';
+                fbIcon.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                fbTitle.innerText = 'Chưa chính xác rồi! Xem lời giải nhé:';
+            }
+
+            fbExplain.innerText = explanation;
+
+            userHistory.push({
+                index: currentIdx + 1,
+                badge: questions[currentIdx].pageBadge,
+                isCorrect: isCorrect,
+                explain: explanation
+            });
+        }
+
+        function nextQuestion() {
+            playSound('click');
+            if (currentIdx < questions.length - 1) {
+                currentIdx++;
+                updateHeaderStats();
+                renderCurrentQuestion();
+            } else {
+                showFinalResults();
+            }
+        }
+
+        function showFinalResults() {
+            playSound('win');
+            document.getElementById('quiz-container').classList.add('hidden');
+            const resContainer = document.getElementById('result-container');
+            resContainer.classList.remove('hidden');
+
+            const correctCount = userHistory.filter(h => h.isCorrect).length;
+            document.getElementById('final-score').innerText = `${score} / ${questions.length * 10}`;
+            document.getElementById('final-correct').innerText = `${correctCount} / ${questions.length}`;
+
+            let title = '';
+            let subtitle = '';
+            let rank = '';
+
+            if (correctCount >= 12) {
+                title = 'Xuất Sắc! Chuyên Gia Hình Học!';
+                subtitle = 'Em đã chinh phục trọn vẹn tất cả các bài tập ôn tập Bài 33 (Trang 130 - 132)!';
+                rank = 'Bậc Thầy';
+                confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 } });
+            } else if (correctCount >= 9) {
+                title = 'Rất Tốt! Cố Gắng Thêm Chút Nữa!';
+                subtitle = 'Em đã vận dụng rất tốt công thức chu vi, diện tích các hình phẳng vào bài toán thực tế.';
+                rank = 'Chuyên Gia';
+                confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+            } else {
+                title = 'Hoàn Thành Hành Trình Bài 33!';
+                subtitle = 'Hãy quay lại Góc Gợi Mở Tách Ghép Hình và thử sức lại nhé!';
+                rank = 'Tập Sự';
+            }
+
+            document.getElementById('result-title').innerText = title;
+            document.getElementById('result-subtitle').innerText = subtitle;
+            document.getElementById('final-rank').innerText = rank;
+
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = userHistory.map(item => `
+                <div class="p-3 rounded-xl bg-white border ${item.isCorrect ? 'border-emerald-200' : 'border-rose-200'} flex items-start gap-3">
+                    <span class="w-6 h-6 rounded-full ${item.isCorrect ? 'bg-emerald-500' : 'bg-rose-500'} text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                        ${item.isCorrect ? '<i class="fa-solid fa-check"></i>' : '<i class="fa-solid fa-xmark"></i>'}
+                    </span>
+                    <div>
+                        <div class="font-bold text-slate-800">Thử thách ${item.index} <span class="text-xs font-normal text-slate-500">(${item.badge})</span></div>
+                        <div class="text-xs text-slate-600 mt-0.5 whitespace-pre-line">${item.explain}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
