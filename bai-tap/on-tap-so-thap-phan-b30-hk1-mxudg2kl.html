@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài 30: Ôn Tập Số Thập Phân - Hành Trình Cùng Rô-bốt</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Font Google: Nunito -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tải Confetti hiệu ứng chúc mừng -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Tải Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 50%, #fed7aa 100%);
+            min-height: 100vh;
+            user-select: none;
+        }
+
+        .card-3d {
+            transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 10px 25px -5px rgba(234, 88, 12, 0.14), 0 8px 10px -6px rgba(234, 88, 12, 0.08);
+        }
+        .card-3d:hover {
+            transform: translateY(-3px);
+        }
+
+        .btn-game {
+            transition: all 0.15s ease;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.16);
+        }
+        .btn-game:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.16);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop {
+            animation: pop 0.3s ease-out;
+        }
+
+        /* Màn hình cân điện tử siêu thị */
+        .digital-scale {
+            font-family: 'Courier New', Courier, monospace;
+            background: #1e293b;
+            color: #fb923c;
+            text-shadow: 0 0 8px rgba(251, 146, 60, 0.6);
+            border: 3px solid #475569;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col justify-between">
+
+    <!-- Thanh điều hướng trên cùng -->
+    <header class="bg-white/95 backdrop-blur-md sticky top-0 z-50 border-b border-orange-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('explore')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-orange-500 to-amber-500 flex items-center justify-center text-white font-black text-xl shadow-md">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded-md bg-blue-600 text-white text-[11px] font-black">BÀI 30</span>
+                        <h1 class="font-extrabold text-base sm:text-xl text-orange-950 leading-tight">Ôn Tập Số Thập Phân</h1>
+                    </div>
+                    <p class="text-xs text-orange-700 font-semibold">Trang 120 • 121 • 122 • Khám Phá & Luyện Tập Tương Tác</p>
+                </div>
+            </div>
+
+            <!-- Bộ chuyển đổi chế độ -->
+            <nav class="flex bg-orange-100/90 p-1 rounded-xl">
+                <button id="tab-explore" onclick="switchTab('explore')" class="px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all bg-white text-orange-800 shadow-sm flex items-center gap-2">
+                    <i class="fa-solid fa-compass"></i> Góc Gợi Mở
+                </button>
+                <button id="tab-practice" onclick="switchTab('practice')" class="px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all text-orange-800 hover:text-orange-950 flex items-center gap-2">
+                    <i class="fa-solid fa-gamepad"></i> 14 Thử Thách SGK
+                </button>
+            </nav>
+
+            <!-- Nút bật/tắt âm thanh -->
+            <button id="btn-sound" onclick="toggleSound()" class="w-9 h-9 rounded-full bg-orange-50 hover:bg-orange-100 text-orange-700 flex items-center justify-center transition-colors border border-orange-200" title="Bật/Tắt âm thanh">
+                <i id="icon-sound" class="fa-solid fa-volume-high"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Nội dung chính -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ==================== PHẦN 1: GÓC GỢI MỞ & KHÁM PHÁ CÙNG RÔ-BỐT ==================== -->
+        <section id="section-explore" class="space-y-8">
+            
+            <!-- Banner giới thiệu -->
+            <div class="bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+                <div class="relative z-10 max-w-2xl">
+                    <span class="inline-block px-3 py-1 bg-white/25 backdrop-blur-sm rounded-full text-xs font-extrabold uppercase tracking-wider mb-3">
+                        <i class="fa-solid fa-sparkles text-yellow-100 mr-1"></i> Chủ đề 6: Ôn tập học kì 1
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-black mb-2">Cùng Rô-bốt Chinh Phục Số Thập Phân!</h2>
+                    <p class="text-orange-50 text-sm sm:text-base leading-relaxed">
+                        Trước khi bước vào <strong>14 thử thách</strong> được chuyển thể sinh động từ các trang <strong>120, 121, 122</strong>, em hãy tự tay thử nghiệm <strong>2 công cụ tương tác gợi mở</strong> ngay dưới đây để nắm chắc mọi bí kíp nhé!
+                    </p>
+                </div>
+                <div class="hidden md:flex absolute right-10 top-1/2 -translate-y-1/2 items-center gap-3 opacity-30 font-black text-5xl">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+            </div>
+
+            <!-- GỢI MỞ 1: BẢNG HÀNG SỐ THẬP PHÂN TƯƠNG TÁC -->
+            <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-orange-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                    <h3 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center"><i class="fa-solid fa-table-columns"></i></span>
+                        1. Gợi mở 1: Giải Mã Cấu Tạo & Hàng Của Số Thập Phân
+                    </h3>
+                    <span class="text-xs font-extrabold px-3 py-1 bg-orange-100 text-orange-800 rounded-full">Nhấn vào từng chữ số!</span>
+                </div>
+                <p class="text-sm text-slate-600 mb-4">
+                    Hãy chọn một số thập phân dưới đây rồi <strong>nhấn vào từng chữ số</strong> để Rô-bốt bật mí tên hàng và giá trị của chữ số đó nhé!
+                </p>
+
+                <div class="bg-slate-50 rounded-2xl border-2 border-dashed border-slate-300 p-5 flex flex-col items-center space-y-4">
+                    <div class="flex flex-wrap justify-center gap-2">
+                        <button onclick="setExploreNum('180,1')" class="exp-num-btn px-3.5 py-1.5 rounded-xl font-black text-sm bg-orange-600 text-white shadow-xs">180,1</button>
+                        <button onclick="setExploreNum('23,81')" class="exp-num-btn px-3.5 py-1.5 rounded-xl font-black text-sm bg-white text-slate-700 border border-slate-300 hover:border-orange-500">23,81</button>
+                        <button onclick="setExploreNum('98,213')" class="exp-num-btn px-3.5 py-1.5 rounded-xl font-black text-sm bg-white text-slate-700 border border-slate-300 hover:border-orange-500">98,213</button>
+                        <button onclick="setExploreNum('0,019')" class="exp-num-btn px-3.5 py-1.5 rounded-xl font-black text-sm bg-white text-slate-700 border border-slate-300 hover:border-orange-500">0,019</button>
+                    </div>
+
+                    <div id="explore-place-stage" class="flex flex-wrap items-center justify-center gap-2 py-2">
+                        <!-- Render bằng JS -->
+                    </div>
+
+                    <div id="explore-place-info" class="text-sm font-bold text-orange-950 bg-orange-100/80 px-4 py-3 rounded-xl border border-orange-200 text-center max-w-xl">
+                        <!-- Thông tin giải mã -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- GỢI MỞ 2: MÁY LÀM TRÒN SỐ THẬP PHÂN TRÊN TIA SỐ TRỰC QUAN -->
+            <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-sky-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                    <h3 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center"><i class="fa-solid fa-bullseye"></i></span>
+                        2. Gợi mở 2: Kính Lúp Làm Tròn Số Thập Phân
+                    </h3>
+                    <span class="text-xs font-extrabold px-3 py-1 bg-sky-100 text-sky-800 rounded-full">Bí kíp Trang 122</span>
+                </div>
+                <p class="text-sm text-slate-600 mb-4">
+                    Muốn làm tròn số thập phân đến một hàng nào đó, ta nhìn vào <strong>chữ số ngay bên phải</strong> hàng đó: Nếu <strong>bé hơn 5 (0, 1, 2, 3, 4)</strong> thì giữ nguyên (làm tròn xuống); nếu <strong>từ 5 trở lên (5, 6, 7, 8, 9)</strong> thì cộng thêm 1 (làm tròn lên)!
+                </p>
+
+                <div class="bg-slate-50 rounded-2xl border-2 border-dashed border-slate-300 p-5 flex flex-col items-center space-y-4">
+                    <div class="flex flex-wrap justify-center gap-2">
+                        <button onclick="setRoundDemo(0)" class="round-demo-btn px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-sky-600 text-white shadow-xs">9,548 → Hàng phần trăm</button>
+                        <button onclick="setRoundDemo(1)" class="round-demo-btn px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-white text-slate-700 border border-slate-300 hover:border-sky-500">17,153 → Hàng phần trăm</button>
+                        <button onclick="setRoundDemo(2)" class="round-demo-btn px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-white text-slate-700 border border-slate-300 hover:border-sky-500">9,58 → Hàng phần mười</button>
+                        <button onclick="setRoundDemo(3)" class="round-demo-btn px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-white text-slate-700 border border-slate-300 hover:border-sky-500">19,19 → Số tự nhiên gần nhất</button>
+                    </div>
+
+                    <div id="round-demo-stage" class="w-full max-w-xl bg-white p-4 rounded-2xl border border-slate-200 text-center space-y-2">
+                        <!-- Render bằng JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 BÍ KÍP TÓM TẮT TRƯỚC KHI CHƠI -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="bg-white rounded-2xl p-5 border-l-4 border-emerald-500 shadow-sm">
+                    <h4 class="font-black text-emerald-800 text-base mb-1"><i class="fa-solid fa-ruler mr-1.5"></i> Bí kíp Đổi đơn vị đo</h4>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        • <strong>1 m = 10 dm = 100 cm = 1000 mm</strong> ⇒ 8 mm = 8/1000 m = <strong>0,008 m</strong>.<br>
+                        • <strong>1 m² = 100 dm² = 10 000 cm²</strong> ⇒ 3 dm² = 3/100 m² = <strong>0,03 m²</strong>.
+                    </p>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border-l-4 border-rose-500 shadow-sm">
+                    <h4 class="font-black text-rose-800 text-base mb-1"><i class="fa-solid fa-scale-balanced mr-1.5"></i> Bí kíp So sánh số thập phân</h4>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        So sánh <strong>phần nguyên trước</strong> (17 &gt; 9 nên 17,1 &gt; 9,725), KHÔNG đếm số lượng chữ số! Nếu phần nguyên bằng nhau mới so sánh lần lượt từ hàng phần mười, phần trăm...
+                    </p>
+                </div>
+            </div>
+
+            <!-- Nút bắt đầu luyện tập -->
+            <div class="text-center pt-2">
+                <button onclick="startNewGame()" class="btn-game bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white font-black text-lg px-8 py-4 rounded-2xl inline-flex items-center gap-3 shadow-lg">
+                    <span>Bắt Đầu Chinh Phục 14 Thử Thách SGK (Trang 120 - 122)</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== PHẦN 2: 14 THỬ THÁCH TƯƠNG TÁC TỪ 3 TRANG SGK ==================== -->
+        <section id="section-practice" class="hidden space-y-6">
+            
+            <!-- Thanh trạng thái trò chơi -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-orange-200 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <span id="badge-page" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-orange-100 text-orange-800">
+                        Trang 120 • Bài 1
+                    </span>
+                    <span class="text-sm font-bold text-slate-500">
+                        Thử thách <span id="q-current" class="text-slate-800 font-black">1</span> / <span id="q-total">14</span>
+                    </span>
+                </div>
+
+                <!-- Thanh tiến trình -->
+                <div class="flex-grow max-w-xs bg-slate-100 h-3 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="bg-gradient-to-r from-orange-500 to-amber-500 h-full transition-all duration-500 rounded-full" style="width: 7%"></div>
+                </div>
+
+                <!-- Điểm số & Nút làm lại -->
+                <div class="flex items-center gap-3">
+                    <div class="bg-amber-50 border border-amber-200 px-3 py-1 rounded-xl flex items-center gap-1.5">
+                        <i class="fa-solid fa-star text-amber-500"></i>
+                        <span id="score-display" class="font-black text-amber-700">0</span>
+                    </div>
+                    <button onclick="confirmRestart()" class="text-xs font-bold text-slate-500 hover:text-orange-700 bg-slate-100 hover:bg-orange-50 px-3 py-1.5 rounded-xl transition-colors flex items-center gap-1" title="Làm lại từ đầu">
+                        <i class="fa-solid fa-rotate"></i> Làm lại
+                    </button>
+                </div>
+            </div>
+
+            <!-- Khu vực hiển thị câu hỏi chính -->
+            <div id="quiz-container" class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-orange-100 relative overflow-hidden">
+                <!-- Nội dung câu hỏi sẽ được render động bằng JavaScript -->
+            </div>
+
+            <!-- Khu vực Bảng Tổng Kết Kết Quả -->
+            <div id="result-container" class="hidden bg-white rounded-3xl p-6 sm:p-10 shadow-xl border border-orange-100 text-center space-y-6">
+                <div class="w-24 h-24 mx-auto rounded-full bg-gradient-to-tr from-amber-400 to-orange-500 text-white flex items-center justify-center text-5xl shadow-lg animate-bounce">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <div>
+                    <h2 id="result-title" class="text-2xl sm:text-3xl font-black text-slate-800">Chúc Mừng Hoàn Thành!</h2>
+                    <p id="result-subtitle" class="text-slate-500 mt-1">Em đã hoàn thành trọn vẹn Bài 30: Ôn tập số thập phân (Trang 120 - 122)!</p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-4 max-w-md mx-auto">
+                    <div class="bg-orange-50 p-4 rounded-2xl border border-orange-100">
+                        <div class="text-xs font-bold text-orange-700 uppercase">Tổng điểm</div>
+                        <div id="final-score" class="text-2xl font-black text-orange-950 mt-1">140/140</div>
+                    </div>
+                    <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-100">
+                        <div class="text-xs font-bold text-emerald-600 uppercase">Số câu đúng</div>
+                        <div id="final-correct" class="text-2xl font-black text-emerald-900 mt-1">14/14</div>
+                    </div>
+                    <div class="bg-sky-50 p-4 rounded-2xl border border-sky-100">
+                        <div class="text-xs font-bold text-sky-600 uppercase">Danh hiệu</div>
+                        <div id="final-rank" class="text-base font-black text-sky-700 mt-2">Bạn Thân Rô-bốt</div>
+                    </div>
+                </div>
+
+                <!-- Xem lại chi tiết từng câu -->
+                <div class="text-left max-w-2xl mx-auto bg-slate-50 rounded-2xl p-4 border border-slate-200 max-h-72 overflow-y-auto space-y-2" id="review-list">
+                    <!-- Danh sách xem lại -->
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-4 pt-2">
+                    <button onclick="switchTab('explore')" class="btn-game bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-6 py-3 rounded-2xl">
+                        <i class="fa-solid fa-compass mr-2"></i> Về Góc Gợi Mở
+                    </button>
+                    <button onclick="startNewGame()" class="btn-game bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white font-black px-8 py-3 rounded-2xl shadow-md">
+                        <i class="fa-solid fa-rotate-right mr-2"></i> Luyện Tập Lại Từ Đầu
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Hộp thoại xác nhận làm lại -->
+    <div id="modal-restart" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl text-center space-y-4 animate-pop">
+            <div class="w-14 h-14 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mx-auto">
+                <i class="fa-solid fa-rotate"></i>
+            </div>
+            <h3 class="font-black text-xl text-slate-800">Làm Lại Từ Đầu?</h3>
+            <p class="text-sm text-slate-600">Em muốn bắt đầu lại hành trình 14 thử thách và đặt lại điểm số về 0 chứ?</p>
+            <div class="flex gap-3 pt-2">
+                <button onclick="closeRestartModal()" class="flex-1 py-2.5 rounded-xl font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Hủy</button>
+                <button onclick="closeRestartModal(); startNewGame();" class="flex-1 py-2.5 rounded-xl font-black bg-orange-600 text-white hover:bg-orange-700">Đồng Ý</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chân trang -->
+    <footer class="text-center py-4 text-xs text-orange-950/60 font-semibold">
+        Toán 5 (Kết Nối Tri Thức Với Cuộc Sống) • Chủ đề 6 – Bài 30: Ôn Tập Số Thập Phân (Trang 120 - 122)
+    </footer>
+
+    <!-- ==================== MÃ JAVASCRIPT ĐIỀU KHIỂN TOÀN BỘ ỨNG DỤNG ==================== -->
+    <script>
+        /* =========================================================================
+           1. HỆ THỐNG ÂM THANH TỔNG HỢP (WEB AUDIO API)
+           ========================================================================= */
+        let soundEnabled = true;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.1);
+                    osc.frequency.setValueAtTime(783.99, now + 0.2);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                    osc.start(now);
+                    osc.stop(now + 0.4);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(150, now + 0.25);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'click') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(600, now);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                    osc.start(now);
+                    osc.stop(now + 0.06);
+                } else if (type === 'win') {
+                    osc.type = 'sine';
+                    [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+                    });
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+                    osc.start(now);
+                    osc.stop(now + 0.6);
+                }
+            } catch (e) {
+                console.warn("Audio error:", e);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('icon-sound');
+            if (soundEnabled) {
+                icon.className = 'fa-solid fa-volume-high';
+                playSound('click');
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-slate-400';
+            }
+        }
+
+        function parseDecimalVN(str) {
+            if (str === null || str === undefined) return NaN;
+            const cleaned = str.toString().trim().replace(/\s+/g, '').replace(',', '.');
+            return parseFloat(cleaned);
+        }
+
+        /* =========================================================================
+           2. ĐIỀU HƯỚNG TAB & 2 CÔNG CỤ GỢI MỞ TƯƠNG TÁC
+           ========================================================================= */
+        function switchTab(tabName) {
+            playSound('click');
+            const secExplore = document.getElementById('section-explore');
+            const secPractice = document.getElementById('section-practice');
+            const btnExplore = document.getElementById('tab-explore');
+            const btnPractice = document.getElementById('tab-practice');
+
+            if (tabName === 'explore') {
+                secExplore.classList.remove('hidden');
+                secPractice.classList.add('hidden');
+                btnExplore.className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all bg-white text-orange-800 shadow-sm flex items-center gap-2';
+                btnPractice.className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all text-orange-800 hover:text-orange-950 flex items-center gap-2';
+            } else {
+                secExplore.classList.add('hidden');
+                secPractice.classList.remove('hidden');
+                btnPractice.className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all bg-white text-orange-800 shadow-sm flex items-center gap-2';
+                btnExplore.className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all text-orange-800 hover:text-orange-950 flex items-center gap-2';
+                if (questions.length === 0) startNewGame();
+            }
+        }
+
+        // Gợi mở 1: Giải mã hàng số thập phân
+        const placeData = {
+            '180,1': [
+                { ch: '1', place: 'Hàng trăm (Phần nguyên)', val: '100', isInt: true },
+                { ch: '8', place: 'Hàng chục (Phần nguyên)', val: '80', isInt: true },
+                { ch: '0', place: 'Hàng đơn vị (Phần nguyên)', val: '0', isInt: true },
+                { ch: ',', place: 'Dấu phẩy ngăn cách', val: 'Ngăn cách phần nguyên và phần thập phân', isComma: true },
+                { ch: '1', place: 'Hàng phần mười (Phần thập phân)', val: '0,1 (1/10)', isInt: false }
+            ],
+            '23,81': [
+                { ch: '2', place: 'Hàng chục (Phần nguyên)', val: '20', isInt: true },
+                { ch: '3', place: 'Hàng đơn vị (Phần nguyên)', val: '3', isInt: true },
+                { ch: ',', place: 'Dấu phẩy ngăn cách', val: 'Ngăn cách hai phần', isComma: true },
+                { ch: '8', place: 'Hàng phần mười (Phần thập phân)', val: '0,8 (8/10)', isInt: false },
+                { ch: '1', place: 'Hàng phần trăm (Phần thập phân)', val: '0,01 (1/100)', isInt: false }
+            ],
+            '98,213': [
+                { ch: '9', place: 'Hàng chục (Phần nguyên)', val: '90', isInt: true },
+                { ch: '8', place: 'Hàng đơn vị (Phần nguyên)', val: '8', isInt: true },
+                { ch: ',', place: 'Dấu phẩy ngăn cách', val: 'Ngăn cách hai phần', isComma: true },
+                { ch: '2', place: 'Hàng phần mười (Phần thập phân)', val: '0,2 (2/10)', isInt: false },
+                { ch: '1', place: 'Hàng phần trăm (Phần thập phân)', val: '0,01 (1/100)', isInt: false },
+                { ch: '3', place: 'Hàng phần nghìn (Phần thập phân)', val: '0,003 (3/1000)', isInt: false }
+            ],
+            '0,019': [
+                { ch: '0', place: 'Hàng đơn vị (Phần nguyên)', val: '0', isInt: true },
+                { ch: ',', place: 'Dấu phẩy ngăn cách', val: 'Ngăn cách hai phần', isComma: true },
+                { ch: '0', place: 'Hàng phần mười (Phần thập phân)', val: '0', isInt: false },
+                { ch: '1', place: 'Hàng phần trăm (Phần thập phân)', val: '0,01 (1/100)', isInt: false },
+                { ch: '9', place: 'Hàng phần nghìn (Phần thập phân)', val: '0,009 (9/1000)', isInt: false }
+            ]
+        };
+
+        let curExpNum = '180,1';
+        let curExpIdx = 4;
+
+        function setExploreNum(numStr) {
+            playSound('click');
+            curExpNum = numStr;
+            curExpIdx = 0;
+            document.querySelectorAll('.exp-num-btn').forEach(b => {
+                b.className = (b.innerText === numStr)
+                    ? 'exp-num-btn px-3.5 py-1.5 rounded-xl font-black text-sm bg-orange-600 text-white shadow-xs'
+                    : 'exp-num-btn px-3.5 py-1.5 rounded-xl font-black text-sm bg-white text-slate-700 border border-slate-300 hover:border-orange-500';
+            });
+            renderExplorePlace();
+        }
+
+        function clickExploreDigit(idx) {
+            playSound('click');
+            curExpIdx = idx;
+            renderExplorePlace();
+        }
+
+        function renderExplorePlace() {
+            const arr = placeData[curExpNum];
+            const stage = document.getElementById('explore-place-stage');
+            const info = document.getElementById('explore-place-info');
+
+            stage.innerHTML = arr.map((item, idx) => {
+                const active = (idx === curExpIdx);
+                if (item.isComma) {
+                    return `<div onclick="clickExploreDigit(${idx})" class="cursor-pointer w-8 h-14 rounded-xl bg-rose-500 text-white font-black text-3xl flex items-center justify-center shadow-sm">,</div>`;
+                }
+                return `
+                    <button onclick="clickExploreDigit(${idx})" class="w-12 h-14 sm:w-14 sm:h-16 rounded-2xl font-black text-2xl sm:text-3xl border-2 transition-all
+                        ${active ? 'scale-110 ring-4 ring-orange-300 ' : ''}
+                        ${item.isInt ? 'bg-sky-100 border-sky-400 text-sky-950' : 'bg-amber-100 border-amber-400 text-amber-950'}">
+                        ${item.ch}
+                    </button>
+                `;
+            }).join('');
+
+            const sel = arr[curExpIdx];
+            info.innerHTML = sel.isComma
+                ? `<strong>Dấu phẩy (,):</strong> Ngăn cách giữa <span class="text-sky-700">Phần nguyên (bên trái)</span> và <span class="text-amber-700">Phần thập phân (bên phải)</span>.`
+                : `Chữ số <strong>${sel.ch}</strong> thuộc <strong>${sel.place}</strong> — Có giá trị là <strong>${sel.val}</strong>.`;
+        }
+
+        // Gợi mở 2: Kính lúp làm tròn số thập phân
+        const roundDemos = [
+            {
+                numHtml: '9,5<span class="underline decoration-4 decoration-sky-500 text-sky-700">4</span><span class="bg-amber-200 text-amber-900 px-1 rounded">8</span>',
+                target: 'Hàng phần trăm',
+                decider: '8 (ở hàng phần nghìn)',
+                rule: 'Vì <strong>8 ≥ 5</strong> nên ta làm tròn lên: cộng thêm 1 vào chữ số 4 hàng phần trăm (4 + 1 = 5) và bỏ chữ số 8.',
+                result: '9,55'
+            },
+            {
+                numHtml: '17,1<span class="underline decoration-4 decoration-sky-500 text-sky-700">5</span><span class="bg-amber-200 text-amber-900 px-1 rounded">3</span>',
+                target: 'Hàng phần trăm',
+                decider: '3 (ở hàng phần nghìn)',
+                rule: 'Vì <strong>3 < 5</strong> nên ta giữ nguyên chữ số 5 ở hàng phần trăm và bỏ chữ số 3.',
+                result: '17,15'
+            },
+            {
+                numHtml: '9,<span class="underline decoration-4 decoration-sky-500 text-sky-700">5</span><span class="bg-amber-200 text-amber-900 px-1 rounded">8</span>',
+                target: 'Hàng phần mười',
+                decider: '8 (ở hàng phần trăm)',
+                rule: 'Vì <strong>8 ≥ 5</strong> nên ta cộng thêm 1 vào chữ số 5 hàng phần mười (5 + 1 = 6) và bỏ chữ số 8.',
+                result: '9,6'
+            },
+            {
+                numHtml: '1<span class="underline decoration-4 decoration-sky-500 text-sky-700">9</span>,<span class="bg-amber-200 text-amber-900 px-1 rounded">1</span>9',
+                target: 'Số tự nhiên gần nhất (Hàng đơn vị)',
+                decider: '1 (ở hàng phần mười)',
+                rule: 'Vì <strong>1 < 5</strong> nên ta giữ nguyên phần nguyên 19 và bỏ phần thập phân.',
+                result: '19'
+            }
+        ];
+
+        function setRoundDemo(idx) {
+            playSound('click');
+            document.querySelectorAll('.round-demo-btn').forEach((b, i) => {
+                b.className = (i === idx)
+                    ? 'round-demo-btn px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-sky-600 text-white shadow-xs'
+                    : 'round-demo-btn px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-white text-slate-700 border border-slate-300 hover:border-sky-500';
+            });
+            const d = roundDemos[idx];
+            document.getElementById('round-demo-stage').innerHTML = `
+                <div class="text-xs font-extrabold text-slate-400 uppercase">Làm tròn đến: ${d.target}</div>
+                <div class="text-3xl font-black text-slate-800 my-1">${d.numHtml} &nbsp;➜&nbsp; <span class="text-emerald-600">${d.result}</span></div>
+                <div class="text-xs sm:text-sm text-slate-700 bg-sky-50 p-2.5 rounded-xl border border-sky-100">
+                    Chữ số xét làm tròn: <strong>${d.decider}</strong>. ${d.rule}
+                </div>
+            `;
+        }
+
+        /* =========================================================================
+           3. BỘ 14 THỬ THÁCH CHUYỂN THỂ TỪ 3 TRANG SGK (TRANG 120, 121, 122)
+           ========================================================================= */
+        const questionsBank = [
+            // ================= TRANG 120 =================
+            // --- CÂU 1: Trang 120 - Bài 1 (Ghép thẻ đọc số với lọ mực số thập phân) ---
+            {
+                type: 'match_pairs',
+                pageBadge: 'Trang 120 • Bài 1',
+                badgeColor: 'bg-orange-100 text-orange-800',
+                title: '<strong>Luyện tập 1 (Trang 120):</strong> Rô-bốt có 4 chiếc bút và 4 lọ mực. Em hãy <strong>nhấn chọn 1 thẻ đọc số (bên trái)</strong> rồi <strong>nhấn chọn lọ mực số thập phân tương ứng (bên phải)</strong> để nối cặp đúng!',
+                pairs: [
+                    { left: 'Một trăm tám mươi phẩy một', right: '180,1' },
+                    { left: 'Hai mươi ba phẩy tám mươi mốt', right: '23,81' },
+                    { left: 'Không phẩy không mười chín', right: '0,019' },
+                    { left: 'Hai phẩy ba trăm tám mươi lăm', right: '2,385' }
+                ],
+                hint: 'Đọc phần nguyên trước, đến dấu phẩy đọc là "phẩy", rồi đọc phần thập phân từ trái sang phải!',
+                explanation: '• Một trăm tám mươi phẩy một → 180,1\n• Hai mươi ba phẩy tám mươi mốt → 23,81\n• Không phẩy không mười chín → 0,019\n• Hai phẩy ba trăm tám mươi lăm → 2,385'
+            },
+
+            // --- CÂU 2: Trang 120 - Bài 2 (Đổi đơn vị đo lường: mm->m, ml->l, g->kg) ---
+            {
+                type: 'fill_steps',
+                pageBadge: 'Trang 120 • Bài 2',
+                badgeColor: 'bg-orange-100 text-orange-800',
+                title: '<strong>Luyện tập 2 (Trang 120):</strong> Rô-bốt đang tung hứng các quả bóng đơn vị đo! Em hãy viết số thập phân thích hợp vào ô trống:',
+                steps: [
+                    { label: 'a) 8 mm =', answer: 0.008, unit: 'm' },
+                    { label: 'b) 17 ml =', answer: 0.017, unit: 'l' },
+                    { label: 'c) 500 g =', answer: 0.5, unit: 'kg' }
+                ],
+                hint: '1 m = 1000 mm (8 mm = 8/1000 m = 0,008 m); 1 l = 1000 ml (17 ml = 0,017 l); 1 kg = 1000 g (500 g = 0,500 kg = 0,5 kg).',
+                explanation: '• a) 8 mm = 0,008 m\n• b) 17 ml = 0,017 l\n• c) 500 g = 0,5 kg (hoặc 0,500 kg)'
+            },
+
+            // --- CÂU 3: Trang 120 - Bài 3 (Đúng Đ, Sai S về hàng của chữ số 3) ---
+            {
+                type: 'true_false_group',
+                pageBadge: 'Trang 120 • Bài 3',
+                badgeColor: 'bg-orange-100 text-orange-800',
+                title: '<strong>Luyện tập 3 (Trang 120):</strong> Em hãy chọn <strong>Đ (Đúng)</strong> hoặc <strong>S (Sai)</strong> cho mỗi nhận xét về chữ số <strong>3</strong> dưới đây:',
+                items: [
+                    { text: 'a) Chữ số 3 trong số 2,03 thuộc hàng phần trăm.', answer: 'Đ' },
+                    { text: 'b) Chữ số 3 trong số 109,37 thuộc hàng chục.', answer: 'S' },
+                    { text: 'c) Chữ số 3 trong số 98,213 thuộc hàng phần nghìn.', answer: 'Đ' }
+                ],
+                hint: 'Sau dấu phẩy lần lượt từ trái sang phải là: hàng phần mười, hàng phần trăm, hàng phần nghìn!',
+                explanation: '• a) Đúng (2,03 có chữ số 3 ở vị trí thứ hai sau dấu phẩy → hàng phần trăm).\n• b) Sai (Trong số 109,37 chữ số 3 đứng ngay sau dấu phẩy nên thuộc hàng phần mười, không phải hàng chục!).\n• c) Đúng (98,213 có chữ số 3 ở vị trí thứ ba sau dấu phẩy → hàng phần nghìn).'
+            },
+
+            // ================= TRANG 121 =================
+            // --- CÂU 4: Trang 121 - Bài 4 (Đo chiều cao trên thước thẳng và phân tích cấu tạo số) ---
+            {
+                type: 'height_ruler',
+                pageBadge: 'Trang 121 • Bài 4',
+                badgeColor: 'bg-sky-100 text-sky-800',
+                title: '<strong>Khám phá 4 (Trang 121):</strong> Quan sát vạch thước đo chiều cao của bạn nữ áo vàng (155 cm), Rô-bốt (90 cm) và bạn nữ áo hồng (125 cm). Hãy đổi số đo chiều cao của mỗi bạn ra đơn vị <strong>mét (m)</strong>:',
+                customSVG: `
+                    <svg viewBox="0 0 360 155" class="w-full max-w-md h-40 mx-auto bg-emerald-50/70 rounded-2xl border border-emerald-200 p-2">
+                        <!-- Thước đo giữa -->
+                        <rect x="172" y="10" width="16" height="135" fill="#10b981" rx="3"/>
+                        <line x1="172" y1="25" x2="188" y2="25" stroke="white" stroke-width="2"/>
+                        <line x1="172" y1="55" x2="188" y2="55" stroke="white" stroke-width="2"/>
+                        <line x1="172" y1="95" x2="188" y2="95" stroke="white" stroke-width="2"/>
+                        <!-- Bạn nữ áo vàng: 155 cm -->
+                        <circle cx="65" cy="25" r="22" fill="#fef08a" stroke="#eab308" stroke-width="2"/>
+                        <text x="65" y="30" text-anchor="middle" font-weight="900" font-size="12" fill="#854d0e">155 cm</text>
+                        <line x1="87" y1="25" x2="172" y2="25" stroke="#eab308" stroke-width="2" stroke-dasharray="4,3"/>
+                        <text x="65" y="62" text-anchor="middle" font-weight="800" font-size="11" fill="#1e293b">Bạn áo vàng</text>
+                        <!-- Rô-bốt: 90 cm -->
+                        <circle cx="115" cy="95" r="21" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+                        <text x="115" y="100" text-anchor="middle" font-weight="900" font-size="12" fill="#0369a1">90 cm</text>
+                        <line x1="136" y1="95" x2="172" y2="95" stroke="#0284c7" stroke-width="2" stroke-dasharray="4,3"/>
+                        <text x="115" y="130" text-anchor="middle" font-weight="800" font-size="11" fill="#1e293b">Rô-bốt</text>
+                        <!-- Bạn nữ áo hồng: 125 cm -->
+                        <circle cx="285" cy="55" r="22" fill="#fbcfe8" stroke="#db2777" stroke-width="2"/>
+                        <text x="285" y="60" text-anchor="middle" font-weight="900" font-size="12" fill="#9d174d">125 cm</text>
+                        <line x1="188" y1="55" x2="263" y2="55" stroke="#db2777" stroke-width="2" stroke-dasharray="4,3"/>
+                        <text x="285" y="92" text-anchor="middle" font-weight="800" font-size="11" fill="#1e293b">Bạn áo hồng</text>
+                    </svg>
+                `,
+                steps: [
+                    { label: '• Bạn áo vàng (155 cm) =', answer: 1.55, unit: 'm' },
+                    { label: '• Rô-bốt (90 cm) =', answer: 0.9, unit: 'm' },
+                    { label: '• Bạn áo hồng (125 cm) =', answer: 1.25, unit: 'm' }
+                ],
+                hint: '1 m = 100 cm nên ta lấy số đo xăng-ti-mét chia cho 100 (lùi dấu phẩy sang trái 2 chữ số): 155 cm = 1,55 m; 90 cm = 0,9 m; 125 cm = 1,25 m.',
+                explanation: '• Bạn áo vàng cao 1,55 m (phần nguyên: 1, phần thập phân: 55/100).\n• Rô-bốt cao 0,9 m (phần nguyên: 0, phần thập phân: 9/10).\n• Bạn áo hồng cao 1,25 m (phần nguyên: 1, phần thập phân: 25/100).'
+            },
+
+            // --- CÂU 5: Trang 121 - Bài 1 (So sánh >; <; =) ---
+            {
+                type: 'compare_group',
+                pageBadge: 'Trang 121 • Bài 1',
+                badgeColor: 'bg-sky-100 text-sky-800',
+                title: '<strong>Luyện tập 1 (Trang 121):</strong> Em hãy chọn dấu thích hợp (<strong>&gt; ; &lt; ; =</strong>) điền vào ô trống giữa mỗi cặp số thập phân:',
+                items: [
+                    { left: '18,99', right: '20,17', answer: '<' },
+                    { left: '70,8', right: '70,8', answer: '=' },
+                    { left: '100,10', right: '100,1', answer: '=' }
+                ],
+                hint: 'Câu a) So sánh phần nguyên 18 < 20. Câu c) Viết thêm hoặc bỏ chữ số 0 ở tận cùng bên phải phần thập phân thì giá trị số thập phân không đổi!',
+                explanation: '• a) 18,99 < 20,17 (vì phần nguyên 18 < 20).\n• b) 70,8 = 70,8.\n• c) 100,10 = 100,1 (chữ số 0 ở tận cùng bên phải phần thập phân không làm thay đổi giá trị của số).'
+            },
+
+            // --- CÂU 6: Trang 121 - Bài 2 (Nhận xét cách so sánh sai của bạn Việt: 17,1 và 9,725) ---
+            {
+                type: 'mcq',
+                pageBadge: 'Trang 121 • Bài 2',
+                badgeColor: 'bg-sky-100 text-sky-800',
+                title: '<strong>Luyện tập 2 (Trang 121):</strong> Khi so sánh hai số <strong>17,1</strong> và <strong>9,725</strong>, bạn Việt nói: <em>“Vì số 17,1 có ba chữ số, trong khi số 9,725 có tới bốn chữ số nên 17,1 bé hơn 9,725”</em>. Em hãy nhận xét cách so sánh của Việt:',
+                options: [
+                    'Việt so sánh SAI! Phải so sánh phần nguyên trước: vì 17 > 9 nên 17,1 > 9,725',
+                    'Việt so sánh ĐÚNG! Số nào có nhiều chữ số hơn thì số đó lớn hơn',
+                    'Việt so sánh SAI! Hai số này bằng nhau vì đều có chữ số 1 và 7',
+                    'Việt so sánh ĐÚNG! Vì 725 lớn hơn 1'
+                ],
+                answer: 'Việt so sánh SAI! Phải so sánh phần nguyên trước: vì 17 > 9 nên 17,1 > 9,725',
+                explanation: 'Bạn Việt đã nhầm quy tắc so sánh số tự nhiên sang số thập phân! Khi so sánh hai số thập phân, ta phải so sánh PHẦN NGUYÊN trước: vì 17 > 9 nên 17,1 > 9,725.'
+            },
+
+            // --- CÂU 7: Trang 121 - Bài 3a (Đọc cân điện tử siêu thị: dấu "." ngăn cách phần nguyên và phần thập phân) ---
+            {
+                type: 'supermarket_scales',
+                pageBadge: 'Trang 121 • Bài 3a',
+                badgeColor: 'bg-sky-100 text-sky-800',
+                title: '<strong>Luyện tập 3a (Trang 121):</strong> Rô-bốt vào siêu thị cân 4 loại quả (trên cân điện tử dùng dấu chấm "." thay cho dấu phẩy ","). Em hãy viết số thập phân (dùng dấu phẩy Việt Nam, viết gọn nhất) chỉ cân nặng mỗi loại quả:',
+                fruits: [
+                    { name: 'Túi táo', icon: '🍎', screen: '2.50 kg', answer: 2.5 },
+                    { name: 'Quả dưa hấu', icon: '🍉', screen: '4.19 kg', answer: 4.19 },
+                    { name: 'Nải chuối', icon: '🍌', screen: '4.00 kg', answer: 4 },
+                    { name: 'Chùm nho', icon: '🍇', screen: '1.75 kg', answer: 1.75 }
+                ],
+                hint: 'Đổi dấu "." trên màn hình cân thành dấu "," (ví dụ: 2.50 kg = 2,5 kg; 4.00 kg = 4 kg).',
+                explanation: '• Túi táo nặng 2,5 kg (2,50 kg).\n• Quả dưa hấu nặng 4,19 kg.\n• Nải chuối nặng 4 kg (4,00 kg).\n• Chùm nho nặng 1,75 kg.'
+            },
+
+            // --- CÂU 8: Trang 121 - Bài 3b (Sắp xếp cân nặng 4 loại quả từ bé đến lớn) ---
+            {
+                type: 'sort_order',
+                pageBadge: 'Trang 121 • Bài 3b',
+                badgeColor: 'bg-sky-100 text-sky-800',
+                title: '<strong>Luyện tập 3b (Trang 121):</strong> Em hãy <strong>nhấn chọn lần lượt</strong> các thẻ quả bên dưới để sắp xếp cân nặng của chúng theo thứ tự <strong>từ bé đến lớn</strong>:',
+                items: [
+                    { id: 'f_grape', label: 'Chùm nho (1,75 kg)', val: 1.75 },
+                    { id: 'f_apple', label: 'Túi táo (2,5 kg)', val: 2.5 },
+                    { id: 'f_banana', label: 'Nải chuối (4 kg)', val: 4.0 },
+                    { id: 'f_melon', label: 'Quả dưa hấu (4,19 kg)', val: 4.19 }
+                ],
+                correctOrder: ['f_grape', 'f_apple', 'f_banana', 'f_melon'],
+                hint: 'So sánh phần nguyên: 1,75 < 2,5 < 4 < 4,19.',
+                explanation: 'Thứ tự cân nặng từ bé đến lớn là: Chùm nho (1,75 kg) < Túi táo (2,5 kg) < Nải chuối (4 kg) < Quả dưa hấu (4,19 kg).'
+            },
+
+            // ================= TRANG 122 =================
+            // --- CÂU 9: Trang 122 - Bài 4 đầu trang (Thay một kí tự vào dấu "?" trong 2 ? 1 để được số > 2 và < 3) ---
+            {
+                type: 'char_puzzle',
+                pageBadge: 'Trang 122 • Bài 4',
+                badgeColor: 'bg-emerald-100 text-emerald-800',
+                title: '<strong>Thử thách 4 (Đầu trang 122):</strong> Rô-bốt có 3 thẻ <strong>[ 2 ] [ ? ] [ 1 ]</strong> và các thẻ kí tự <strong>+ , - , × , : , dấu phẩy (,)</strong>. Hãy chọn <strong>1 kí tự</strong> thay vào dấu <strong>"?"</strong> để được một số <strong>lớn hơn 2 nhưng bé hơn 3</strong>!',
+                choices: ['+', '-', '×', ':', ','],
+                answer: ',',
+                hint: 'Nếu dùng dấu +, -, ×, : thì đó là phép tính chứ không phải một số. Còn nếu đặt dấu phẩy (,) vào giữa 2 và 1 ta được số thập phân nào nhỉ?',
+                explanation: 'Thay dấu "?" bằng dấu phẩy (,) ta được số thập phân 2,1. Ta thấy 2 < 2,1 < 3 (thỏa mãn yêu cầu đề bài)!'
+            },
+
+            // --- CÂU 10: Trang 122 - Bài 1a (Đổi đơn vị độ dài & khối lượng) ---
+            {
+                type: 'fill_steps',
+                pageBadge: 'Trang 122 • Bài 1a',
+                badgeColor: 'bg-emerald-100 text-emerald-800',
+                title: '<strong>Luyện tập 1a (Trang 122):</strong> Viết số thập phân thích hợp vào ô trống:',
+                steps: [
+                    { label: '• 173 cm =', answer: 1.73, unit: 'm' },
+                    { label: '• 82 dm =', answer: 8.2, unit: 'm' },
+                    { label: '• 800 kg =', answer: 0.8, unit: 'tấn' }
+                ],
+                hint: '173 cm = 1 m 73 cm = 1,73 m; 82 dm = 8 m 2 dm = 8,2 m; 800 kg = 800/1000 tấn = 0,8 tấn.',
+                explanation: '• 173 cm = 1,73 m\n• 82 dm = 8,2 m\n• 800 kg = 0,8 tấn'
+            },
+
+            // --- CÂU 11: Trang 122 - Bài 1b (Đổi đơn vị diện tích) ---
+            {
+                type: 'fill_steps',
+                pageBadge: 'Trang 122 • Bài 1b',
+                badgeColor: 'bg-emerald-100 text-emerald-800',
+                title: '<strong>Luyện tập 1b (Trang 122):</strong> Cẩn thận đơn vị đo diện tích (1 m² = 100 dm²; 1 dm² = 100 cm²) nhé! Viết số thập phân thích hợp vào ô trống:',
+                steps: [
+                    { label: '• 3 dm² =', answer: 0.03, unit: 'm²' },
+                    { label: '• 1 m² 5 dm² =', answer: 1.05, unit: 'm²' },
+                    { label: '• 3 dm² 75 cm² =', answer: 3.75, unit: 'dm²' }
+                ],
+                hint: 'Vì 1 m² = 100 dm² nên 3 dm² = 3/100 m² = 0,03 m²; 1 m² 5 dm² = 1,05 m²; 3 dm² 75 cm² = 3,75 dm².',
+                explanation: '• 3 dm² = 0,03 m²\n• 1 m² 5 dm² = 1,05 m²\n• 3 dm² 75 cm² = 3,75 dm²'
+            },
+
+            // --- CÂU 12: Trang 122 - Bài 2 (Đọc cân đồng hồ túi cà chua và túi hành tây) ---
+            {
+                type: 'dial_scales',
+                pageBadge: 'Trang 122 • Bài 2',
+                badgeColor: 'bg-emerald-100 text-emerald-800',
+                title: '<strong>Luyện tập 2 (Trang 122):</strong> Quan sát kim chỉ trên hai chiếc cân đồng hồ (túi cà chua chỉ đúng vạch <strong>1,5</strong>; túi hành tây chỉ đúng vạch <strong>500 g</strong>). Viết số thập phân thích hợp vào ô trống:',
+                customSVG: `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl mx-auto">
+                        <div class="bg-rose-50/70 border border-rose-200 rounded-2xl p-3 text-center">
+                            <div class="text-3xl mb-1">🍅</div>
+                            <div class="font-extrabold text-sm text-rose-900">a) Túi cà chua</div>
+                            <div class="inline-block mt-1 px-3 py-1 rounded-full bg-white border-2 border-emerald-500 font-black text-emerald-800 text-sm">Kim chỉ vạch: 1,5 (kg)</div>
+                        </div>
+                        <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3 text-center">
+                            <div class="text-3xl mb-1">🧅</div>
+                            <div class="font-extrabold text-sm text-amber-900">b) Túi hành tây</div>
+                            <div class="inline-block mt-1 px-3 py-1 rounded-full bg-white border-2 border-emerald-500 font-black text-emerald-800 text-sm">Kim chỉ vạch: 500 g</div>
+                        </div>
+                    </div>
+                `,
+                steps: [
+                    { label: 'a) Túi cà chua cân nặng:', answer: 1.5, unit: 'kg' },
+                    { label: 'b) Túi hành tây cân nặng (đổi 500 g ra kg):', answer: 0.5, unit: 'kg' }
+                ],
+                hint: 'Túi cà chua kim chỉ ngay vạch 1,5 kg. Túi hành tây nặng 500 g = 500/1000 kg = 0,5 kg.',
+                explanation: '• a) Túi cà chua cân nặng 1,5 kg.\n• b) Túi hành tây cân nặng 500 g = 0,5 kg.'
+            },
+
+            // --- CÂU 13: Trang 122 - Bài 3 (Làm tròn các số thập phân đến hàng phần trăm) ---
+            {
+                type: 'fill_steps',
+                pageBadge: 'Trang 122 • Bài 3',
+                badgeColor: 'bg-emerald-100 text-emerald-800',
+                title: '<strong>Luyện tập 3 (Trang 122):</strong> Hãy làm tròn các số thập phân dưới đây đến <strong>hàng phần trăm</strong>:',
+                steps: [
+                    { label: '• 9,548 làm tròn đến hàng phần trăm →', answer: 9.55, unit: '' },
+                    { label: '• 17,153 làm tròn đến hàng phần trăm →', answer: 17.15, unit: '' },
+                    { label: '• 100,917 làm tròn đến hàng phần trăm →', answer: 100.92, unit: '' },
+                    { label: '• 0,105 làm tròn đến hàng phần trăm →', answer: 0.11, unit: '' }
+                ],
+                hint: 'Xét chữ số hàng phần nghìn: 9,548 (8 ≥ 5 → 9,55); 17,153 (3 < 5 → 17,15); 100,917 (7 ≥ 5 → 100,92); 0,105 (5 ≥ 5 → 0,11).',
+                explanation: '• 9,548 → 9,55\n• 17,153 → 17,15\n• 100,917 → 100,92\n• 0,105 → 0,11'
+            },
+
+            // --- CÂU 14: Trang 122 - Bài 4 (Làm tròn kỉ lục điền kinh thế giới) ---
+            {
+                type: 'fill_steps',
+                pageBadge: 'Trang 122 • Bài 4',
+                badgeColor: 'bg-emerald-100 text-emerald-800',
+                title: '<strong>Vận dụng 4 (Trang 122):</strong> Tính đến năm 2022, Liên đoàn Điền kinh Quốc tế ghi nhận kỉ lục chạy 100 m là <strong>9,58 giây</strong> và chạy 200 m là <strong>19,19 giây</strong>. Hãy làm tròn các kỉ lục trên:',
+                steps: [
+                    { label: 'a1) Chạy 100 m (9,58 giây) đến hàng phần mười:', answer: 9.6, unit: 'giây' },
+                    { label: 'a2) Chạy 200 m (19,19 giây) đến hàng phần mười:', answer: 19.2, unit: 'giây' },
+                    { label: 'b1) Chạy 100 m (9,58 giây) đến số tự nhiên gần nhất:', answer: 10, unit: 'giây' },
+                    { label: 'b2) Chạy 200 m (19,19 giây) đến số tự nhiên gần nhất:', answer: 19, unit: 'giây' }
+                ],
+                hint: 'a) Hàng phần mười: 9,58 → 9,6; 19,19 → 19,2.\nb) Số tự nhiên gần nhất (xét hàng phần mười): 9,58 (5 ≥ 5 → 10); 19,19 (1 < 5 → 19).',
+                explanation: '• a) Làm tròn đến hàng phần mười: Chạy 100 m là 9,6 giây; Chạy 200 m là 19,2 giây.\n• b) Làm tròn đến số tự nhiên gần nhất: Chạy 100 m là 10 giây; Chạy 200 m là 19 giây.'
+            }
+        ];
+
+        /* =========================================================================
+           4. ĐIỀU KHIỂN LUỒNG TRÒ CHƠI & HIỂN THỊ TỪNG DẠNG BÀI TƯƠNG TÁC
+           ========================================================================= */
+        let questions = [];
+        let currentIdx = 0;
+        let score = 0;
+        let userHistory = [];
+        let isAnswered = false;
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function startNewGame() {
+            playSound('click');
+            questions = [...questionsBank];
+            currentIdx = 0;
+            score = 0;
+            userHistory = [];
+
+            document.getElementById('section-explore').classList.add('hidden');
+            document.getElementById('section-practice').classList.remove('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            document.getElementById('result-container').classList.add('hidden');
+
+            document.getElementById('tab-practice').className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all bg-white text-orange-800 shadow-sm flex items-center gap-2';
+            document.getElementById('tab-explore').className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all text-orange-800 hover:text-orange-950 flex items-center gap-2';
+
+            updateHeaderStats();
+            renderCurrentQuestion();
+        }
+
+        function confirmRestart() {
+            playSound('click');
+            document.getElementById('modal-restart').classList.remove('hidden');
+        }
+
+        function closeRestartModal() {
+            document.getElementById('modal-restart').classList.add('hidden');
+        }
+
+        function updateHeaderStats() {
+            document.getElementById('q-current').innerText = currentIdx + 1;
+            document.getElementById('q-total').innerText = questions.length;
+            document.getElementById('score-display').innerText = score;
+            const pct = ((currentIdx + 1) / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+
+            const q = questions[currentIdx];
+            const badge = document.getElementById('badge-page');
+            badge.innerText = q.pageBadge;
+            badge.className = `px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide ${q.badgeColor}`;
+        }
+
+        // State riêng cho các dạng tương tác
+        let matchState = { selectedLeft: null, matchedPairs: [] };
+        let sortState = [];
+
+        function renderCurrentQuestion() {
+            isAnswered = false;
+            matchState = { selectedLeft: null, matchedPairs: [] };
+            sortState = [];
+
+            const q = questions[currentIdx];
+            const container = document.getElementById('quiz-container');
+
+            let html = `
+                <div class="space-y-6">
+                    <div class="text-base sm:text-xl font-bold text-slate-800 leading-relaxed">
+                        ${q.title}
+                    </div>
+            `;
+
+            if (q.customSVG) {
+                html += `<div class="py-1">${q.customSVG}</div>`;
+            }
+
+            // 1. Dạng ghép cặp thẻ đọc số - lọ mực (Trang 120 - Bài 1)
+            if (q.type === 'match_pairs') {
+                const rightItems = shuffle(q.pairs.map(p => p.right));
+                html += `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                        <div class="space-y-2.5">
+                            <div class="text-xs font-extrabold text-sky-700 uppercase text-center">Thẻ đọc số thập phân</div>
+                            ${q.pairs.map((p, idx) => `
+                                <button id="mleft-${idx}" onclick="selectMatchLeft(${idx}, '${p.left}')" class="w-full p-3.5 rounded-2xl border-2 border-sky-200 bg-sky-50/70 hover:border-sky-500 font-extrabold text-sm sm:text-base text-sky-950 text-left flex items-center justify-between transition-all">
+                                    <span><i class="fa-solid fa-pen-nib text-sky-500 mr-2"></i>${p.left}</span>
+                                    <span id="mleft-badge-${idx}" class="text-xs font-black px-2 py-0.5 rounded-full bg-white text-sky-700 hidden"></span>
+                                </button>
+                            `).join('')}
+                        </div>
+                        <div class="space-y-2.5">
+                            <div class="text-xs font-extrabold text-amber-700 uppercase text-center">Lọ mực viết số thập phân</div>
+                            ${rightItems.map((rVal, idx) => `
+                                <button id="mright-${idx}" onclick="selectMatchRight(${idx}, '${rVal}')" class="w-full p-3.5 rounded-2xl border-2 border-slate-300 bg-slate-800 hover:bg-slate-700 text-white font-black text-xl text-center transition-all shadow-sm">
+                                    ${rVal}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // 2. Dạng điền nhiều ô trống (Fill Steps / Height Ruler / Dial Scales)
+            if (q.type === 'fill_steps' || q.type === 'height_ruler' || q.type === 'dial_scales') {
+                html += `<div class="space-y-3 bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200 max-w-xl mx-auto">`;
+                q.steps.forEach((step, idx) => {
+                    html += `
+                        <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-3 rounded-xl border border-slate-200">
+                            <span class="font-bold text-slate-700 text-sm sm:text-base">${step.label}</span>
+                            <div class="flex items-center gap-2">
+                                <input type="text" inputmode="decimal" id="step-input-${idx}" onkeydown="if(event.key==='Enter') checkFillSteps()" class="step-input w-28 text-center font-black text-lg sm:text-xl text-orange-800 bg-orange-50 border-2 border-orange-300 rounded-xl py-1.5 px-2 focus:outline-none focus:border-orange-600" placeholder="?">
+                                ${step.unit ? `<span class="font-bold text-slate-500 text-sm w-10">${step.unit}</span>` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+                html += `
+                        <div class="flex justify-center gap-3 pt-2">
+                            <button onclick="toggleHint()" class="px-4 py-2.5 rounded-xl font-bold text-sm bg-amber-50 text-amber-800 border border-amber-200">
+                                <i class="fa-solid fa-lightbulb mr-1"></i> Gợi ý
+                            </button>
+                            <button id="btn-submit-steps" onclick="checkFillSteps()" class="btn-game bg-orange-600 hover:bg-orange-700 text-white font-black py-2.5 px-7 rounded-xl text-base">
+                                Kiểm Tra Đáp Án
+                            </button>
+                        </div>
+                        <div id="hint-box" class="hidden bg-amber-50 border border-amber-200 p-3 rounded-xl text-xs sm:text-sm text-amber-950 whitespace-pre-line">
+                            ${q.hint}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // 3. Dạng Đúng / Sai (Trang 120 - Bài 3)
+            if (q.type === 'true_false_group') {
+                html += `<div class="space-y-3 bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200 max-w-2xl mx-auto">`;
+                q.items.forEach((item, idx) => {
+                    html += `
+                        <div id="tf-row-${idx}" class="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-slate-200">
+                            <span class="font-bold text-slate-800 text-sm sm:text-base">${item.text}</span>
+                            <div class="flex gap-2">
+                                <button onclick="pickTF(${idx}, 'Đ')" id="tf-${idx}-Đ" class="tf-btn-${idx} w-11 h-11 rounded-xl font-black text-base border-2 border-slate-300 bg-slate-50 hover:border-emerald-500">Đ</button>
+                                <button onclick="pickTF(${idx}, 'S')" id="tf-${idx}-S" class="tf-btn-${idx} w-11 h-11 rounded-xl font-black text-base border-2 border-slate-300 bg-slate-50 hover:border-rose-500">S</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += `
+                        <div class="flex justify-center gap-3 pt-2">
+                            <button onclick="toggleHint()" class="px-4 py-2.5 rounded-xl font-bold text-sm bg-amber-50 text-amber-800 border border-amber-200">
+                                <i class="fa-solid fa-lightbulb mr-1"></i> Gợi ý
+                            </button>
+                            <button id="btn-submit-tf" onclick="checkTFGroup()" class="btn-game bg-orange-600 hover:bg-orange-700 text-white font-black py-2.5 px-7 rounded-xl text-base">
+                                Kiểm Tra Đúng / Sai
+                            </button>
+                        </div>
+                        <div id="hint-box" class="hidden bg-amber-50 border border-amber-200 p-3 rounded-xl text-xs sm:text-sm text-amber-950">
+                            ${q.hint}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // 4. Dạng So sánh >; <; = (Trang 121 - Bài 1)
+            if (q.type === 'compare_group') {
+                html += `<div class="space-y-3 bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200 max-w-xl mx-auto">`;
+                q.items.forEach((item, idx) => {
+                    html += `
+                        <div id="cmp-row-${idx}" class="flex items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-slate-200">
+                            <span class="font-black text-lg sm:text-xl text-slate-800 w-24 text-right">${item.left}</span>
+                            <div class="flex gap-1.5">
+                                ${['>', '<', '='].map(sign => `
+                                    <button onclick="pickCmp(${idx}, '${sign}')" id="cmp-${idx}-${sign}" class="cmp-btn-${idx} w-10 h-10 rounded-xl font-black text-lg border-2 border-slate-300 bg-slate-50 hover:border-sky-500">${sign}</button>
+                                `).join('')}
+                            </div>
+                            <span class="font-black text-lg sm:text-xl text-slate-800 w-24 text-left">${item.right}</span>
+                        </div>
+                    `;
+                });
+                html += `
+                        <div class="flex justify-center gap-3 pt-2">
+                            <button onclick="toggleHint()" class="px-4 py-2.5 rounded-xl font-bold text-sm bg-amber-50 text-amber-800 border border-amber-200">
+                                <i class="fa-solid fa-lightbulb mr-1"></i> Gợi ý
+                            </button>
+                            <button id="btn-submit-cmp" onclick="checkCmpGroup()" class="btn-game bg-sky-600 hover:bg-sky-700 text-white font-black py-2.5 px-7 rounded-xl text-base">
+                                Kiểm Tra So Sánh
+                            </button>
+                        </div>
+                        <div id="hint-box" class="hidden bg-amber-50 border border-amber-200 p-3 rounded-xl text-xs sm:text-sm text-amber-950">
+                            ${q.hint}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // 5. Dạng trắc nghiệm MCQ (Trang 121 - Bài 2)
+            if (q.type === 'mcq') {
+                html += `<div class="grid grid-cols-1 gap-3 pt-2 max-w-2xl mx-auto">`;
+                q.options.forEach((opt, idx) => {
+                    const letters = ['A', 'B', 'C', 'D'];
+                    html += `
+                        <button onclick="checkMCQ(this, '${opt.replace(/'/g, "\\'")}')" class="mcq-btn btn-game text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-orange-400 bg-slate-50 hover:bg-orange-50 font-bold text-slate-700 flex items-center gap-3 transition-all">
+                            <span class="w-8 h-8 rounded-xl bg-white border border-slate-300 text-orange-600 font-black flex items-center justify-center shrink-0">${letters[idx]}</span>
+                            <span class="text-sm sm:text-base">${opt}</span>
+                        </button>
+                    `;
+                });
+                html += `</div>`;
+            }
+
+            // 6. Dạng cân điện tử siêu thị (Trang 121 - Bài 3a)
+            if (q.type === 'supermarket_scales') {
+                html += `<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pt-2">`;
+                q.fruits.forEach((f, idx) => {
+                    html += `
+                        <div class="bg-slate-50 rounded-2xl p-3 border-2 border-slate-200 flex flex-col items-center space-y-2">
+                            <div class="text-4xl">${f.icon}</div>
+                            <div class="font-extrabold text-sm text-slate-700">${f.name}</div>
+                            <div class="digital-scale w-full py-1.5 px-2 rounded-lg text-center font-black text-base tracking-wider">
+                                ${f.screen}
+                            </div>
+                            <div class="flex items-center gap-1.5 w-full pt-1">
+                                <input type="text" inputmode="decimal" id="scale-input-${idx}" class="w-full text-center font-black text-lg text-orange-800 bg-white border-2 border-orange-300 rounded-xl py-1 px-1 focus:outline-none focus:border-orange-600" placeholder="?">
+                                <span class="text-xs font-extrabold text-slate-500">kg</span>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += `</div>
+                    <div class="flex justify-center gap-3 pt-2">
+                        <button onclick="toggleHint()" class="px-4 py-2.5 rounded-xl font-bold text-sm bg-amber-50 text-amber-800 border border-amber-200">
+                            <i class="fa-solid fa-lightbulb mr-1"></i> Gợi ý
+                        </button>
+                        <button id="btn-submit-scales" onclick="checkSupermarketScales()" class="btn-game bg-orange-600 hover:bg-orange-700 text-white font-black py-2.5 px-7 rounded-xl text-base">
+                            Kiểm Tra Cân Nặng
+                        </button>
+                    </div>
+                    <div id="hint-box" class="hidden bg-amber-50 border border-amber-200 p-3 rounded-xl text-xs sm:text-sm text-amber-950 max-w-lg mx-auto text-center">
+                        ${q.hint}
+                    </div>
+                `;
+            }
+
+            // 7. Dạng sắp xếp từ bé đến lớn (Trang 121 - Bài 3b)
+            if (q.type === 'sort_order') {
+                const shuffledItems = shuffle(q.items);
+                html += `
+                    <div class="space-y-4 max-w-xl mx-auto">
+                        <div class="bg-amber-50/80 border-2 border-dashed border-amber-300 rounded-2xl p-4 min-h-[76px]">
+                            <div class="text-xs font-extrabold text-amber-800 uppercase mb-2">Thứ tự em đã chọn (Từ bé đến lớn):</div>
+                            <div id="sort-chosen-list" class="flex flex-wrap gap-2">
+                                <span class="text-xs text-slate-400 italic">Nhấn vào các thẻ quả bên dưới theo thứ tự từ bé đến lớn...</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            ${shuffledItems.map(it => `
+                                <button id="sort-btn-${it.id}" onclick="pickSortItem('${it.id}', '${it.label}')" class="btn-game p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-orange-400 font-extrabold text-sm text-slate-700 transition-all">
+                                    ${it.label}
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <div class="flex justify-center gap-3 pt-1">
+                            <button onclick="resetSortOrder()" class="px-4 py-2.5 rounded-xl font-bold text-sm bg-slate-100 text-slate-600 hover:bg-slate-200">
+                                <i class="fa-solid fa-rotate-left mr-1"></i> Chọn lại
+                            </button>
+                            <button id="btn-submit-sort" onclick="checkSortOrder()" class="btn-game bg-orange-600 hover:bg-orange-700 text-white font-black py-2.5 px-7 rounded-xl text-base">
+                                Kiểm Tra Thứ Tự
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // 8. Dạng câu đố kí tự "?" của Rô-bốt (Trang 122 - Bài 4 đầu trang)
+            if (q.type === 'char_puzzle') {
+                html += `
+                    <div class="flex flex-col items-center space-y-5 py-2">
+                        <div class="flex items-center justify-center gap-3">
+                            <div class="w-16 h-20 rounded-2xl bg-sky-100 border-4 border-sky-500 text-sky-950 font-black text-4xl flex items-center justify-center shadow-md">2</div>
+                            <div id="puzzle-slot" class="w-16 h-20 rounded-2xl bg-amber-100 border-4 border-dashed border-amber-500 text-rose-600 font-black text-4xl flex items-center justify-center shadow-inner">?</div>
+                            <div class="w-16 h-20 rounded-2xl bg-sky-100 border-4 border-sky-500 text-sky-950 font-black text-4xl flex items-center justify-center shadow-md">1</div>
+                        </div>
+
+                        <div class="flex flex-wrap justify-center gap-3">
+                            ${q.choices.map(ch => `
+                                <button onclick="checkCharPuzzle('${ch}')" class="puzzle-btn btn-game w-14 h-14 rounded-2xl bg-white border-2 border-slate-300 hover:border-orange-500 font-black text-2xl text-slate-800 flex items-center justify-center">
+                                    ${ch}
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <button onclick="toggleHint()" class="px-4 py-2 rounded-xl font-bold text-sm bg-amber-50 text-amber-800 border border-amber-200">
+                            <i class="fa-solid fa-lightbulb mr-1"></i> Gợi ý của Rô-bốt
+                        </button>
+                        <div id="hint-box" class="hidden bg-amber-50 border border-amber-200 p-3 rounded-xl text-xs sm:text-sm text-amber-950 max-w-lg text-center">
+                            ${q.hint}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Khu vực phản hồi Đúng/Sai & Giải thích
+            html += `
+                <div id="feedback-area" class="hidden mt-6 p-5 rounded-2xl border-2 transition-all">
+                    <div class="flex items-start gap-3">
+                        <div id="feedback-icon" class="w-10 h-10 rounded-full flex items-center justify-center text-white text-xl shrink-0"></div>
+                        <div class="flex-grow space-y-1">
+                            <h4 id="feedback-title" class="font-black text-lg"></h4>
+                            <p id="feedback-explain" class="text-sm whitespace-pre-line leading-relaxed"></p>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-right">
+                        <button onclick="nextQuestion()" class="btn-game bg-slate-800 hover:bg-slate-900 text-white font-black px-6 py-3 rounded-xl inline-flex items-center gap-2">
+                            <span>${currentIdx < questions.length - 1 ? 'Thử Thách Tiếp Theo' : 'Xem Bảng Tổng Kết'}</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>`;
+
+            container.innerHTML = html;
+        }
+
+        function toggleHint() {
+            playSound('click');
+            const box = document.getElementById('hint-box');
+            if (box) box.classList.toggle('hidden');
+        }
+
+        /* =========================================================================
+           5. LOGIC KIỂM TRA ĐÁP ÁN CHO TỪNG DẠNG TƯƠNG TÁC
+           ========================================================================= */
+        // --- Dạng 1: Ghép cặp ---
+        function selectMatchLeft(idx, text) {
+            if (isAnswered || matchState.matchedPairs.includes(idx)) return;
+            playSound('click');
+            matchState.selectedLeft = { idx, text };
+            questions[currentIdx].pairs.forEach((_, i) => {
+                const el = document.getElementById(`mleft-${i}`);
+                if (!matchState.matchedPairs.includes(i)) {
+                    el.classList.remove('ring-4', 'ring-orange-400', 'border-orange-500');
+                }
+            });
+            document.getElementById(`mleft-${idx}`).classList.add('ring-4', 'ring-orange-400', 'border-orange-500');
+        }
+
+        function selectMatchRight(rIdx, rVal) {
+            if (isAnswered || !matchState.selectedLeft) return;
+            const q = questions[currentIdx];
+            const lIdx = matchState.selectedLeft.idx;
+            const expectedRight = q.pairs[lIdx].right;
+
+            if (rVal === expectedRight) {
+                playSound('correct');
+                matchState.matchedPairs.push(lIdx);
+                matchState.selectedLeft = null;
+
+                const lEl = document.getElementById(`mleft-${lIdx}`);
+                lEl.classList.remove('ring-4', 'ring-orange-400', 'border-sky-200', 'bg-sky-50/70');
+                lEl.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                const badge = document.getElementById(`mleft-badge-${lIdx}`);
+                badge.innerText = rVal;
+                badge.classList.remove('hidden');
+
+                const rEl = document.getElementById(`mright-${rIdx}`);
+                rEl.disabled = true;
+                rEl.classList.remove('bg-slate-800', 'border-slate-300');
+                rEl.classList.add('bg-emerald-600', 'border-emerald-700', 'opacity-80');
+
+                if (matchState.matchedPairs.length === q.pairs.length) {
+                    isAnswered = true;
+                    showFeedback(true, q.explanation);
+                }
+            } else {
+                playSound('wrong');
+                const rEl = document.getElementById(`mright-${rIdx}`);
+                rEl.classList.add('animate-shake', 'border-rose-500');
+                setTimeout(() => rEl.classList.remove('animate-shake', 'border-rose-500'), 400);
+            }
+        }
+
+        // --- Dạng 2: Điền nhiều ô trống ---
+        function checkFillSteps() {
+            if (isAnswered) return;
+            const q = questions[currentIdx];
+            let allFilled = true;
+            let allCorrect = true;
+
+            q.steps.forEach((_, idx) => {
+                const inp = document.getElementById(`step-input-${idx}`);
+                if (isNaN(parseDecimalVN(inp.value))) allFilled = false;
+            });
+
+            if (!allFilled) {
+                document.getElementById('btn-submit-steps').classList.add('animate-shake');
+                setTimeout(() => document.getElementById('btn-submit-steps').classList.remove('animate-shake'), 400);
+                return;
+            }
+
+            isAnswered = true;
+            document.getElementById('btn-submit-steps').disabled = true;
+
+            q.steps.forEach((step, idx) => {
+                const inp = document.getElementById(`step-input-${idx}`);
+                inp.disabled = true;
+                const val = parseDecimalVN(inp.value);
+                if (Math.abs(val - step.answer) < 0.0001) {
+                    inp.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                } else {
+                    allCorrect = false;
+                    inp.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900');
+                }
+            });
+
+            showFeedback(allCorrect, q.explanation);
+        }
+
+        // --- Dạng 3: Đúng / Sai ---
+        let tfAnswers = {};
+        function pickTF(idx, val) {
+            if (isAnswered) return;
+            playSound('click');
+            tfAnswers[idx] = val;
+            document.querySelectorAll(`.tf-btn-${idx}`).forEach(b => {
+                b.className = `tf-btn-${idx} w-11 h-11 rounded-xl font-black text-base border-2 border-slate-300 bg-slate-50`;
+            });
+            const picked = document.getElementById(`tf-${idx}-${val}`);
+            picked.className = val === 'Đ'
+                ? `tf-btn-${idx} w-11 h-11 rounded-xl font-black text-base border-2 border-emerald-600 bg-emerald-500 text-white`
+                : `tf-btn-${idx} w-11 h-11 rounded-xl font-black text-base border-2 border-rose-600 bg-rose-500 text-white`;
+        }
+
+        function checkTFGroup() {
+            if (isAnswered) return;
+            const q = questions[currentIdx];
+            if (Object.keys(tfAnswers).length < q.items.length) {
+                document.getElementById('btn-submit-tf').classList.add('animate-shake');
+                setTimeout(() => document.getElementById('btn-submit-tf').classList.remove('animate-shake'), 400);
+                return;
+            }
+            isAnswered = true;
+            document.getElementById('btn-submit-tf').disabled = true;
+            let allCorrect = true;
+            q.items.forEach((item, idx) => {
+                const row = document.getElementById(`tf-row-${idx}`);
+                if (tfAnswers[idx] === item.answer) {
+                    row.classList.add('bg-emerald-50', 'border-emerald-400');
+                } else {
+                    allCorrect = false;
+                    row.classList.add('bg-rose-50', 'border-rose-400');
+                }
+            });
+            tfAnswers = {};
+            showFeedback(allCorrect, q.explanation);
+        }
+
+        // --- Dạng 4: So sánh >; <; = ---
+        let cmpAnswers = {};
+        function pickCmp(idx, sign) {
+            if (isAnswered) return;
+            playSound('click');
+            cmpAnswers[idx] = sign;
+            document.querySelectorAll(`.cmp-btn-${idx}`).forEach(b => {
+                b.className = `cmp-btn-${idx} w-10 h-10 rounded-xl font-black text-lg border-2 border-slate-300 bg-slate-50`;
+            });
+            document.getElementById(`cmp-${idx}-${sign}`).className = `cmp-btn-${idx} w-10 h-10 rounded-xl font-black text-lg border-2 border-sky-600 bg-sky-600 text-white`;
+        }
+
+        function checkCmpGroup() {
+            if (isAnswered) return;
+            const q = questions[currentIdx];
+            if (Object.keys(cmpAnswers).length < q.items.length) {
+                document.getElementById('btn-submit-cmp').classList.add('animate-shake');
+                setTimeout(() => document.getElementById('btn-submit-cmp').classList.remove('animate-shake'), 400);
+                return;
+            }
+            isAnswered = true;
+            document.getElementById('btn-submit-cmp').disabled = true;
+            let allCorrect = true;
+            q.items.forEach((item, idx) => {
+                const row = document.getElementById(`cmp-row-${idx}`);
+                if (cmpAnswers[idx] === item.answer) {
+                    row.classList.add('bg-emerald-50', 'border-emerald-400');
+                } else {
+                    allCorrect = false;
+                    row.classList.add('bg-rose-50', 'border-rose-400');
+                }
+            });
+            cmpAnswers = {};
+            showFeedback(allCorrect, q.explanation);
+        }
+
+        // --- Dạng 5: Trắc nghiệm MCQ ---
+        function checkMCQ(btnEl, selectedOpt) {
+            if (isAnswered) return;
+            isAnswered = true;
+            const q = questions[currentIdx];
+            const isCorrect = (selectedOpt === q.answer);
+
+            document.querySelectorAll('.mcq-btn').forEach(b => {
+                b.disabled = true;
+                const optText = b.querySelector('span:last-child').innerText;
+                if (optText === q.answer) {
+                    b.classList.remove('bg-slate-50', 'border-slate-200');
+                    b.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                }
+            });
+
+            if (!isCorrect) {
+                btnEl.classList.remove('bg-slate-50', 'border-slate-200');
+                btnEl.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900', 'animate-shake');
+            } else {
+                btnEl.classList.add('animate-pop');
+            }
+            showFeedback(isCorrect, q.explanation);
+        }
+
+        // --- Dạng 6: Cân điện tử siêu thị ---
+        function checkSupermarketScales() {
+            if (isAnswered) return;
+            const q = questions[currentIdx];
+            let allFilled = true;
+            let allCorrect = true;
+
+            q.fruits.forEach((_, idx) => {
+                const inp = document.getElementById(`scale-input-${idx}`);
+                if (isNaN(parseDecimalVN(inp.value))) allFilled = false;
+            });
+
+            if (!allFilled) {
+                document.getElementById('btn-submit-scales').classList.add('animate-shake');
+                setTimeout(() => document.getElementById('btn-submit-scales').classList.remove('animate-shake'), 400);
+                return;
+            }
+
+            isAnswered = true;
+            document.getElementById('btn-submit-scales').disabled = true;
+
+            q.fruits.forEach((f, idx) => {
+                const inp = document.getElementById(`scale-input-${idx}`);
+                inp.disabled = true;
+                const val = parseDecimalVN(inp.value);
+                if (Math.abs(val - f.answer) < 0.0001) {
+                    inp.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                } else {
+                    allCorrect = false;
+                    inp.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900');
+                }
+            });
+            showFeedback(allCorrect, q.explanation);
+        }
+
+        // --- Dạng 7: Sắp xếp thứ tự ---
+        function pickSortItem(id, label) {
+            if (isAnswered || sortState.find(s => s.id === id)) return;
+            playSound('click');
+            sortState.push({ id, label });
+            const btn = document.getElementById(`sort-btn-${id}`);
+            btn.disabled = true;
+            btn.classList.add('opacity-40');
+
+            const listEl = document.getElementById('sort-chosen-list');
+            listEl.innerHTML = sortState.map((s, i) => `
+                <span class="px-3 py-1 rounded-xl bg-orange-600 text-white font-extrabold text-xs sm:text-sm shadow-xs animate-pop">
+                    ${i + 1}. ${s.label}
+                </span>
+            `).join('');
+        }
+
+        function resetSortOrder() {
+            if (isAnswered) return;
+            playSound('click');
+            sortState = [];
+            document.getElementById('sort-chosen-list').innerHTML = `<span class="text-xs text-slate-400 italic">Nhấn vào các thẻ quả bên dưới theo thứ tự từ bé đến lớn...</span>`;
+            questions[currentIdx].items.forEach(it => {
+                const btn = document.getElementById(`sort-btn-${it.id}`);
+                if (btn) {
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-40');
+                }
+            });
+        }
+
+        function checkSortOrder() {
+            if (isAnswered) return;
+            const q = questions[currentIdx];
+            if (sortState.length < q.items.length) {
+                document.getElementById('btn-submit-sort').classList.add('animate-shake');
+                setTimeout(() => document.getElementById('btn-submit-sort').classList.remove('animate-shake'), 400);
+                return;
+            }
+            isAnswered = true;
+            document.getElementById('btn-submit-sort').disabled = true;
+            const isCorrect = sortState.every((s, idx) => s.id === q.correctOrder[idx]);
+            showFeedback(isCorrect, q.explanation);
+        }
+
+        // --- Dạng 8: Câu đố kí tự "?" ---
+        function checkCharPuzzle(ch) {
+            if (isAnswered) return;
+            isAnswered = true;
+            const q = questions[currentIdx];
+            const slot = document.getElementById('puzzle-slot');
+            slot.innerText = ch;
+            const isCorrect = (ch === q.answer);
+
+            document.querySelectorAll('.puzzle-btn').forEach(b => b.disabled = true);
+
+            if (isCorrect) {
+                slot.className = 'w-16 h-20 rounded-2xl bg-emerald-100 border-4 border-emerald-500 text-emerald-700 font-black text-4xl flex items-center justify-center animate-pop';
+            } else {
+                slot.className = 'w-16 h-20 rounded-2xl bg-rose-100 border-4 border-rose-500 text-rose-700 font-black text-4xl flex items-center justify-center animate-shake';
+            }
+            showFeedback(isCorrect, q.explanation);
+        }
+
+        /* =========================================================================
+           6. HIỂN THỊ PHẢN HỒI & BẢNG TỔNG KẾT
+           ========================================================================= */
+        function showFeedback(isCorrect, explanation) {
+            const fbArea = document.getElementById('feedback-area');
+            const fbIcon = document.getElementById('feedback-icon');
+            const fbTitle = document.getElementById('feedback-title');
+            const fbExplain = document.getElementById('feedback-explain');
+
+            fbArea.classList.remove('hidden');
+
+            if (isCorrect) {
+                playSound('correct');
+                score += 10;
+                document.getElementById('score-display').innerText = score;
+                fbArea.className = 'mt-6 p-5 rounded-2xl border-2 bg-emerald-50 border-emerald-300 text-emerald-900 animate-pop';
+                fbIcon.className = 'w-10 h-10 rounded-full flex items-center justify-center text-white text-xl shrink-0 bg-emerald-500';
+                fbIcon.innerHTML = '<i class="fa-solid fa-check"></i>';
+                fbTitle.innerText = 'Chính xác! +10 điểm';
+            } else {
+                playSound('wrong');
+                fbArea.className = 'mt-6 p-5 rounded-2xl border-2 bg-rose-50 border-rose-300 text-rose-900';
+                fbIcon.className = 'w-10 h-10 rounded-full flex items-center justify-center text-white text-xl shrink-0 bg-rose-500';
+                fbIcon.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                fbTitle.innerText = 'Chưa chính xác rồi! Rô-bốt giải thích nhé:';
+            }
+
+            fbExplain.innerText = explanation;
+
+            userHistory.push({
+                index: currentIdx + 1,
+                badge: questions[currentIdx].pageBadge,
+                isCorrect: isCorrect,
+                explain: explanation
+            });
+        }
+
+        function nextQuestion() {
+            playSound('click');
+            if (currentIdx < questions.length - 1) {
+                currentIdx++;
+                updateHeaderStats();
+                renderCurrentQuestion();
+            } else {
+                showFinalResults();
+            }
+        }
+
+        function showFinalResults() {
+            playSound('win');
+            document.getElementById('quiz-container').classList.add('hidden');
+            const resContainer = document.getElementById('result-container');
+            resContainer.classList.remove('hidden');
+
+            const correctCount = userHistory.filter(h => h.isCorrect).length;
+            document.getElementById('final-score').innerText = `${score} / ${questions.length * 10}`;
+            document.getElementById('final-correct').innerText = `${correctCount} / ${questions.length}`;
+
+            let title = '';
+            let subtitle = '';
+            let rank = '';
+
+            if (correctCount >= 12) {
+                title = 'Xuất Sắc! Bậc Thầy Số Thập Phân!';
+                subtitle = 'Em đã chinh phục trọn vẹn tất cả các bài tập ôn tập Bài 30 (Trang 120 - 122)!';
+                rank = 'Bậc Thầy';
+                confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 } });
+            } else if (correctCount >= 9) {
+                title = 'Rất Tốt! Cố Gắng Thêm Chút Nữa!';
+                subtitle = 'Em đã nắm vững phần lớn kiến thức về cấu tạo, so sánh, đổi đơn vị đo và làm tròn số thập phân.';
+                rank = 'Chuyên Gia';
+                confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+            } else {
+                title = 'Hoàn Thành Hành Trình Bài 30!';
+                subtitle = 'Hãy quay lại Góc Gợi Mở để thực hành cùng Rô-bốt và thử sức lại nhé!';
+                rank = 'Bạn Rô-bốt';
+            }
+
+            document.getElementById('result-title').innerText = title;
+            document.getElementById('result-subtitle').innerText = subtitle;
+            document.getElementById('final-rank').innerText = rank;
+
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = userHistory.map(item => `
+                <div class="p-3 rounded-xl bg-white border ${item.isCorrect ? 'border-emerald-200' : 'border-rose-200'} flex items-start gap-3">
+                    <span class="w-6 h-6 rounded-full ${item.isCorrect ? 'bg-emerald-500' : 'bg-rose-500'} text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                        ${item.isCorrect ? '<i class="fa-solid fa-check"></i>' : '<i class="fa-solid fa-xmark"></i>'}
+                    </span>
+                    <div>
+                        <div class="font-bold text-slate-800">Thử thách ${item.index} <span class="text-xs font-normal text-slate-500">(${item.badge})</span></div>
+                        <div class="text-xs text-slate-600 mt-0.5 whitespace-pre-line">${item.explain}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.onload = function() {
+            renderExplorePlace();
+            setRoundDemo(0);
+        };
+    </script>
+</body>
+</html>
