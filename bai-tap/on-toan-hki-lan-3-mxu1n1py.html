@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bộ 10 Đề Luyện Tập Toán Lớp 5 - Cuối Học Kì I</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Tone.js & Confetti -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #eef2ff 0%, #e0f2fe 50%, #fef9c3 100%);
+            min-height: 100vh;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Quicksand', sans-serif;
+        }
+        .bubble-btn {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.14);
+        }
+        .bubble-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.16);
+        }
+        .bubble-btn:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.14);
+        }
+        .card-shadow {
+            box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.12), 0 8px 10px -6px rgba(79, 70, 229, 0.08);
+        }
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 3px;
+            font-size: 0.88em;
+            line-height: 1.05;
+        }
+        .frac > span:first-child {
+            border-bottom: 1.5px solid currentColor;
+            padding: 0 3px;
+        }
+        .frac > span:last-child {
+            padding: 0 3px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 pb-12">
+
+    <!-- STICKY HEADER -->
+    <header class="bg-white/95 backdrop-blur-md border-b-2 border-indigo-200 sticky top-0 z-40 px-4 py-3 shadow-sm">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 to-sky-500 text-white flex items-center justify-center text-xl shadow-md">
+                    <i class="fa-solid fa-square-root-variable"></i>
+                </div>
+                <div>
+                    <h1 class="font-display font-extrabold text-base sm:text-xl text-indigo-950 leading-tight">
+                        BỘ 10 ĐỀ ÔN TẬP TOÁN LỚP 5 – CUỐI HỌC KÌ I
+                    </h1>
+                    <p class="text-xs font-bold text-indigo-600">Luyện tập tương tác • Trắc nghiệm & Tự luận có lời giải chi tiết</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Sound Toggle -->
+                <button onclick="toggleSound()" class="bubble-btn w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center" title="Bật/Tắt âm thanh">
+                    <i id="soundIcon" class="fa-solid fa-volume-high text-indigo-600"></i>
+                </button>
+
+                <!-- Global Score -->
+                <div class="bg-gradient-to-r from-amber-400 to-orange-500 text-white px-4 py-1.5 rounded-2xl font-extrabold flex items-center gap-2 shadow-sm text-sm">
+                    <i class="fa-solid fa-star text-yellow-100"></i>
+                    <span id="globalScoreBadge">0.0 điểm</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="max-w-6xl mx-auto px-4 pt-6">
+
+        <!-- VIEW 1: HUB (DANH SÁCH 10 ĐỀ) -->
+        <section id="hubView" class="space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 card-shadow border-2 border-indigo-100 text-center space-y-3">
+                <span class="inline-block px-4 py-1 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-xs uppercase tracking-wider">
+                    Hệ thống luyện đề Toán 5 • Chuẩn chương trình mới
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800">
+                    Chọn Đề Luyện Tập Để Bắt Đầu Làm Bài
+                </h2>
+                <p class="text-slate-600 max-w-2xl mx-auto text-sm sm:text-base">
+                    Mỗi đề gồm <strong class="text-indigo-600">6 câu Trắc nghiệm (3,0 điểm)</strong> và <strong class="text-sky-600">5 bài Tự luận (7,0 điểm)</strong> kèm hình vẽ minh họa trực quan. Nộp bài để nhận điểm số và hướng dẫn giải chi tiết từng bước!
+                </p>
+
+                <!-- Overall Progress -->
+                <div class="max-w-md mx-auto pt-2">
+                    <div class="flex justify-between text-xs font-bold text-slate-500 mb-1">
+                        <span>Tiến độ hoàn thành bộ đề</span>
+                        <span id="hubProgressText">0 / 10 đề</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200">
+                        <div id="hubProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 10 Exam Cards Grid -->
+            <div id="examCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Injected by JS -->
+            </div>
+        </section>
+
+        <!-- VIEW 2: EXAM WORKSPACE -->
+        <section id="examView" class="hidden space-y-6">
+            <!-- Top Nav Bar -->
+            <div class="bg-white rounded-3xl p-4 card-shadow border-2 border-indigo-100 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <button onclick="backToHub()" class="bubble-btn px-4 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-grid-2 text-indigo-600"></i>
+                        <span>Danh sách 10 đề</span>
+                    </button>
+                    <div>
+                        <span id="activeExamBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-700">ĐỀ SỐ 1</span>
+                        <h2 id="activeExamTitle" class="text-base sm:text-lg font-extrabold text-slate-800">Đề luyện tập kiểm tra cuối học kì I</h2>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <span id="activeExamScorePill" class="px-3.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-extrabold text-xs sm:text-sm">
+                        Điểm đề này: 0.0 / 10
+                    </span>
+                </div>
+            </div>
+
+            <!-- RESULT SUMMARY BANNER (HIDDEN UNTIL SUBMITTED) -->
+            <div id="resultBanner" class="hidden bg-white rounded-3xl p-6 sm:p-8 card-shadow border-2 border-emerald-300 text-center space-y-5">
+                <div class="w-20 h-20 rounded-full bg-gradient-to-tr from-yellow-400 to-amber-500 text-white flex items-center justify-center text-4xl mx-auto shadow-lg animate-bounce">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <div>
+                    <span id="resExamTag" class="px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-extrabold text-xs uppercase">Kết quả Đề số 1</span>
+                    <h2 id="resScoreHeadline" class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-2">Tổng điểm: 10.0 / 10 điểm</h2>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 max-w-xl mx-auto bg-indigo-50/80 p-4 rounded-2xl border border-indigo-200">
+                    <div>
+                        <p class="text-xs font-bold text-slate-500">Trắc nghiệm (3đ)</p>
+                        <p id="resMcqVal" class="text-xl font-extrabold text-indigo-700">0.0 / 3.0</p>
+                    </div>
+                    <div class="border-x border-indigo-200">
+                        <p class="text-xs font-bold text-slate-500">Tự luận (7đ)</p>
+                        <p id="resEssayVal" class="text-xl font-extrabold text-sky-700">0.0 / 7.0</p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-slate-500">Đánh giá</p>
+                        <p id="resRankVal" class="text-base font-extrabold text-emerald-600">Xuất sắc ⭐</p>
+                    </div>
+                </div>
+
+                <p id="resCommentVal" class="max-w-2xl mx-auto text-sm font-bold text-slate-700 bg-amber-50 p-4 rounded-2xl border border-amber-200">
+                    Nhận xét: Em làm bài rất tốt!
+                </p>
+
+                <div class="flex flex-wrap justify-center gap-3">
+                    <button onclick="resetCurrentExam()" class="bubble-btn px-5 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm">
+                        <i class="fa-solid fa-rotate-right mr-1.5"></i> Làm lại đề này
+                    </button>
+                    <button onclick="backToHub()" class="bubble-btn px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm">
+                        <i class="fa-solid fa-arrow-right mr-1.5"></i> Chọn đề tiếp theo
+                    </button>
+                </div>
+            </div>
+
+            <!-- PART I: TRẮC NGHIỆM (3,0 ĐIỂM) -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 card-shadow border-2 border-indigo-100 space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-indigo-100 pb-4">
+                    <div class="flex items-center gap-3">
+                        <span class="w-10 h-10 rounded-2xl bg-indigo-600 text-white font-extrabold flex items-center justify-center shadow">I</span>
+                        <div>
+                            <h3 class="text-lg sm:text-xl font-extrabold text-indigo-950">PHẦN I. TRẮC NGHIỆM (3,0 ĐIỂM)</h3>
+                            <p class="text-xs font-bold text-slate-500">Khoanh tròn (chọn) chữ cái đặt trước câu trả lời đúng nhất (0,5 điểm / câu)</p>
+                        </div>
+                    </div>
+                    <span class="px-3 py-1 rounded-xl bg-indigo-50 text-indigo-700 font-extrabold text-xs border border-indigo-200">
+                        Câu 1 → Câu 6
+                    </span>
+                </div>
+
+                <div id="mcqListContainer" class="space-y-5">
+                    <!-- MCQ cards injected by JS -->
+                </div>
+            </div>
+
+            <!-- PART II: TỰ LUẬN (7,0 ĐIỂM) -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 card-shadow border-2 border-sky-100 space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-sky-100 pb-4">
+                    <div class="flex items-center gap-3">
+                        <span class="w-10 h-10 rounded-2xl bg-sky-600 text-white font-extrabold flex items-center justify-center shadow">II</span>
+                        <div>
+                            <h3 class="text-lg sm:text-xl font-extrabold text-sky-950">PHẦN II. TỰ LUẬN (7,0 ĐIỂM)</h3>
+                            <p class="text-xs font-bold text-slate-500">Điền kết quả chính xác vào ô trống và trình bày lời giải chi tiết</p>
+                        </div>
+                    </div>
+                    <span class="px-3 py-1 rounded-xl bg-sky-50 text-sky-700 font-extrabold text-xs border border-sky-200">
+                        Câu 7 → Câu 11
+                    </span>
+                </div>
+
+                <div id="essayListContainer" class="space-y-6">
+                    <!-- Essay items injected by JS -->
+                </div>
+            </div>
+
+            <!-- SUBMIT ACTION BAR -->
+            <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
+                <button id="submitExamBtn" onclick="submitActiveExam()" class="bubble-btn px-8 py-4 rounded-3xl bg-gradient-to-r from-emerald-500 via-teal-500 to-sky-600 text-white font-extrabold text-base sm:text-lg shadow-xl flex items-center gap-3">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>NỘP BÀI & XEM KẾT QUẢ</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // =====================================================================
+        // HÌNH VẼ MINH HỌA SVG CHO CÁC BÀI HÌNH HỌC (ĐỀ 1, 3, 4, 7, 9)
+        // =====================================================================
+        const SVG_DIAGRAMS = {
+            de1_c11: `
+                <div class="my-3 flex justify-center">
+                    <svg viewBox="0 0 320 170" class="w-full max-w-xs h-auto bg-white rounded-2xl border border-slate-200 p-2">
+                        <!-- Hình chữ nhật 10cm x 6cm -->
+                        <rect x="40" y="25" width="160" height="96" fill="#dbeafe" stroke="#1e40af" stroke-width="2"/>
+                        <!-- Nửa hình tròn bán kính 3cm gắn vào cạnh phải -->
+                        <path d="M 200 25 A 48 48 0 0 1 200 121 Z" fill="#bfdbfe" stroke="#1e40af" stroke-width="2"/>
+                        <!-- Bán kính 3 cm -->
+                        <line x1="200" y1="73" x2="248" y2="73" stroke="#dc2626" stroke-width="2"/>
+                        <circle cx="200" cy="73" r="3" fill="#dc2626"/>
+                        <text x="187" y="77" font-size="12" font-weight="bold" fill="#1e3a8a">O</text>
+                        <text x="210" y="67" font-size="12" font-weight="bold" fill="#dc2626">3 cm</text>
+                        <text x="12" y="77" font-size="13" font-weight="bold" fill="#1e293b">6 cm</text>
+                        <text x="102" y="142" font-size="13" font-weight="bold" fill="#1e293b">10 cm</text>
+                    </svg>
+                </div>
+            `,
+            de3_c11: `
+                <div class="my-3 flex justify-center">
+                    <svg viewBox="0 0 320 190" class="w-full max-w-xs h-auto bg-white rounded-2xl border border-slate-200 p-2">
+                        <!-- Tấm bìa ABCD cắt góc EBF -->
+                        <polygon points="55,30 185,30 255,75 255,150 55,150" fill="#dbeafe" stroke="#1e40af" stroke-width="2"/>
+                        <!-- Phần cắt bỏ EBF nét đứt -->
+                        <polyline points="185,30 255,30 255,75" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4,4"/>
+                        <!-- Góc vuông tại B -->
+                        <polyline points="245,30 245,40 255,40" fill="none" stroke="#64748b" stroke-width="1.5"/>
+                        <text x="40" y="28" font-size="12" font-weight="bold" fill="#1e293b">A</text>
+                        <text x="180" y="23" font-size="12" font-weight="bold" fill="#1e293b">E</text>
+                        <text x="260" y="28" font-size="12" font-weight="bold" fill="#64748b">B</text>
+                        <text x="262" y="80" font-size="12" font-weight="bold" fill="#1e293b">F</text>
+                        <text x="260" y="158" font-size="12" font-weight="bold" fill="#1e293b">C</text>
+                        <text x="40" y="158" font-size="12" font-weight="bold" fill="#1e293b">D</text>
+                        <text x="206" y="23" font-size="11" font-weight="bold" fill="#dc2626">6 cm</text>
+                        <text x="262" y="56" font-size="11" font-weight="bold" fill="#dc2626">4 cm</text>
+                        <text x="12" y="95" font-size="12" font-weight="bold" fill="#1e293b">10 cm</text>
+                        <text x="135" y="170" font-size="12" font-weight="bold" fill="#1e293b">18 cm</text>
+                        <text x="115" y="98" font-size="12" font-weight="bold" fill="#1e40af">Phần còn lại</text>
+                    </svg>
+                </div>
+            `,
+            de4_c11: `
+                <div class="my-3 flex justify-center">
+                    <svg viewBox="0 0 320 185" class="w-full max-w-xs h-auto bg-white rounded-2xl border border-slate-200 p-2">
+                        <!-- Sân trường HCN 40m x 25m -->
+                        <rect x="45" y="25" width="230" height="130" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+                        <!-- Bồn hoa tròn ở giữa đường kính 6m -->
+                        <circle cx="160" cy="90" r="28" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
+                        <line x1="132" y1="90" x2="188" y2="90" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="3,2"/>
+                        <circle cx="160" cy="90" r="2.5" fill="#dc2626"/>
+                        <text x="148" y="84" font-size="11" font-weight="bold" fill="#dc2626">6 m</text>
+                        <text x="145" y="18" font-size="12" font-weight="bold" fill="#1e293b">40 m</text>
+                        <text x="10" y="94" font-size="12" font-weight="bold" fill="#1e293b">25 m</text>
+                    </svg>
+                </div>
+            `,
+            de7_c11: `
+                <div class="my-3 flex justify-center">
+                    <svg viewBox="0 0 340 160" class="w-full max-w-xs h-auto bg-white rounded-2xl border border-slate-200 p-2">
+                        <!-- Hai nửa hình tròn hai đầu -->
+                        <path d="M 85 35 A 45 45 0 0 0 85 125" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/>
+                        <path d="M 255 35 A 45 45 0 0 1 255 125" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/>
+                        <!-- Hình chữ nhật giữa 80m x 50m -->
+                        <rect x="85" y="35" width="170" height="90" fill="#f0f9ff" stroke="#0369a1" stroke-width="2"/>
+                        <text x="155" y="25" font-size="12" font-weight="bold" fill="#1e293b">80 m</text>
+                        <text x="93" y="84" font-size="12" font-weight="bold" fill="#dc2626">50 m</text>
+                    </svg>
+                </div>
+            `,
+            de9_c11: `
+                <div class="my-3 flex justify-center">
+                    <svg viewBox="0 0 320 185" class="w-full max-w-xs h-auto bg-white rounded-2xl border border-slate-200 p-2">
+                        <!-- Mảnh vườn hình thang -->
+                        <polygon points="85,35 235,35 285,145 35,145" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+                        <!-- Đường cao 18m -->
+                        <line x1="85" y1="35" x2="85" y2="145" stroke="#475569" stroke-width="1.5" stroke-dasharray="4,3"/>
+                        <polyline points="85,135 95,135 95,145" fill="none" stroke="#475569" stroke-width="1.5"/>
+                        <!-- Ao hình tròn r = 3m -->
+                        <circle cx="170" cy="92" r="28" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+                        <line x1="170" y1="92" x2="198" y2="92" stroke="#dc2626" stroke-width="1.8"/>
+                        <circle cx="170" cy="92" r="2.5" fill="#dc2626"/>
+                        <text x="148" y="25" font-size="12" font-weight="bold" fill="#1e293b">25 m</text>
+                        <text x="148" y="165" font-size="12" font-weight="bold" fill="#1e293b">35 m</text>
+                        <text x="48" y="95" font-size="12" font-weight="bold" fill="#1e293b">18 m</text>
+                        <text x="165" y="85" font-size="11" font-weight="bold" fill="#dc2626">r = 3 m</text>
+                    </svg>
+                </div>
+            `
+        };
+
+        // =====================================================================
+        // DỮ LIỆU ĐẦY ĐỦ 10 ĐỀ TOÁN LỚP 5 CUỐI HỌC KÌ I (TỪ FILE DOCX)
+        // =====================================================================
+        const MATH_EXAMS = [
+            // ======================== ĐỀ SỐ 1 ========================
+            {
+                id: "de1",
+                badge: "ĐỀ SỐ 1",
+                title: "Đề Luyện Tập Số 1",
+                topics: "Số thập phân • Diện tích hình thang • Hình ghép (HCN + Nửa hình tròn)",
+                color: "from-indigo-500 to-blue-600",
+                mcq: [
+                    {
+                        q: "Câu 1. Số thập phân gồm “bốn mươi lăm đơn vị, bảy phần mười, hai phần nghìn” viết là:",
+                        opts: ["A. 45,72", "B. 45,702", "C. 45,072", "D. 45,207"],
+                        ans: 1,
+                        exp: "Phần nguyên là 45; phần thập phân có 7 phần mười, 0 phần trăm, 2 phần nghìn → viết là 45,702."
+                    },
+                    {
+                        q: `Câu 2. Hỗn số 3<span class="frac"><span>4</span><span>5</span></span> được viết dưới dạng số thập phân là:`,
+                        opts: ["A. 3,45", "B. 3,8", "C. 3,4", "D. 3,08"],
+                        ans: 1,
+                        exp: "Ta có 4/5 = 8/10 = 0,8 nên 3 và 4/5 = 3,8."
+                    },
+                    {
+                        q: "Câu 3. Làm tròn số thập phân 28,647 đến hàng phần mười ta được:",
+                        opts: ["A. 28,6", "B. 28,7", "C. 28,65", "D. 29"],
+                        ans: 0,
+                        exp: "Chữ số hàng phần trăm là 4 (< 5) nên giữ nguyên chữ số hàng phần mười, ta được 28,6."
+                    },
+                    {
+                        q: "Câu 4. Kết quả của phép tính nhẩm 42,8 : 100 là:",
+                        opts: ["A. 4280", "B. 4,28", "C. 0,428", "D. 0,0428"],
+                        ans: 2,
+                        exp: "Khi chia số thập phân cho 100, ta chuyển dấu phẩy sang bên trái 2 chữ số → 0,428."
+                    },
+                    {
+                        q: "Câu 5. Một khu rừng hình chữ nhật có diện tích 350 ha. Diện tích khu rừng đó tính theo đơn vị ki-lô-mét vuông là:",
+                        opts: ["A. 35 km²", "B. 3,5 km²", "C. 0,35 km²", "D. 3500 km²"],
+                        ans: 1,
+                        exp: "1 km² = 100 ha → 350 ha = 350 : 100 = 3,5 km²."
+                    },
+                    {
+                        q: "Câu 6. Chu vi của một hình tròn có đường kính d = 6 cm là:",
+                        opts: ["A. 9,42 cm", "B. 18,84 cm", "C. 28,26 cm", "D. 113,04 cm"],
+                        ans: 1,
+                        exp: "Chu vi hình tròn C = d × 3,14 = 6 × 3,14 = 18,84 (cm)."
+                    }
+                ],
+                essays: [
+                    {
+                        id: "c7",
+                        title: "Câu 7 (1,5 điểm):",
+                        prompt: "a) Sắp xếp các số thập phân sau: <strong>19,45 ; 19,54 ; 19,405 ; 19,504</strong> theo thứ tự từ bé đến lớn.<br>b) Viết số thích hợp vào chỗ chấm:",
+                        fields: [
+                            { label: "a) Thứ tự từ bé đến lớn (ngăn cách bằng dấu ;):", ansText: "19,405 ; 19,45 ; 19,504 ; 19,54", pts: 0.5, isOrder: true, orderList: [19.405, 19.45, 19.504, 19.54], placeholder: "VD: 19,405 ; 19,45 ; 19,504 ; 19,54" },
+                            { label: "b1) 5 km² 42 ha = ... km²", ansNum: 5.42, pts: 0.5, unit: "km²" },
+                            { label: "b2) 8 m² 6 dm² = ... m²", ansNum: 8.06, pts: 0.5, unit: "m²" }
+                        ],
+                        solution: "a) Thứ tự từ bé đến lớn: <strong>19,405 ; 19,45 ; 19,504 ; 19,54</strong>.<br>b) 5 km² 42 ha = <strong>5,42</strong> km² ; 8 m² 6 dm² = <strong>8,06</strong> m²."
+                    },
+                    {
+                        id: "c8",
+                        title: "Câu 8 (2,0 điểm): Đặt tính rồi tính:",
+                        prompt: "Tính kết quả của 4 phép tính sau (mỗi ý đúng 0,5 điểm):",
+                        fields: [
+                            { label: "a) 38,46 + 27,8 =", ansNum: 66.26, pts: 0.5 },
+                            { label: "b) 74,2 − 39,54 =", ansNum: 34.66, pts: 0.5 },
+                            { label: "c) 15,6 × 4,5 =", ansNum: 70.2, pts: 0.5 },
+                            { label: "d) 19,44 : 3,6 =", ansNum: 5.4, pts: 0.5 }
+                        ],
+                        solution: "a) <strong>66,26</strong> &nbsp;|&nbsp; b) <strong>34,66</strong> &nbsp;|&nbsp; c) <strong>70,2</strong> &nbsp;|&nbsp; d) <strong>5,4</strong>"
+                    },
+                    {
+                        id: "c9",
+                        title: "Câu 9 (1,0 điểm):",
+                        prompt: "Một thửa ruộng hình thang có đáy lớn 36 m, đáy bé 24 m và chiều cao 15 m. Tính diện tích thửa ruộng hình thang đó.",
+                        hasWork: true,
+                        fields: [
+                            { label: "Đáp số diện tích thửa ruộng:", ansNum: 450, pts: 1.0, unit: "m²" }
+                        ],
+                        solution: "Diện tích thửa ruộng hình thang là: (36 + 24) × 15 : 2 = 60 × 15 : 2 = <strong>450 (m²)</strong>.<br>Đáp số: <strong>450 m²</strong>."
+                    },
+                    {
+                        id: "c10",
+                        title: "Câu 10 (1,0 điểm):",
+                        prompt: "Tính bằng cách thuận tiện nhất: <strong>4,75 × 6,4 + 4,75 × 2,6 + 4,75</strong>",
+                        hasWork: true,
+                        fields: [
+                            { label: "Giá trị biểu thức bằng:", ansNum: 47.5, pts: 1.0 }
+                        ],
+                        solution: "&nbsp;&nbsp;4,75 × 6,4 + 4,75 × 2,6 + 4,75<br>= 4,75 × (6,4 + 2,6 + 1)<br>= 4,75 × 10 = <strong>47,5</strong>"
+                    },
+                    {
+                        id: "c11",
+                        title: "Câu 11 (1,5 điểm):",
+                        prompt: "Một tấm biển được ghép bởi hình chữ nhật có chiều dài 10 cm, chiều rộng 6 cm và một nửa hình tròn gắn vào cạnh rộng (như hình). Bán kính nửa hình tròn là 3 cm. Tính diện tích tấm biển đó.",
+                        svg: SVG_DIAGRAMS.de1_c11,
+                        hasWork: true,
+                        fields: [
+                            { label: "Đáp số diện tích tấm biển:", ansNum: 74.13, pts: 1.5, unit: "cm²" }
+                        ],
+                        solution: "• Diện tích phần hình chữ nhật là: 10 × 6 = 60 (cm²)<br>• Diện tích nửa hình tròn là: (3 × 3 × 3,14) : 2 = 28,26 : 2 = 14,13 (cm²)<br>• Diện tích tấm biển là: 60 + 14,13 = <strong>74,13 (cm²)</strong>.<br>Đáp số: <strong>74,13 cm²</strong>."
+                    }
+                ]
+            },
+
+            // ======================== ĐỀ SỐ 2 ========================
+            {
+                id: "de2",
+                badge: "ĐỀ SỐ 2",
+                title: "Đề Luyện Tập Số 2",
+                topics: "Phân số thập phân • Diện tích hình tròn • Toán năng suất trên hình thang",
+                color: "from-sky-500 to-cyan-600",
+                mcq: [
+                    {
+                        q: "Câu 1. Chữ số 9 trong số thập phân 63,194 thuộc hàng nào?",
+                        opts: ["A. Hàng chục", "B. Hàng phần mười", "C. Hàng phần trăm", "D. Hàng phần nghìn"],
+                        ans: 2,
+                        exp: "Sau dấu phẩy: chữ số 1 ở hàng phần mười, chữ số 9 ở hàng phần trăm."
+                    },
+                    {
+                        q: `Câu 2. Phân số thập phân <span class="frac"><span>245</span><span>100</span></span> viết dưới dạng số thập phân là:`,
+                        opts: ["A. 0,245", "B. 2,45", "C. 24,5", "D. 2,045"],
+                        ans: 1,
+                        exp: "245/100 = 2 và 45/100 = 2,45."
+                    },
+                    {
+                        q: "Câu 3. Số tự nhiên thích hợp điền vào chỗ chấm: 14,28 < ........ < 15,01 là:",
+                        opts: ["A. 14", "B. 15", "C. 16", "D. 13"],
+                        ans: 1,
+                        exp: "Số tự nhiên lớn hơn 14,28 và bé hơn 15,01 là 15."
+                    },
+                    {
+                        q: "Câu 4. Kết quả của phép tính nhẩm 6,35 × 1000 là:",
+                        opts: ["A. 63,5", "B. 635", "C. 6350", "D. 63500"],
+                        ans: 2,
+                        exp: "Nhân với 1000 ta dời dấu phẩy sang phải 3 chữ số: 6,35 × 1000 = 6350."
+                    },
+                    {
+                        q: "Câu 5. Một công viên có diện tích 45 000 m². Diện tích công viên đó bằng bao nhiêu héc-ta?",
+                        opts: ["A. 450 ha", "B. 45 ha", "C. 4,5 ha", "D. 0,45 ha"],
+                        ans: 2,
+                        exp: "1 ha = 10 000 m² → 45 000 m² = 45 000 : 10 000 = 4,5 ha."
+                    },
+                    {
+                        q: "Câu 6. Diện tích của một hình tam giác có độ dài đáy 10 cm và chiều cao 7 cm là:",
+                        opts: ["A. 70 cm²", "B. 35 cm²", "C. 17 cm²", "D. 35 cm"],
+                        ans: 1,
+                        exp: "S = (10 × 7) : 2 = 35 (cm²)."
+                    }
+                ],
+                essays: [
+                    {
+                        id: "c7",
+                        title: "Câu 7 (1,5 điểm):",
+                        prompt: `a) Viết các phân số <span class="frac"><span>3</span><span>5</span></span> và <span class="frac"><span>7</span><span>25</span></span> dưới dạng số thập phân (lưu ý: 7/25 = 28/100).<br>b) Viết số thích hợp vào chỗ chấm:`,
+                        fields: [
+                            { label: "a1) 3/5 = (số thập phân):", ansNum: 0.6, pts: 0.375 },
+                            { label: "a2) 7/25 = (số thập phân):", ansNum: 0.28, pts: 0.375 },
+                            { label: "b1) 3 ha 150 m² = ... ha", ansNum: 3.015, pts: 0.375, unit: "ha" },
+                            { label: "b2) 12 dm² 9 cm² = ... dm²", ansNum: 12.09, pts: 0.375, unit: "dm²" }
+                        ],
+                        solution: "a) 3/5 = 6/10 = <strong>0,6</strong> ; 7/25 = 28/100 = <strong>0,28</strong>.<br>b) 3 ha 150 m² = <strong>3,015</strong> ha ; 12 dm² 9 cm² = <strong>12,09</strong> dm²."
+                    },
+                    {
+                        id: "c8",
+                        title: "Câu 8 (2,0 điểm): Đặt tính rồi tính:",
+                        prompt: "Tính kết quả của 4 phép tính sau:",
+                        fields: [
+                            { label: "a) 52,75 + 19,6 =", ansNum: 72.35, pts: 0.5 },
+                            { label: "b) 80 − 34,28 =", ansNum: 45.72, pts: 0.5 },
+                            { label: "c) 24,8 × 3,2 =", ansNum: 79.36, pts: 0.5 },
+                            { label: "d) 23,52 : 4,2 =", ansNum: 5.6, pts: 0.5 }
+                        ],
+                        solution: "a) <strong>72,35</strong> &nbsp;|&nbsp; b) <strong>45,72</strong> &nbsp;|&nbsp; c) <strong>79,36</strong> &nbsp;|&nbsp; d) <strong>5,6</strong>"
+                    },
+                    {
+                        id: "c9",
+                        title: "Câu 9 (1,0 điểm):",
+                        prompt: "Một biển báo giao thông hình tròn có bán kính 25 cm. Tính diện tích của biển báo giao thông đó.",
+                        hasWork: true,
+                        fields: [
+                            { label: "Đáp số diện tích biển báo:", ansNum: 1962.5, pts: 1.0, unit: "cm²" }
+                        ],
+                        solution: "Diện tích biển báo giao thông hình tròn là: 25 × 25 × 3,14 = <strong>1962,5 (cm²)</strong>.<br>Đáp số: <strong>1962,5 cm²</strong>."
+                    },
+                    {
+                        id: "c10",
+                        title: "Câu 10 (1,0 điểm):",
+                        prompt: "Một cửa hàng buổi sáng bán được 42,5 kg đường, buổi chiều bán được nhiều hơn buổi sáng 8,7 kg đường. Hỏi cả hai buổi cửa hàng đó bán được bao nhiêu ki-lô-gam đường?",
+                        hasWork: true,
+                        fields: [
+                            { label: "Đáp số cả hai buổi bán được:", ansNum: 93.7, pts: 1.0, unit: "kg" }
+                        ],
+                        solution: "• Buổi chiều cửa hàng bán được: 42,5 + 8,7 = 51,2 (kg)<br>• Cả hai buổi cửa hàng bán được: 42,5 + 51,2 = <strong>93,7 (kg)</strong>.<br>Đáp số: <strong>93,7 kg đường</strong>."
+                    },
+                    {
+                        id: "c11",
+                        title: "Câu 11 (1,5 điểm):",
+                        prompt: "Một mảnh vườn hình thang có đáy bé 18 m, đáy lớn gấp đôi đáy bé, chiều cao bằng trung bình cộng hai đáy. Trên mảnh vườn đó người ta trồng rau, cứ 10 m² thu hoạch được 15 kg rau. Hỏi cả mảnh vườn thu hoạch được bao nhiêu ki-lô-gam rau?",
+                        hasWork: true,
+                        fields: [
+                            { label: "Đáp số lượng rau thu hoạch được:", ansNum: 1093.5, pts: 1.5, unit: "kg" }
+                        ],
+                        solution: "• Đáy lớn mảnh vườn là: 18 × 2 = 36 (m)<br>• Chiều cao mảnh vườn là: (36 + 18) : 2 = 27 (m)<br>• Diện tích mảnh vườn là: (36 + 18) × 27 : 2 = 729 (m²)<br>• Số ki-lô-gam rau thu hoạch được là: 729 : 10 × 15 = <strong>1093,5 (kg)</strong>.<br>Đáp số: <strong>1093,5 kg rau</strong>."
+                    }
+                ]
+            },
+
+            // ======================== ĐỀ SỐ 3 ========================
+            {
+                id: "de3",
+                badge: "ĐỀ SỐ 3",
+                title: "Đề Luyện Tập Số 3",
+                topics: "So sánh số thập phân • Bánh xe lăn • Hình chữ nhật cắt góc tam giác",
+                color: "from-emerald-500 to-teal-600",
+                mcq: [
+                    {
+                        q: "Câu 1. Số thập phân 50,08 đọc là:",
+                        opts: ["A. Năm mươi phẩy tám", "B. Năm mươi phẩy không tám", "C. Năm trăm linh tám", "D. Năm phẩy không tám"],
+                        ans: 1,
+                        exp: "50,08 đọc là: Năm mươi phẩy không tám."
+                    },
+                    {
+                        q: "Câu 2. Trong các số sau: 34,21 ; 34,12 ; 34,201 ; 34,102. Số bé nhất là:",
+                        opts: ["A. 34,21", "B. 34,12", "C. 34,201", "D. 34,102"],
+                        ans: 3,
+                        exp: "So sánh hàng phần mười (1 < 2) rồi hàng phần trăm (0 < 2) → 34,102 bé nhất."
+                    },
+                    {
+                        q: "Câu 3. Làm tròn số thập phân 9,462 đến hàng phần trăm ta được:",
+                        opts: ["A. 9,46", "B. 9,47", "C. 9,5", "D. 9,4"],
+                        ans: 0,
+                        exp: "Chữ số hàng phần nghìn là 2 (< 5) nên làm tròn đến hàng phần trăm được 9,46."
+                    },
+                    {
+                        q: "Câu 4. Phép tính 18,5 × 0,01 có kết quả là:",
+                        opts: ["A. 1850", "B. 1,85", "C. 0,185", "D. 0,0185"],
+                        ans: 2,
+                        exp: "Nhân với 0,01 ta dời dấu phẩy sang bên trái 2 chữ số → 0,185."
+                    },
+                    {
+                        q: "Câu 5. Số thích hợp điền vào chỗ chấm: 2,5 km² = ............ ha là:",
+                        opts: ["A. 25", "B. 250", "C. 2500", "D. 0,25"],
+                        ans: 1,
+                        exp: "2,5 km² = 2,5 × 100 = 250 ha."
+                    },
+                    {
+                        q: "Câu 6. Một hình thang có tổng độ dài hai đáy là 22 cm và chiều cao là 9 cm. Diện tích hình thang đó là:",
+                        opts: ["A. 198 cm²", "B. 99 cm²", "C. 31 cm²", "D. 62 cm²"],
+                        ans: 1,
+                        exp: "S = (Tổng hai đáy × chiều cao) : 2 = (22 × 9) : 2 = 99 (cm²)."
+                    }
+                ],
+                essays: [
+                    {
+                        id: "c7",
+                        title: "Câu 7 (1,5 điểm):",
+                        prompt: "a) Tính giá trị biểu thức: <strong>25,6 + 14,4 × 2,5</strong><br>b) Điền dấu (<strong>&gt; ; &lt; ; =</strong>) thích hợp vào chỗ chấm:",
+                        fields: [
+                            { label: "a) Giá trị biểu thức 25,6 + 14,4 × 2,5 =", ansNum: 61.6, pts: 0.5 },
+                            { label: "b1) 4 ha 500 m² [ ... ] 4,5 ha (điền >, < hoặc =):", ansText: "<", pts: 0.5, isSign: true },
+                            { label: "b2) 7,25 km² [ ... ] 7 km² 25 ha (điền >, < hoặc =):", ansText: "=", pts: 0.5, isSign: true }
+                        ],
+                        solution: "a) 25,6 + 14,4 × 2,5 = 25,6 + 36 = <strong>61,6</strong>.<br>b) 4 ha 500 m² = 4,05 ha <strong>&lt;</strong> 4,5 ha ; 7,25 km² <strong>=</strong> 7 km² 25 ha."
+                    },
+                    {
+                        id: "c8",
+                        title: "Câu 8 (2,0 điểm): Đặt tính rồi tính:",
+                        prompt: "Tính kết quả của 4 phép tính sau:",
+                        fields: [
+                            { label: "a) 67,38 + 25,9 =", ansNum: 93.28, pts: 0.5 },
+                            { label: "b) 95,4 − 48,75 =", ansNum: 46.65, pts: 0.5 },
+                            { label: "c) 18,4 × 2,6 =", ansNum: 47.84, pts: 0.5 },
+                            { label: "d) 28,08 : 5,4 =", ansNum: 5.2, pts: 0.5 }
+                        ],
+                        solution: "a) <strong>93,28</strong> &nbsp;|&nbsp; b) <strong>46,65</strong> &nbsp;|&nbsp; c) <strong>47,84</strong> &nbsp;|&nbsp; d) <strong>5,2</strong>"
+                    },
+                    {
+                        id: "c9",
+                        title: "Câu 9 (1,0 điểm):",
+                        prompt: "Một miếng bìa hình tam giác có độ dài đáy 2,4 dm và chiều cao tương ứng là 15 cm. Tính diện tích miếng bìa đó theo đơn vị xăng-ti-mét vuông.",
+                        hasWork: true,
+                        fields: [
+                            { label: "Đáp số diện tích miếng bìa:", ansNum: 180, pts: 1.0, unit: "cm²" }
+                        ],
+                        solution: "• Đổi: 2,4 dm = 24 cm<br>• Diện tích miếng bìa hình tam giác là: (24 × 15) : 2 = <strong>180 (cm²)</strong>.<br>Đáp số: <strong>180 cm²</strong>."
+                    },
+                    {
+                        id: "c10",
+                        title: "Câu 10 (1,0 điểm):",
+                        prompt: "Một bánh xe ô tô có bán kính 0,4 m. Hỏi khi bánh xe đó lăn trên mặt đất được 500 vòng thì ô tô đi được quãng đường dài bao nhiêu mét?",
+                        hasWork: true,
+                        fields: [
+                            { label: "Đáp số quãng đường ô tô đi được:", ansNum: 1256, pts: 1.0, unit: "m" }
+                        ],
+                        solution: "• Chu vi của bánh xe ô tô là: 0,4 × 2 × 3,14 = 2,512 (m)<br>• Quãng đường ô tô đi được khi lăn 500 vòng là: 2,512 × 500 = <strong>1256 (m)</strong>.<br>Đáp số: <strong>1256 m</strong>."
+                    },
+                    {
+                        id: "c11",
+                        title: "Câu 11 (1,5 điểm):",
+                        prompt: "Một tấm bìa hình chữ nhật ABCD dài 18 cm, rộng 10 cm. Người ta cắt bỏ tam giác vuông EBF ở góc B có BE = 6 cm và BF = 4 cm (như hình vẽ). Tính diện tích tấm bìa còn lại.",
+                        svg: SVG_DIAGRAMS.de3_c11,
+                        hasWork: true,
+                        fields: [
+                            { label: "Đáp số diện tích tấm bìa còn lại:", ansNum: 168, pts: 1.5, unit: "cm²" }
+                        ],
+                        solution: "• Diện tích tấm bìa hình chữ nhật ABCD là: 18 × 10 = 180 (cm²)<br>• Diện tích tam giác vuông EBF bị cắt bỏ là: (6 × 4) : 2 = 12 (cm²)<br>• Diện tích tấm bìa còn lại là: 180 − 12 = <strong>168 (cm²)</strong>.<br>Đáp số: <strong>168 cm²</strong>."
+                    }
+                ]
+            },
+
+            // ======================== ĐỀ SỐ 4 ========================
+            {
+                id: "de4",
+                badge: "ĐỀ SỐ 4",
+                title: "Đề Luyện Tập Số 4",
+                topics: "Hỗn số • Tính thuận tiện • Rút về đơn vị • Hình chữ nhật trừ hình tròn",
+                color: "from-amber-500 to-orange-600",
+                mcq: [
+                    {
+                        q: "Câu 1. Giá trị của chữ số 5 trong số thập phân 102,405 là:",
+                        opts: ["A. 5", `B. <span class="frac"><span>5</span><span>10</span></span>`, `C. <span class="frac"><span>5</span><span>100</span></span>`, `D. <span class="frac"><span>5</span><span>1000</span></span>`],
+                        ans: 3,
+                        exp: "Chữ số 5 nằm ở vị trí thứ ba sau dấu phẩy (hàng phần nghìn) nên có giá trị là 5/1000."
+                    },
+                    {
+                        q: `Câu 2. Hỗn số 7<span class="frac"><span>1</span><span>2</span></span> viết dưới dạng số thập phân là:`,
+                        opts: ["A. 7,12", "B. 7,5", "C. 7,05", "D. 7,2"],
+                        ans: 1,
+                        exp: "1/2 = 5/10 = 0,5 nên 7 và 1/2 = 7,5."
+                    },
+                    {
+                        q: "Câu 3. Làm tròn số thập phân 46,82 đến hàng đơn vị ta được:",
+                        opts: ["A. 46", "B. 47", "C. 46,8", "D. 50"],
+                        ans: 1,
+                        exp: "Chữ số hàng phần mười là 8 (> 5) nên làm tròn lên hàng đơn vị được 47."
+                    },
+                    {
+                        q: "Câu 4. Kết quả của phép tính 7,2 : 0,1 là:",
+                        opts: ["A. 0,72", "B. 72", "C. 720", "D. 0,072"],
+                        ans: 1,
+                        exp: "Chia một số thập phân cho 0,1 ta chỉ việc chuyển dấu phẩy sang bên phải 1 chữ số → 72."
+                    },
+                    {
+                        q: "Câu 5. Diện tích một trang trại là 12 ha. Số đo đó viết dưới dạng ki-lô-mét vuông là:",
+                        opts: ["A. 1,2 km²", "B. 0,12 km²", "C. 120 km²", "D. 0,012 km²"],
+                        ans: 1,
+                        exp: "12 ha = 12 : 100 = 0,12 km²."
+                    },
+                    {
+                        q: "Câu 6. Chu vi hình tròn có bán kính r = 2,5 cm là:",
+                        opts: ["A. 7,85 cm", "B. 15,7 cm", "C. 19,625 cm", "D. 31,4 cm"],
+                        ans: 1,
+                        exp: "C = r × 2 × 3,14 = 2,5 × 2 × 3,14 = 5 × 3,14 = 15,7 (cm)."
+                    }
+                ],
+                essays: [
+                    {
+                        id: "c7",
+                        title: "Câu 7 (1,5 điểm):",
+                        prompt: "a) Tính bằng cách thuận tiện nhất: <strong>12,8 + 6,4 + 7,2 + 3,6</strong><br>b) Viết số thập phân thích hợp vào chỗ chấm:",
+                        fields: [
+                            { label: "a) Giá trị biểu thức 12,8 + 6,4 + 7,2 + 3,6 =", ansNum: 30, pts: 0.5 },
+                            { label: "b1) 6 tấn 45 kg = ... tấn", ansNum: 6.045, pts: 0.5, unit: "tấn" },
+                            { label: "b2) 9 m 8 cm = ... m", ansNum: 9.08, pts: 0.5, unit: "m" }
+                        ],
+                        solution: "a) (12,8 + 7,2) + (6,4 + 3,6) = 20 + 10 = <strong>30</strong>.<br>b) 6 tấn 45 kg = <strong>6,045</strong> tấn ; 9 m 8 cm = <strong>9,08</strong> m."
+                    },
+                    {
+                        id: "c8",
+                        title: "Câu 8 (2,0 điểm): Đặt tính rồi tính:",
+                        prompt: "Tính kết quả của 4 phép tính sau:",
+                        fields: [
+                            { label: "a) 49,85 + 36,4 =", ansNum: 86.25, pts: 0.5 },
+                            { label: "b) 83,1 − 27,64 =", ansNum: 55.46, pts: 0.5 },
+                            { label: "c) 32,5 × 1,8 =", ansNum: 58.5, pts: 0.5 },
+                            { label: "d) 15,12 : 3,6 =", ansNum: 4.2, pts: 0.5 }
+                        ],
+                        solution: "a) <strong>86,25</strong> &nbsp;|&nbsp; b) <strong>55,46</strong> &nbsp;|&nbsp; c) <strong>58,5</strong> &nbsp;|&nbsp; d) <strong>4,2</strong>"
+                    },
+                    {
+                        id: "c9",
+                        title: "Câu 9 (1,0 điểm):",
+                        prompt: "Một mảnh đất hình thang có đáy lớn 45 m, đáy bé 31 m, chiều cao 20 m. Tính diện tích mảnh đất hình thang đó.",
+                        hasWork: true,
+                        fields: [
+                            { label: "Đáp số diện tích mảnh đất:", ansNum: 760, pts: 1.0, unit: "m²" }
+                        ],
+                        solution: "Diện tích mảnh đất hình thang là: (45 + 31) × 20 : 2 = 76 × 10 = <strong>760 (m²)</strong>.<br>Đáp số: <strong>760 m²</strong>."
+                    },
+                    {
+                        id: "c10",
+                        title: "Câu 10 (1,0 điểm):",
+                        prompt: "Mẹ mua 3,5 kg cam hết 98 000 đồng. Hỏi nếu mẹ mua 5 kg cam cùng loại thì phải trả bao nhiêu tiền?",
+                        hasWork: true,
+                        fields: [
+                            { label: "Đáp số số tiền phải trả:", ansNum: 140000, pts: 1.0, unit: "đồng" }
+                        ],
+                        solution: "• Giá tiền 1 kg cam là: 98 000 : 3,5 = 28 000 (đồng)<br>• Mua 5 kg cam cùng loại phải trả số tiền là: 28 000 × 5 = <strong>140 000 (đồng)</strong>.<br>Đáp số: <strong>140 000 đồng</strong>."
+                    },
+                    {
+                        id: "c11",
+                        title: "Câu 11 (1,5 điểm):",
+                        prompt: "Một sân trường hình chữ nhật có chiều dài 40 m, chiều rộng 25 m. Ở giữa sân trường, người ta xây một bồn hoa hình tròn có đường kính 6 m. Tính diện tích phần sân trường còn lại.",
+                        svg: SVG_DIAGRAMS.de4_c11,
+                        hasWork: true,
+                        fields: [
+                            { label: "Đáp số diện tích sân trường còn lại:", ansNum: 971.74, pts: 1.5, unit: "m²" }
+                        ],
+                        solution: "• Diện tích sân trường hình chữ nhật là: 40 × 25 = 1000 (m²)<br>• Bán kính bồn hoa hình tròn là: 6 : 2 = 3 (m)<br>• Diện tích bồn hoa hình tròn là: 3 × 3 × 3,14 = 28,26 (m²)<br>• Diện tích phần sân trường còn lại là: 1000 − 28,26 = <strong>971,74 (m²)</strong>.<br>Đáp số: <strong>971,74 m²</strong>."
+                    }
+                ]
+            },
+
+            // ======================== ĐỀ SỐ 5 ========================
+            {
+                id: "de5",
+                badge: "ĐỀ SỐ 5",
+                title: "Đề Luyện Tập Số 5",
+                topics: "Tìm x với số thập phân • Diện tích tam giác • Toán năng suất thu hoạch thóc",
+                color: "from-rose-500 to-pink-600",
+                mcq: [
+                    {
+                        q: "Câu 1. Số thập phân gồm “không đơn vị, ba trăm linh năm phần nghìn” viết là:",
+                        opts: ["A. 0,35", "B. 0,305", "C. 0,035", "D. 305,0"],
+                        ans: 1,
+                        exp: "0 đơn vị và 305 phần nghìn viết là 0,305."
+                    },
+                    {
+                        q: `Câu 2. Phân số <span class="frac"><span>3</span><span>8</span></span> viết dưới dạng số thập phân là:`,
+                        opts: ["A. 0,38", "B. 0,375", "C. 3,8", "D. 0,35"],
+                        ans: 1,
+                        exp: "3 : 8 = 0,375 (hoặc 3/8 = 375/1000 = 0,375)."
+                    },
+                    {
+                        q: "Câu 3. Sắp xếp đúng từ lớn đến bé: 8,7 ; 8,69 ; 8,71 ; 8,09:",
+                        opts: [
+                            "A. 8,71 ; 8,7 ; 8,69 ; 8,09",
+                            "B. 8,71 ; 8,69 ; 8,7 ; 8,09",
+                            "C. 8,09 ; 8,69 ; 8,7 ; 8,71",
+                            "D. 8,7 ; 8,71 ; 8,69 ; 8,09"
+                        ],
+                        ans: 0,
+                        exp: "8,71 > 8,70 > 8,69 > 8,09."
+                    },
+                    {
+                        q: "Câu 4. Phép chia 45,6 : 10 có kết quả là:",
+                        opts: ["A. 456", "B. 4,56", "C. 0,456", "D. 45,06"],
+                        ans: 1,
+                        exp: "Chia cho 10 ta dời dấu phẩy sang trái 1 chữ số → 4,56."
+                    },
+                    {
+                        q: "Câu 5. Số thích hợp điền vào chỗ chấm: 180 ha = ............ km² là:",
+                        opts: ["A. 18", "B. 1,8", "C. 0,18", "D. 1800"],
+                        ans: 1,
+                        exp: "180 ha = 180 : 100 = 1,8 km²."
+                    },
+                    {
+                        q: "Câu 6. Diện tích hình tròn có đường kính d = 4 dm là:",
+                        opts: ["A. 50,24 dm²", "B. 12,56 dm²", "C. 25,12 dm²", "D. 6,28 dm²"],
+                        ans: 1,
+                        exp: "Bán kính r = 4 : 2 = 2 (dm). Diện tích S = 2 × 2 × 3,14 = 12,56 (dm²)."
+                    }
+                ],
+                essays: [
+                    {
+                        id: "c7",
+                        title: "Câu 7 (1,5 điểm):",
+                        prompt: "a) Tìm <em>x</em>, biết: <strong>x + 18,45 = 42,3</strong> &nbsp;và&nbsp; <strong>x : 2,5 = 14,8</strong><br>b) Viết số thích hợp vào chỗ chấm:",
+                        fields: [
+                            { label: "a1) x + 18,45 = 42,3 → x =", ansNum: 23.85, pts: 0.375 },
+                            { label: "a2) x : 2,5 = 14,8 → x =", ansNum: 37, pts: 0.375 },
+                            { label: "b1) 4 km² 5 ha = ... km²", ansNum: 4.05, pts: 0.375, unit: "km²" },
+                            { label: "b2) 15 ha 80 m² = ... ha", ansNum: 15.008, pts: 0.375, unit: "ha" }
+                        ],
+                        solution: "a1) x = 42,3 − 18,45 = <strong>23,85</strong> ; a2) x = 14,8 × 2,5 = <strong>37</strong>.<br>b) 4 km² 5 ha = <strong>4,05</strong> km² ; 15 ha 80 m² = <strong>15,008</strong> ha."
+                    },
+                    {
+                        id: "c8",
+                        title: "Câu 8 (2,0 điểm): Đặt tính rồi tính:",
+                        prompt: "Tính kết quả của 4 phép tính sau:",
+                        fields: [
+                            { label: "a) 34,9 + 57,68 =", ansNum: 92.58, pts: 0.5 },
+                            { label: "b) 72,5 − 38,92 =", ansNum: 33.58, pts: 0.5 },
+                            { label: "c) 26,4 × 3,5 =", ansNum: 92.4, pts: 0.5 },
+                            { label: "d) 31,32 : 4,5 =", ansNum: 6.96, pts: 0.5 }
+                        ],
+                        solution: "a) <strong>92,58</strong> &nbsp;|&nbsp; b) <strong>33,58</strong> &nbsp;|&nbsp; c) <strong>92,4</strong> &nbsp;|&nbsp; d) <strong>6,96</strong>"
+                    },
+                    {
+                        id: "c9",
+                        title: "Câu 9 (1,0 điểm):",
+                        prompt: "Một tấm biển quảng cáo hình tam giác có cạnh đáy 4,8 m và chiều cao 2,5 m. Tính diện tích tấm biển quảng cáo đó.",
+                        hasWork: true,
+                        fields: [
+                            { label: "Đáp số diện tích tấm biển:", ansNum: 6, pts: 1.0, unit: "m²" }
+                        ],
+                        solution: "Diện tích tấm biển quảng cáo hình tam giác là: (4,8 × 2,5) : 2 = <strong>6 (m²)</strong>.<br>Đáp số: <strong>6 m²</strong>."
+                    },
+                    {
+                        id: "c10",
+                        title: "Câu 10 (1,0 điểm):",
+                        prompt: "Tính bằng cách thuận tiện nhất: <strong>0,25 × 36,8 × 4 + 0,25 × 13,2 × 4</strong>",
+                        hasWork: true,
+                        fields: [
+                            { label: "Giá trị biểu thức bằng:", ansNum: 50, pts: 1.0 }
+                        ],
+                        solution: "&nbsp;&nbsp;(0,25 × 4) × 36,8 + (0,25 × 4) × 13,2<br>= 1 × 36,8 + 1 × 13,2<br>= 36,8 + 13,2 = <strong>50</strong>"
+                    },
+                    {
+                        id: "c11",
+                        title: "Câu 11 (1,5 điểm):",
+                        prompt: `Một thửa ruộng hình thang có đáy bé 26 m, đáy lớn hơn đáy bé 8 m, chiều cao bằng <span class="frac"><span>1</span><span>2</span></span> đáy bé. Biết trung bình cứ 100 m² thu hoạch được 65 kg thóc. Tính số ki-lô-gam thóc thu hoạch được trên cả thửa ruộng đó.`,
+                        hasWork: true,
+                        fields: [
+                            { label: "Đáp số số ki-lô-gam thóc:", ansNum: 253.5, pts: 1.5, unit: "kg" }
+                        ],
+                        solution: "• Đáy lớn thửa ruộng là: 26 + 8 = 34 (m)<br>• Chiều cao thửa ruộng là: 26 : 2 = 13 (m)<br>• Diện tích thửa ruộng là: (34 + 26) × 13 : 2 = 390 (m²)<br>• Số ki-lô-gam thóc thu hoạch được là: 390 : 100 × 65 = <strong>253,5 (kg)</strong>.<br>Đáp số: <strong>253,5 kg thóc</strong>."
+                    }
+                ]
+            },
+
+            // ======================== ĐỀ SỐ 6 ========================
+            {
+                id: "de6",
+                badge: "ĐỀ SỐ 6",
+                title: "Đề Luyện Tập Số 6",
+                topics: "Đổi đơn vị đo diện tích & thời gian • Trung bình cộng • Phân số diện tích",
+                color: "from-purple-500 to-indigo-600",
+                mcq: [
+                    {
+                        q: "Câu 1. Chữ số 4 trong số thập phân 75,418 có giá trị là:",
+                        opts: ["A. 4", `B. <span class="frac"><span>4</span><span>10</span></span>`, `C. <span class="frac"><span>4</span><span>100</span></span>`, `D. <span class="frac"><span>4</span><span>1000</span></span>`],
+                        ans: 1,
+                        exp: "Chữ số 4 đứng ngay sau dấu phẩy (hàng phần mười) nên có giá trị là 4/10."
+                    },
+                    {
+                        q: `Câu 2. Hỗn số 9<span class="frac"><span>3</span><span>20</span></span> viết dưới dạng số thập phân là:`,
+                        opts: ["A. 9,3", "B. 9,15", "C. 9,32", "D. 9,015"],
+                        ans: 1,
+                        exp: "3/20 = 15/100 = 0,15 nên 9 và 3/20 = 9,15."
+                    },
+                    {
+                        q: "Câu 3. Làm tròn số thập phân 63,549 đến hàng phần mười ta được:",
+                        opts: ["A. 63,5", "B. 63,6", "C. 63,55", "D. 64"],
+                        ans: 0,
+                        exp: "Chữ số hàng phần trăm là 4 (< 5) nên làm tròn đến hàng phần mười được 63,5."
+                    },
+                    {
+                        q: "Câu 4. Kết quả của phép tính 0,48 × 100 là:",
+                        opts: ["A. 4,8", "B. 48", "C. 480", "D. 0,048"],
+                        ans: 1,
+                        exp: "0,48 × 100 = 48."
+                    },
+                    {
+                        q: "Câu 5. Một khu công nghiệp có diện tích 2,4 km². Diện tích đó bằng bao nhiêu héc-ta?",
+                        opts: ["A. 24 ha", "B. 240 ha", "C. 2400 ha", "D. 0,24 ha"],
+                        ans: 1,
+                        exp: "2,4 km² = 2,4 × 100 = 240 ha."
+                    },
+                    {
+                        q: "Câu 6. Một hình tam giác có diện tích 30 cm², độ dài đáy 12 cm. Chiều cao tương ứng là:",
+                        opts: ["A. 2,5 cm", "B. 5 cm", "C. 18 cm", "D. 10 cm"],
+                        ans: 1,
+                        exp: "Chiều cao h = (S × 2) : đáy = (30 × 2) : 12 = 60 : 12 = 5 (cm)."
+                    }
+                ],
+                essays: [
+                    {
+                        id: "c7",
+                        title: "Câu 7 (1,5 điểm):",
+                        prompt: "Viết số thích hợp vào chỗ chấm:",
+                        fields: [
+                            { label: "a) 7500 m² = ... ha", ansNum: 0.75, pts: 0.375, unit: "ha" },
+                            { label: "b) 3,06 km² = ... ha", ansNum: 306, pts: 0.375, unit: "ha" },
+                            { label: "c) 2 giờ 15 phút = ... phút", ansNum: 135, pts: 0.375, unit: "phút" },
+                            { label: "d) 3 thế kỉ = ... năm", ansNum: 300, pts: 0.375, unit: "năm" }
+                        ],
+                        solution: "7500 m² = <strong>0,75</strong> ha &nbsp;|&nbsp; 3,06 km² = <strong>306</strong> ha<br>2 giờ 15 phút = <strong>135</strong> phút &nbsp;|&nbsp; 3 thế kỉ = <strong>300</strong> năm"
+                    },
+                    {
+                        id: "c8",
+                        title: "Câu 8 (2,0 điểm): Đặt tính rồi tính:",
+                        prompt: "Tính kết quả của 4 phép tính sau:",
+                        fields: [
+                            { label: "a) 46,75 + 38,6 =", ansNum: 85.35, pts: 0.5 },
+                            { label: "b) 90,4 − 45,86 =", ansNum: 44.54, pts: 0.5 },
+                            { label: "c) 21,5 × 4,6 =", ansNum: 98.9, pts: 0.5 },
+                            { label: "d) 24,36 : 5,8 =", ansNum: 4.2, pts: 0.5 }
+                        ],
+                        solution: "a) <strong>85,35</strong> &nbsp;|&nbsp; b) <strong>44,54</strong> &nbsp;|&nbsp; c) <strong>98,9</strong> &nbsp;|&nbsp; d) <strong>4,2</strong>"
+                    },
+                    {
+                        id: "c9",
+                        title: "Câu 9 (1,0 điểm):",
+                        prompt: "Một mặt bàn hình tròn có đường kính 1,2 m. Tính chu vi và diện tích của mặt bàn hình tròn đó.",
+                        hasWork: true,
+                        fields: [
+                            { label: "Chu vi mặt bàn (m):", ansNum: 3.768, pts: 0.5, unit: "m" },
+                            { label: "Diện tích mặt bàn (m²):", ansNum: 1.1304, pts: 0.5, unit: "m²" }
+                        ],
+                        solution: "• Chu vi mặt bàn là: 1,2 × 3,14 = <strong>3,768 (m)</strong><br>• Bán kính mặt bàn là: 1,2 : 2 = 0,6 (m)<br>• Diện tích mặt bàn là: 0,6 × 0,6 × 3,14 = <strong>1,1304 (m²)</strong>.<br>Đáp số: Chu vi: <strong>3,768 m</strong> ; Diện tích: <strong>1,1304 m²</strong>."
+                    },
+                    {
+                        id: "c10",
+                        title: "Câu 10 (1,0 điểm):",
+                        prompt: "Một đội công nhân trong 3 ngày đầu mỗi ngày sửa được 42,5 m đường, trong 2 ngày sau mỗi ngày sửa được 50 m đường. Hỏi trung bình mỗi ngày đội công nhân đó sửa được bao nhiêu mét đường?",
+                        hasWork: true,
+                        fields: [
+                            { label: "Đáp số trung bình mỗi ngày:", ansNum: 45.5, pts: 1.0, unit: "m" }
+                        ],
+                        solution: "• Tổng số mét đường sửa trong 5 ngày là: 42,5 × 3 + 50 × 2 = 127,5 + 100 = 227,5 (m)<br>• Trung bình mỗi ngày đội sửa được: 227,5 : (3 + 2) = <strong>45,5 (m)</strong>.<br>Đáp số: <strong>45,5 m đường</strong>."
+                    },
+                    {
+                        id: "c11",
+                        title: "Câu 11 (1,5 điểm):",
+                        prompt: `Một khu đất hình thang có đáy lớn 54 m, đáy bé bằng <span class="frac"><span>2</span><span>3</span></span> đáy lớn, chiều cao 25 m. Người ta dành <span class="frac"><span>1</span><span>5</span></span> diện tích khu đất để làm lối đi, phần còn lại để xây nhà ở. Tính diện tích phần đất xây nhà ở.`,
+                        hasWork: true,
+                        fields: [
+                            { label: "Đáp số diện tích đất xây nhà ở:", ansNum: 900, pts: 1.5, unit: "m²" }
+                        ],
+                        solution: "• Đáy bé khu đất là: 54 × 2 : 3 = 36 (m)<br>• Diện tích cả khu đất là: (54 + 36) × 25 : 2 = 1125 (m²)<br>• Diện tích làm lối đi là: 1125 : 5 = 225 (m²)<br>• Diện tích phần đất xây nhà ở là: 1125 − 225 = <strong>900 (m²)</strong>.<br>Đáp số: <strong>900 m²</strong>."
+                    }
+                ]
+            },
+
+            // ======================== ĐỀ SỐ 7 ========================
+            {
+                id: "de7",
+                badge: "ĐỀ SỐ 7",
+                title: "Đề Luyện Tập Số 7",
+                topics: "Biểu thức số thập phân • Sân vận động (HCN + 2 nửa hình tròn)",
+                color: "from-teal-500 to-emerald-600",
+                mcq: [
+                    {
+                        q: "Câu 1. Số thập phân gồm “một trăm linh bốn đơn vị, tám phần trăm” viết là:",
+                        opts: ["A. 104,8", "B. 104,08", "C. 104,008", "D. 14,08"],
+                        ans: 1,
+                        exp: "Phần nguyên 104, phần thập phân có 0 phần mười và 8 phần trăm → 104,08."
+                    },
+                    {
+                        q: `Câu 2. Phân số thập phân <span class="frac"><span>78</span><span>1000</span></span> viết dưới dạng số thập phân là:`,
+                        opts: ["A. 0,78", "B. 0,078", "C. 7,8", "D. 0,0078"],
+                        ans: 1,
+                        exp: "78/1000 = 0,078."
+                    },
+                    {
+                        q: "Câu 3. Số tự nhiên x thỏa mãn 29,85 < x < 30,12 là:",
+                        opts: ["A. 29", "B. 30", "C. 31", "D. 28"],
+                        ans: 1,
+                        exp: "29,85 < 30 < 30,12 nên x = 30."
+                    },
+                    {
+                        q: "Câu 4. Phép nhân 3,24 × 0,1 có kết quả là:",
+                        opts: ["A. 32,4", "B. 0,324", "C. 324", "D. 0,0324"],
+                        ans: 1,
+                        exp: "Nhân với 0,1 ta dời dấu phẩy sang bên trái 1 chữ số → 0,324."
+                    },
+                    {
+                        q: "Câu 5. Số thích hợp điền vào chỗ chấm: 6 ha = ............ m² là:",
+                        opts: ["A. 600", "B. 6000", "C. 60 000", "D. 600 000"],
+                        ans: 2,
+                        exp: "1 ha = 10 000 m² → 6 ha = 60 000 m²."
+                    },
+                    {
+                        q: "Câu 6. Một hình thang có đáy lớn 14 cm, đáy bé 10 cm, chiều cao 6 cm. Diện tích là:",
+                        opts: ["A. 144 cm²", "B. 72 cm²", "C. 30 cm²", "D. 84 cm²"],
+                        ans: 1,
+                        exp: "S = (14 + 10) × 6 : 2 = 72 (cm²)."
+                    }
+                ],
+                essays: [
+                    {
+                        id: "c7",
+                        title: "Câu 7 (1,5 điểm):",
+                        prompt: "a) Tính giá trị biểu thức: <strong>84,6 − 32,4 : 1,8</strong><br>b) Viết số thích hợp vào chỗ chấm:",
+                        fields: [
+                            { label: "a) Giá trị biểu thức 84,6 − 32,4 : 1,8 =", ansNum: 66.6, pts: 0.5 },
+                            { label: "b1) 9 km² 30 ha = ... km²", ansNum: 9.3, pts: 0.5, unit: "km²" },
+                            { label: "b2) 4500 cm² = ... m²", ansNum: 0.45, pts: 0.5, unit: "m²" }
+                        ],
+                        solution: "a) 84,6 − 32,4 : 1,8 = 84,6 − 18 = <strong>66,6</strong>.<br>b) 9 km² 30 ha = <strong>9,3</strong> km² ; 4500 cm² = <strong>0,45</strong> m²."
+                    },
+                    {
+                        id: "c8",
+                        title: "Câu 8 (2,0 điểm): Đặt tính rồi tính:",
+                        prompt: "Tính kết quả của 4 phép tính sau:",
+                        fields: [
+                            { label: "a) 58,47 + 26,8 =", ansNum: 85.27, pts: 0.5 },
+                            { label: "b) 81,3 − 39,75 =", ansNum: 41.55, pts: 0.5 },
+                            { label: "c) 19,5 × 3,8 =", ansNum: 74.1, pts: 0.5 },
+                            { label: "d) 20,16 : 4,8 =", ansNum: 4.2, pts: 0.5 }
+                        ],
+                        solution: "a) <strong>85,27</strong> &nbsp;|&nbsp; b) <strong>41,55</strong> &nbsp;|&nbsp; c) <strong>74,1</strong> &nbsp;|&nbsp; d) <strong>4,2</strong>"
+                    },
+                    {
+                        id: "c9",
+                        title: "Câu 9 (1,0 điểm):",
+                        prompt: "Một mảnh vườn hình tam giác có độ dài đáy là 28,5 m, chiều cao là 16 m. Tính diện tích mảnh vườn hình tam giác đó.",
+                        hasWork: true,
+                        fields: [
+                            { label: "Đáp số diện tích mảnh vườn:", ansNum: 228, pts: 1.0, unit: "m²" }
+                        ],
+                        solution: "Diện tích mảnh vườn hình tam giác là: (28,5 × 16) : 2 = <strong>228 (m²)</strong>.<br>Đáp số: <strong>228 m²</strong>."
+                    },
+                    {
+                        id: "c10",
+                        title: "Câu 10 (1,0 điểm):",
+                        prompt: "Tính bằng cách thuận tiện nhất: <strong>3,6 × 7,5 + 3,6 × 1,5 + 3,6</strong>",
+                        hasWork: true,
+                        fields: [
+                            { label: "Giá trị biểu thức bằng:", ansNum: 36, pts: 1.0 }
+                        ],
+                        solution: "&nbsp;&nbsp;3,6 × 7,5 + 3,6 × 1,5 + 3,6<br>= 3,6 × (7,5 + 1,5 + 1)<br>= 3,6 × 10 = <strong>36</strong>"
+                    },
+                    {
+                        id: "c11",
+                        title: "Câu 11 (1,5 điểm):",
+                        prompt: "Một sân vận động gồm một hình chữ nhật có chiều dài 80 m, chiều rộng 50 m và hai nửa hình tròn ở hai đầu chiều rộng (đường kính 50 m). Tính diện tích của sân vận động đó.",
+                        svg: SVG_DIAGRAMS.de7_c11,
+                        hasWork: true,
+                        fields: [
+                            { label: "Đáp số diện tích sân vận động:", ansNum: 5962.5, pts: 1.5, unit: "m²" }
+                        ],
+                        solution: "• Diện tích phần hình chữ nhật là: 80 × 50 = 4000 (m²)<br>• Hai nửa hình tròn ghép lại thành 1 hình tròn có bán kính: 50 : 2 = 25 (m)<br>• Diện tích hình tròn đó là: 25 × 25 × 3,14 = 1962,5 (m²)<br>• Diện tích cả sân vận động là: 4000 + 1962,5 = <strong>5962,5 (m²)</strong>.<br>Đáp số: <strong>5962,5 m²</strong>."
+                    }
+                ]
+            },
+
+            // ======================== ĐỀ SỐ 8 ========================
+            {
+                id: "de8",
+                badge: "ĐỀ SỐ 8",
+                title: "Đề Luyện Tập Số 8",
+                topics: "Sắp xếp số thập phân • Bài toán quãng đường • Tổng diện tích 15 mặt bàn",
+                color: "from-blue-600 to-indigo-700",
+                mcq: [
+                    {
+                        q: "Câu 1. Trong số thập phân 386,274, chữ số 7 nằm ở hàng nào?",
+                        opts: ["A. Hàng chục", "B. Hàng phần mười", "C. Hàng phần trăm", "D. Hàng phần nghìn"],
+                        ans: 2,
+                        exp: "Sau dấu phẩy: 2 (phần mười), 7 (phần trăm), 4 (phần nghìn)."
+                    },
+                    {
+                        q: `Câu 2. Hỗn số 4<span class="frac"><span>7</span><span>100</span></span> viết dưới dạng số thập phân là:`,
+                        opts: ["A. 4,7", "B. 4,07", "C. 4,007", "D. 4,70"],
+                        ans: 1,
+                        exp: "4 và 7/100 = 4,07."
+                    },
+                    {
+                        q: "Câu 3. Làm tròn số thập phân 15,284 đến hàng phần trăm ta được:",
+                        opts: ["A. 15,28", "B. 15,29", "C. 15,3", "D. 15,2"],
+                        ans: 0,
+                        exp: "Chữ số hàng phần nghìn là 4 (< 5) nên làm tròn đến hàng phần trăm được 15,28."
+                    },
+                    {
+                        q: "Câu 4. Kết quả của phép tính 6,4 : 0,01 là:",
+                        opts: ["A. 0,64", "B. 64", "C. 640", "D. 0,064"],
+                        ans: 2,
+                        exp: "Chia cho 0,01 ta dời dấu phẩy sang bên phải 2 chữ số → 640."
+                    },
+                    {
+                        q: "Câu 5. Một xã có diện tích đất nông nghiệp là 420 ha. Số đo đó bằng bao nhiêu km²?",
+                        opts: ["A. 42 km²", "B. 4,2 km²", "C. 0,42 km²", "D. 4200 km²"],
+                        ans: 1,
+                        exp: "420 ha = 420 : 100 = 4,2 km²."
+                    },
+                    {
+                        q: "Câu 6. Chu vi hình tròn có bán kính r = 4 cm là:",
+                        opts: ["A. 12,56 cm", "B. 25,12 cm", "C. 50,24 cm", "D. 8 cm"],
+                        ans: 1,
+                        exp: "C = 4 × 2 × 3,14 = 25,12 (cm)."
+                    }
+                ],
+                essays: [
+                    {
+                        id: "c7",
+                        title: "Câu 7 (1,5 điểm):",
+                        prompt: "a) Sắp xếp các số sau theo thứ tự từ lớn đến bé: <strong>7,85 ; 7,58 ; 7,805 ; 7,508</strong><br>b) Viết số thích hợp vào chỗ chấm:",
+                        fields: [
+                            { label: "a) Thứ tự từ lớn đến bé (ngăn cách bằng dấu ;):", ansText: "7,85 ; 7,805 ; 7,58 ; 7,508", pts: 0.5, isOrder: true, orderList: [7.85, 7.805, 7.58, 7.508], placeholder: "VD: 7,85 ; 7,805 ; 7,58 ; 7,508" },
+                            { label: "b1) 2 ha 350 m² = ... ha", ansNum: 2.035, pts: 0.5, unit: "ha" },
+                            { label: "b2) 6 km² 4 ha = ... km²", ansNum: 6.04, pts: 0.5, unit: "km²" }
+                        ],
+                        solution: "a) Thứ tự từ lớn đến bé: <strong>7,85 ; 7,805 ; 7,58 ; 7,508</strong>.<br>b) 2 ha 350 m² = <strong>2,035</strong> ha ; 6 km² 4 ha = <strong>6,04</strong> km²."
+                    },
+                    {
+                        id: "c8",
+                        title: "Câu 8 (2,0 điểm): Đặt tính rồi tính:",
+                        prompt: "Tính kết quả của 4 phép tính sau:",
+                        fields: [
+                            { label: "a) 39,65 + 47,8 =", ansNum: 87.45, pts: 0.5 },
+                            { label: "b) 76,2 − 28,45 =", ansNum: 47.75, pts: 0.5 },
+                            { label: "c) 27,4 × 2,5 =", ansNum: 68.5, pts: 0.5 },
+                            { label: "d) 27,36 : 3,8 =", ansNum: 7.2, pts: 0.5 }
+                        ],
+                        solution: "a) <strong>87,45</strong> &nbsp;|&nbsp; b) <strong>47,75</strong> &nbsp;|&nbsp; c) <strong>68,5</strong> &nbsp;|&nbsp; d) <strong>7,2</strong>"
+                    },
+                    {
+                        id: "c9",
+                        title: "Câu 9 (1,0 điểm):",
+                        prompt: "Một thửa ruộng hình thang có đáy lớn 52 m, đáy bé 38 m và chiều cao 25 m. Tính diện tích thửa ruộng đó.",
+                        hasWork: true,
+                        fields: [
+                            { label: "Đáp số diện tích thửa ruộng:", ansNum: 1125, pts: 1.0, unit: "m²" }
+                        ],
+                        solution: "Diện tích thửa ruộng hình thang là: (52 + 38) × 25 : 2 = 90 × 25 : 2 = <strong>1125 (m²)</strong>.<br>Đáp số: <strong>1125 m²</strong>."
+                    },
+                    {
+                        id: "c10",
+                        title: "Câu 10 (1,0 điểm):",
+                        prompt: "Một người đi xe máy trong 2,5 giờ đi được 105 km. Hỏi với tốc độ đó, trong 4 giờ người đi xe máy đi được bao nhiêu ki-lô-mét?",
+                        hasWork: true,
+                        fields: [
+                            { label: "Đáp số quãng đường đi trong 4 giờ:", ansNum: 168, pts: 1.0, unit: "km" }
+                        ],
+                        solution: "• Trong 1 giờ người đi xe máy đi được: 105 : 2,5 = 42 (km)<br>• Trong 4 giờ người đó đi được: 42 × 4 = <strong>168 (km)</strong>.<br>Đáp số: <strong>168 km</strong>."
+                    },
+                    {
+                        id: "c11",
+                        title: "Câu 11 (1,5 điểm):",
+                        prompt: "Một chiếc bàn học hình thang có đáy lớn 1,4 m, đáy bé 1 m, chiều cao 0,6 m. Người ta muốn sơn mặt trên của 15 chiếc bàn như thế. Tính tổng diện tích mặt bàn cần sơn.",
+                        hasWork: true,
+                        fields: [
+                            { label: "Đáp số tổng diện tích mặt bàn cần sơn:", ansNum: 10.8, pts: 1.5, unit: "m²" }
+                        ],
+                        solution: "• Diện tích mặt trên của 1 chiếc bàn là: (1,4 + 1) × 0,6 : 2 = 2,4 × 0,3 = 0,72 (m²)<br>• Tổng diện tích mặt bàn cần sơn của 15 chiếc bàn là: 0,72 × 15 = <strong>10,8 (m²)</strong>.<br>Đáp số: <strong>10,8 m²</strong>."
+                    }
+                ]
+            },
+
+            // ======================== ĐỀ SỐ 9 ========================
+            {
+                id: "de9",
+                badge: "ĐỀ SỐ 9",
+                title: "Đề Luyện Tập Số 9",
+                topics: "Phân số ra số thập phân • Diện tích tam giác • Mảnh vườn hình thang trừ ao tròn",
+                color: "from-violet-500 to-purple-600",
+                mcq: [
+                    {
+                        q: "Câu 1. Số thập phân gồm “sáu mươi đơn vị, chín phần mười, bốn phần trăm” viết là:",
+                        opts: ["A. 60,94", "B. 60,094", "C. 6,94", "D. 60,49"],
+                        ans: 0,
+                        exp: "60 đơn vị, 9 phần mười, 4 phần trăm viết là 60,94."
+                    },
+                    {
+                        q: `Câu 2. Phân số <span class="frac"><span>17</span><span>25</span></span> viết dưới dạng số thập phân là:`,
+                        opts: ["A. 0,17", "B. 0,68", "C. 1,7", "D. 0,34"],
+                        ans: 1,
+                        exp: "17/25 = 68/100 = 0,68."
+                    },
+                    {
+                        q: "Câu 3. Làm tròn số thập phân 74,391 đến hàng đơn vị ta được:",
+                        opts: ["A. 74", "B. 75", "C. 74,4", "D. 70"],
+                        ans: 0,
+                        exp: "Chữ số hàng phần mười là 3 (< 5) nên làm tròn xuống hàng đơn vị được 74."
+                    },
+                    {
+                        q: "Câu 4. Kết quả của phép tính 24,5 × 0,01 là:",
+                        opts: ["A. 2450", "B. 2,45", "C. 0,245", "D. 0,0245"],
+                        ans: 2,
+                        exp: "24,5 × 0,01 = 0,245."
+                    },
+                    {
+                        q: "Câu 5. Diện tích một hồ nước là 85 000 m². Diện tích hồ nước đó bằng bao nhiêu héc-ta?",
+                        opts: ["A. 850 ha", "B. 85 ha", "C. 8,5 ha", "D. 0,85 ha"],
+                        ans: 2,
+                        exp: "85 000 : 10 000 = 8,5 ha."
+                    },
+                    {
+                        q: "Câu 6. Diện tích của hình tròn có bán kính r = 3 dm là:",
+                        opts: ["A. 18,84 dm²", "B. 28,26 dm²", "C. 9,42 dm²", "D. 113,04 dm²"],
+                        ans: 1,
+                        exp: "S = 3 × 3 × 3,14 = 28,26 (dm²)."
+                    }
+                ],
+                essays: [
+                    {
+                        id: "c7",
+                        title: "Câu 7 (1,5 điểm):",
+                        prompt: "Viết số thích hợp vào chỗ chấm (mỗi ý đúng 0,75 điểm):",
+                        fields: [
+                            { label: "a) 5,4 ha = ... m²", ansNum: 54000, pts: 0.75, unit: "m²" },
+                            { label: "b) 8 km² 75 ha = ... km²", ansNum: 8.75, pts: 0.75, unit: "km²" }
+                        ],
+                        solution: "5,4 ha = <strong>54 000</strong> m² &nbsp;|&nbsp; 8 km² 75 ha = <strong>8,75</strong> km²"
+                    },
+                    {
+                        id: "c8",
+                        title: "Câu 8 (2,0 điểm): Đặt tính rồi tính:",
+                        prompt: "Tính kết quả của 4 phép tính sau:",
+                        fields: [
+                            { label: "a) 62,48 + 19,75 =", ansNum: 82.23, pts: 0.5 },
+                            { label: "b) 85 − 46,37 =", ansNum: 38.63, pts: 0.5 },
+                            { label: "c) 14,8 × 5,5 =", ansNum: 81.4, pts: 0.5 },
+                            { label: "d) 30,24 : 4,2 =", ansNum: 7.2, pts: 0.5 }
+                        ],
+                        solution: "a) <strong>82,23</strong> &nbsp;|&nbsp; b) <strong>38,63</strong> &nbsp;|&nbsp; c) <strong>81,4</strong> &nbsp;|&nbsp; d) <strong>7,2</strong>"
+                    },
+                    {
+                        id: "c9",
+                        title: "Câu 9 (1,0 điểm):",
+                        prompt: `Một miếng đất hình tam giác có độ dài đáy là 34 m, chiều cao bằng <span class="frac"><span>3</span><span>4</span></span> độ dài đáy. Tính diện tích miếng đất đó.`,
+                        hasWork: true,
+                        fields: [
+                            { label: "Đáp số diện tích miếng đất:", ansNum: 433.5, pts: 1.0, unit: "m²" }
+                        ],
+                        solution: "• Chiều cao miếng đất là: 34 × 3 : 4 = 25,5 (m)<br>• Diện tích miếng đất hình tam giác là: (34 × 25,5) : 2 = <strong>433,5 (m²)</strong>.<br>Đáp số: <strong>433,5 m²</strong>."
+                    },
+                    {
+                        id: "c10",
+                        title: "Câu 10 (1,0 điểm):",
+                        prompt: "Tính bằng cách thuận tiện nhất: <strong>6,25 × 8,4 + 6,25 × 1,6</strong>",
+                        hasWork: true,
+                        fields: [
+                            { label: "Giá trị biểu thức bằng:", ansNum: 62.5, pts: 1.0 }
+                        ],
+                        solution: "&nbsp;&nbsp;6,25 × 8,4 + 6,25 × 1,6<br>= 6,25 × (8,4 + 1,6)<br>= 6,25 × 10 = <strong>62,5</strong>"
+                    },
+                    {
+                        id: "c11",
+                        title: "Câu 11 (1,5 điểm):",
+                        prompt: "Một mảnh vườn hình thang có đáy lớn 35 m, đáy bé 25 m, chiều cao 18 m. Người ta đào một cái ao hình tròn ở trong vườn có bán kính 3 m. Tính diện tích phần đất trồng trọt còn lại của mảnh vườn.",
+                        svg: SVG_DIAGRAMS.de9_c11,
+                        hasWork: true,
+                        fields: [
+                            { label: "Đáp số diện tích đất trồng trọt còn lại:", ansNum: 511.74, pts: 1.5, unit: "m²" }
+                        ],
+                        solution: "• Diện tích mảnh vườn hình thang là: (35 + 25) × 18 : 2 = 540 (m²)<br>• Diện tích cái ao hình tròn là: 3 × 3 × 3,14 = 28,26 (m²)<br>• Diện tích phần đất trồng trọt còn lại là: 540 − 28,26 = <strong>511,74 (m²)</strong>.<br>Đáp số: <strong>511,74 m²</strong>."
+                    }
+                ]
+            },
+
+            // ======================== ĐỀ SỐ 10 ========================
+            {
+                id: "de10",
+                badge: "ĐỀ SỐ 10",
+                title: "Đề Luyện Tập Số 10",
+                topics: "Tổng độ dài hai đáy hình thang • Toán cân nặng • Từ chu vi tìm diện tích hình tròn",
+                color: "from-amber-600 to-red-600",
+                mcq: [
+                    {
+                        q: "Câu 1. Chữ số 6 trong số thập phân 92,068 có giá trị là:",
+                        opts: ["A. 6", "B. 6 phần mười", "C. 6 phần trăm", "D. 6 phần nghìn"],
+                        ans: 2,
+                        exp: "Chữ số 6 ở vị trí thứ hai sau dấu phẩy nên có giá trị là 6 phần trăm."
+                    },
+                    {
+                        q: `Câu 2. Hỗn số 6<span class="frac"><span>2</span><span>5</span></span> viết dưới dạng số thập phân là:`,
+                        opts: ["A. 6,25", "B. 6,4", "C. 6,2", "D. 6,04"],
+                        ans: 1,
+                        exp: "2/5 = 4/10 = 0,4 nên 6 và 2/5 = 6,4."
+                    },
+                    {
+                        q: "Câu 3. Làm tròn số thập phân 31,754 đến hàng phần mười ta được:",
+                        opts: ["A. 31,7", "B. 31,8", "C. 31,75", "D. 32"],
+                        ans: 1,
+                        exp: "Chữ số hàng phần trăm là 5 nên làm tròn lên hàng phần mười được 31,8."
+                    },
+                    {
+                        q: "Câu 4. Phép chia 128,4 : 100 có kết quả là:",
+                        opts: ["A. 12,84", "B. 1,284", "C. 0,1284", "D. 12840"],
+                        ans: 1,
+                        exp: "128,4 : 100 = 1,284."
+                    },
+                    {
+                        q: "Câu 5. Số thích hợp điền vào chỗ chấm: 3,25 ha = ............ m² là:",
+                        opts: ["A. 325", "B. 3250", "C. 32 500", "D. 325 000"],
+                        ans: 2,
+                        exp: "3,25 × 10 000 = 32 500 m²."
+                    },
+                    {
+                        q: "Câu 6. Một hình thang có diện tích 60 cm², chiều cao 5 cm. Tổng độ dài hai đáy là:",
+                        opts: ["A. 12 cm", "B. 24 cm", "C. 30 cm", "D. 15 cm"],
+                        ans: 1,
+                        exp: "Tổng độ dài hai đáy = (S × 2) : h = (60 × 2) : 5 = 120 : 5 = 24 (cm)."
+                    }
+                ],
+                essays: [
+                    {
+                        id: "c7",
+                        title: "Câu 7 (1,5 điểm):",
+                        prompt: "a) Tính giá trị biểu thức: <strong>(18,5 + 26,3) : 1,6</strong><br>b) Điền dấu (<strong>&gt; ; &lt; ; =</strong>) thích hợp vào chỗ chấm:",
+                        fields: [
+                            { label: "a) Giá trị biểu thức (18,5 + 26,3) : 1,6 =", ansNum: 28, pts: 0.5 },
+                            { label: "b1) 3 km² 8 ha [ ... ] 3,8 km² (điền >, < hoặc =):", ansText: "<", pts: 0.5, isSign: true },
+                            { label: "b2) 5 ha 400 m² [ ... ] 5,04 ha (điền >, < hoặc =):", ansText: "=", pts: 0.5, isSign: true }
+                        ],
+                        solution: "a) (18,5 + 26,3) : 1,6 = 44,8 : 1,6 = <strong>28</strong>.<br>b) 3 km² 8 ha = 3,08 km² <strong>&lt;</strong> 3,8 km² ; 5 ha 400 m² = 5,04 ha <strong>=</strong> 5,04 ha."
+                    },
+                    {
+                        id: "c8",
+                        title: "Câu 8 (2,0 điểm): Đặt tính rồi tính:",
+                        prompt: "Tính kết quả của 4 phép tính sau:",
+                        fields: [
+                            { label: "a) 47,56 + 38,9 =", ansNum: 86.46, pts: 0.5 },
+                            { label: "b) 92,4 − 56,78 =", ansNum: 35.62, pts: 0.5 },
+                            { label: "c) 23,5 × 4,2 =", ansNum: 98.7, pts: 0.5 },
+                            { label: "d) 25,92 : 3,6 =", ansNum: 7.2, pts: 0.5 }
+                        ],
+                        solution: "a) <strong>86,46</strong> &nbsp;|&nbsp; b) <strong>35,62</strong> &nbsp;|&nbsp; c) <strong>98,7</strong> &nbsp;|&nbsp; d) <strong>7,2</strong>"
+                    },
+                    {
+                        id: "c9",
+                        title: "Câu 9 (1,0 điểm):",
+                        prompt: "Một khu vườn hình thang có đáy lớn 48 m, đáy bé 32 m, chiều cao 24 m. Tính diện tích khu vườn đó.",
+                        hasWork: true,
+                        fields: [
+                            { label: "Đáp số diện tích khu vườn:", ansNum: 960, pts: 1.0, unit: "m²" }
+                        ],
+                        solution: "Diện tích khu vườn hình thang là: (48 + 32) × 24 : 2 = 80 × 12 = <strong>960 (m²)</strong>.<br>Đáp số: <strong>960 m²</strong>."
+                    },
+                    {
+                        id: "c10",
+                        title: "Câu 10 (1,0 điểm):",
+                        prompt: "Một can nhựa chứa 15 lít dầu hỏa. Biết một lít dầu hỏa cân nặng 0,8 kg và vỏ can cân nặng 1,2 kg. Hỏi can dầu hỏa đó cân nặng tất cả bao nhiêu ki-lô-gam?",
+                        hasWork: true,
+                        fields: [
+                            { label: "Đáp số cân nặng cả can dầu:", ansNum: 13.2, pts: 1.0, unit: "kg" }
+                        ],
+                        solution: "• Lượng dầu hỏa trong can cân nặng là: 0,8 × 15 = 12 (kg)<br>• Can dầu hỏa đó cân nặng tất cả là: 12 + 1,2 = <strong>13,2 (kg)</strong>.<br>Đáp số: <strong>13,2 kg</strong>."
+                    },
+                    {
+                        id: "c11",
+                        title: "Câu 11 (1,5 điểm):",
+                        prompt: "Một bồn hoa hình tròn có chu vi là 31,4 m. Người ta trồng hoa hồng trong bồn hoa đó, trung bình cứ 1 m² trồng được 4 cây hoa. Hỏi bồn hoa đó trồng được tất cả bao nhiêu cây hoa hồng?",
+                        hasWork: true,
+                        fields: [
+                            { label: "Đáp số tổng số cây hoa hồng:", ansNum: 314, pts: 1.5, unit: "cây" }
+                        ],
+                        solution: "• Đường kính của bồn hoa hình tròn là: 31,4 : 3,14 = 10 (m)<br>• Bán kính của bồn hoa hình tròn là: 10 : 2 = 5 (m)<br>• Diện tích bồn hoa hình tròn là: 5 × 5 × 3,14 = 78,5 (m²)<br>• Bồn hoa trồng được tất cả số cây hoa hồng là: 78,5 × 4 = <strong>314 (cây)</strong>.<br>Đáp số: <strong>314 cây hoa hồng</strong>."
+                    }
+                ]
+            }
+        ];
+
+        // =====================================================================
+        // QUẢN LÝ TRẠNG THÁI, ÂM THANH & ĐỒNG BỘ IFRAME
+        // =====================================================================
+        let state = {
+            activeIdx: 0,
+            soundOn: true,
+            // results[examId] = { submitted: true, score: 8.5, mcqScore: 3, essayScore: 5.5, mcqChoices: {}, fieldVals: {}, workVals: {} }
+            results: {}
+        };
+
+        let synth = null;
+        function playSfx(type) {
+            if (!state.soundOn) return;
+            try {
+                if (!synth && typeof Tone !== 'undefined') {
+                    synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                }
+                if (Tone.context.state !== 'running') Tone.start();
+                const now = Tone.now();
+                if (type === 'click') synth.triggerAttackRelease("C5", "32n", now);
+                if (type === 'win') {
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("E5", "16n", now + 0.1);
+                    synth.triggerAttackRelease("G5", "16n", now + 0.2);
+                    synth.triggerAttackRelease("C6", "4n", now + 0.3);
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            state.soundOn = !state.soundOn;
+            document.getElementById('soundIcon').className = state.soundOn
+                ? 'fa-solid fa-volume-high text-indigo-600'
+                : 'fa-solid fa-volume-xmark text-slate-400';
+        }
+
+        function getGlobalSummary() {
+            let totalEarned = 0;
+            let completedCount = 0;
+            MATH_EXAMS.forEach(ex => {
+                const r = state.results[ex.id];
+                if (r && r.submitted) {
+                    completedCount++;
+                    totalEarned += r.score;
+                }
+            });
+            return {
+                totalEarned: Math.round(totalEarned * 100) / 100,
+                completedCount,
+                totalExams: MATH_EXAMS.length
+            };
+        }
+
+        function syncIframeScore(activeExamId, activeScore, mcqScore, essayScore) {
+            const g = getGlobalSummary();
+            document.getElementById('globalScoreBadge').textContent = `${g.totalEarned} điểm`;
+            document.getElementById('hubProgressText').textContent = `${g.completedCount} / ${g.totalExams} đề`;
+            document.getElementById('hubProgressBar').style.width = `${(g.completedCount / g.totalExams) * 100}%`;
+
+            try {
+                if (window.parent && window.parent !== window) {
+                    window.parent.postMessage({
+                        type: 'QUIZ_COMPLETED',
+                        source: 'bo_10_de_toan_5_hk1',
+                        examId: activeExamId,
+                        score: activeScore,
+                        maxScore: 10,
+                        mcqScore: mcqScore,
+                        essayScore: essayScore,
+                        totalScoreAllExams: g.totalEarned,
+                        completedExams: g.completedCount,
+                        totalExams: g.totalExams,
+                        timestamp: new Date().toISOString()
+                    }, '*');
+                }
+            } catch (e) {}
+        }
+
+        // =====================================================================
+        // RENDER HUB (10 ĐỀ)
+        // =====================================================================
+        function renderHub() {
+            const grid = document.getElementById('examCardsGrid');
+            grid.innerHTML = '';
+
+            MATH_EXAMS.forEach((ex, idx) => {
+                const res = state.results[ex.id];
+                const isDone = res && res.submitted;
+
+                const card = document.createElement('div');
+                card.className = `bg-white rounded-3xl p-5 card-shadow border-2 ${isDone ? 'border-emerald-300' : 'border-indigo-100'} hover:border-indigo-400 transition-all flex flex-col justify-between cursor-pointer group`;
+                card.onclick = () => openExam(idx);
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-3 py-1 rounded-xl bg-gradient-to-r ${ex.color} text-white font-extrabold text-xs shadow-sm">
+                                ${ex.badge}
+                            </span>
+                            <span class="text-xs font-extrabold ${isDone ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'} px-2.5 py-1 rounded-lg">
+                                ${isDone ? `${res.score} / 10 điểm` : '10 điểm'}
+                            </span>
+                        </div>
+                        <h3 class="font-extrabold text-slate-800 text-lg group-hover:text-indigo-600 transition-colors">
+                            ${ex.title}
+                        </h3>
+                        <p class="text-xs text-slate-500 font-semibold mt-1 leading-relaxed">${ex.topics}</p>
+                    </div>
+
+                    <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-xs font-extrabold ${isDone ? 'text-emerald-600' : 'text-indigo-600'}">
+                            ${isDone ? '<i class="fa-solid fa-circle-check mr-1"></i>Đã hoàn thành' : '<i class="fa-solid fa-pen-to-square mr-1"></i>6 Trắc nghiệm + 5 Tự luận'}
+                        </span>
+                        <span class="px-3 py-1.5 rounded-xl bg-indigo-50 group-hover:bg-indigo-600 group-hover:text-white text-indigo-700 font-extrabold text-xs transition-colors">
+                            ${isDone ? 'Xem / Làm lại' : 'Làm bài'} <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function backToHub() {
+            playSfx('click');
+            document.getElementById('examView').classList.add('hidden');
+            document.getElementById('hubView').classList.remove('hidden');
+            renderHub();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =====================================================================
+        // MỞ ĐỀ & RENDER CÂU HỎI
+        // =====================================================================
+        function openExam(idx) {
+            playSfx('click');
+            state.activeIdx = idx;
+            const ex = MATH_EXAMS[idx];
+
+            if (!state.results[ex.id]) {
+                state.results[ex.id] = {
+                    submitted: false,
+                    score: 0,
+                    mcqScore: 0,
+                    essayScore: 0,
+                    mcqChoices: {},
+                    fieldVals: {},
+                    workVals: {}
+                };
+            }
+
+            document.getElementById('hubView').classList.add('hidden');
+            document.getElementById('examView').classList.remove('hidden');
+
+            document.getElementById('activeExamBadge').textContent = ex.badge;
+            document.getElementById('activeExamTitle').textContent = `${ex.title} – Toán Lớp 5 Cuối Học Kì I`;
+
+            renderActiveExam();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderActiveExam() {
+            const ex = MATH_EXAMS[state.activeIdx];
+            const res = state.results[ex.id];
+            const isSub = res.submitted;
+
+            document.getElementById('activeExamScorePill').textContent = `Điểm đề này: ${res.score} / 10`;
+
+            if (isSub) {
+                showResultBanner(ex, res);
+                document.getElementById('submitExamBtn').classList.add('hidden');
+            } else {
+                document.getElementById('resultBanner').classList.add('hidden');
+                document.getElementById('submitExamBtn').classList.remove('hidden');
+            }
+
+            // 1. Render Trắc nghiệm
+            const mcqContainer = document.getElementById('mcqListContainer');
+            mcqContainer.innerHTML = '';
+
+            ex.mcq.forEach((item, qIdx) => {
+                const chosen = res.mcqChoices[qIdx];
+                const card = document.createElement('div');
+                card.className = 'p-5 rounded-2xl bg-slate-50/80 border-2 border-slate-200 space-y-3';
+
+                let optsHtml = '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">';
+                item.opts.forEach((optText, oIdx) => {
+                    const isSel = chosen === oIdx;
+                    const isRight = item.ans === oIdx;
+                    let style = 'bg-white hover:bg-indigo-50 border-slate-200 text-slate-800';
+                    let icon = '<i class="fa-regular fa-circle text-slate-400"></i>';
+
+                    if (isSub) {
+                        if (isRight) {
+                            style = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-extrabold';
+                            icon = '<i class="fa-solid fa-circle-check text-emerald-600"></i>';
+                        } else if (isSel && !isRight) {
+                            style = 'bg-rose-50 border-rose-400 text-rose-900';
+                            icon = '<i class="fa-solid fa-circle-xmark text-rose-500"></i>';
+                        }
+                    } else if (isSel) {
+                        style = 'bg-indigo-100 border-indigo-500 text-indigo-950 font-extrabold shadow-sm';
+                        icon = '<i class="fa-solid fa-circle-dot text-indigo-600"></i>';
+                    }
+
+                    optsHtml += `
+                        <button type="button" ${isSub ? 'disabled' : ''} onclick="chooseMcq(${qIdx}, ${oIdx})"
+                            class="p-3.5 rounded-xl border-2 text-left font-bold text-sm sm:text-base flex items-center gap-3 transition-all ${style}">
+                            <span class="shrink-0 text-lg">${icon}</span>
+                            <span>${optText}</span>
+                        </button>
+                    `;
+                });
+                optsHtml += '</div>';
+
+                let expHtml = '';
+                if (isSub) {
+                    const ok = chosen === item.ans;
+                    expHtml = `
+                        <div class="p-3 rounded-xl ${ok ? 'bg-emerald-50 border border-emerald-200 text-emerald-950' : 'bg-amber-50 border border-amber-200 text-amber-950'} text-xs sm:text-sm">
+                            <span class="font-extrabold">${ok ? '✓ Đúng (+0,5đ):' : '✗ Chưa đúng (0đ):'}</span> ${item.exp}
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <h4 class="font-extrabold text-sm sm:text-base text-slate-800">${item.q}</h4>
+                    ${optsHtml}
+                    ${expHtml}
+                `;
+                mcqContainer.appendChild(card);
+            });
+
+            // 2. Render Tự luận
+            const essayContainer = document.getElementById('essayListContainer');
+            essayContainer.innerHTML = '';
+
+            ex.essays.forEach((es, eIdx) => {
+                const block = document.createElement('div');
+                block.className = 'p-5 rounded-2xl bg-slate-50/80 border-2 border-slate-200 space-y-3.5';
+
+                let workBoxHtml = '';
+                if (es.hasWork) {
+                    const wVal = res.workVals[es.id] || '';
+                    workBoxHtml = `
+                        <textarea id="work_${es.id}" rows="3" ${isSub ? 'disabled' : ''}
+                            oninput="saveWorkVal('${es.id}', this.value)"
+                            placeholder="Trình bày lời giải và phép tính của em tại đây..."
+                            class="w-full p-3.5 rounded-2xl bg-white border-2 border-sky-200 font-semibold text-sm focus:outline-none focus:border-indigo-500">${wVal}</textarea>
+                    `;
+                }
+
+                let fieldsHtml = `<div class="grid grid-cols-1 ${es.fields.length > 1 ? 'sm:grid-cols-2' : ''} gap-3">`;
+                es.fields.forEach((f, fIdx) => {
+                    const fKey = `${es.id}_${fIdx}`;
+                    const fVal = res.fieldVals[fKey] || '';
+                    let inputBorder = 'border-sky-200 bg-white text-indigo-700';
+
+                    if (isSub) {
+                        const isFieldRight = checkSingleField(f, fVal);
+                        inputBorder = isFieldRight
+                            ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
+                            : 'border-rose-400 bg-rose-50 text-rose-800';
+                    }
+
+                    fieldsHtml += `
+                        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                            <label class="font-extrabold text-xs sm:text-sm text-slate-700">${f.label}</label>
+                            <div class="flex items-center gap-1.5">
+                                <input type="text" ${isSub ? 'disabled' : ''} value="${fVal}"
+                                    oninput="saveFieldVal('${fKey}', this.value)"
+                                    placeholder="${f.placeholder || 'Nhập số...'}"
+                                    class="${f.isOrder ? 'w-48 text-left' : 'w-28 text-right'} px-3 py-1.5 rounded-xl border-2 font-extrabold text-sm focus:outline-none focus:border-indigo-500 ${inputBorder}">
+                                ${f.unit ? `<span class="font-extrabold text-xs text-slate-600">${f.unit}</span>` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+                fieldsHtml += '</div>';
+
+                let solHtml = '';
+                if (isSub) {
+                    solHtml = `
+                        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-xs sm:text-sm text-emerald-950 space-y-1">
+                            <p class="font-extrabold text-emerald-700"><i class="fa-solid fa-lightbulb mr-1"></i> Hướng dẫn giải & Đáp án chuẩn:</p>
+                            <div class="leading-relaxed">${es.solution}</div>
+                        </div>
+                    `;
+                }
+
+                block.innerHTML = `
+                    <h4 class="font-extrabold text-base text-slate-800">
+                        <span class="text-sky-600">${es.title}</span> <span class="font-bold text-slate-700">${es.prompt}</span>
+                    </h4>
+                    ${es.svg || ''}
+                    ${workBoxHtml}
+                    ${fieldsHtml}
+                    ${solHtml}
+                `;
+                essayContainer.appendChild(block);
+            });
+        }
+
+        function chooseMcq(qIdx, oIdx) {
+            const ex = MATH_EXAMS[state.activeIdx];
+            if (state.results[ex.id].submitted) return;
+            playSfx('click');
+            state.results[ex.id].mcqChoices[qIdx] = oIdx;
+            renderActiveExam();
+        }
+
+        function saveFieldVal(key, val) {
+            const ex = MATH_EXAMS[state.activeIdx];
+            state.results[ex.id].fieldVals[key] = val;
+        }
+
+        function saveWorkVal(esId, val) {
+            const ex = MATH_EXAMS[state.activeIdx];
+            state.results[ex.id].workVals[esId] = val;
+        }
+
+        // =====================================================================
+        // HÀM SO SÁNH KẾT QUẢ TỰ LUẬN (CHẤP NHẬN DẤU PHẨY VÀ DẤU CHẤM)
+        // =====================================================================
+        function parseVnNumber(str) {
+            if (!str) return NaN;
+            const cleaned = str.toString().trim().replace(/\s+/g, '').replace(',', '.');
+            return parseFloat(cleaned);
+        }
+
+        function checkSingleField(field, userVal) {
+            if (!userVal || !userVal.toString().trim()) return false;
+            const raw = userVal.toString().trim();
+
+            if (field.isSign) {
+                return raw === field.ansText;
+            }
+            if (field.isOrder) {
+                // Tách các số theo dấu ; hoặc khoảng trắng dài
+                const parts = raw.split(/[;]+/).map(s => parseVnNumber(s)).filter(n => !isNaN(n));
+                if (parts.length !== field.orderList.length) return false;
+                return parts.every((num, idx) => Math.abs(num - field.orderList[idx]) <= 0.0001);
+            }
+            const num = parseVnNumber(raw);
+            if (isNaN(num)) return false;
+            return Math.abs(num - field.ansNum) <= 0.001;
+        }
+
+        // =====================================================================
+        // NỘP BÀI, TỔNG KẾT & GỬI ĐIỂM QUA IFRAME
+        // =====================================================================
+        function submitActiveExam() {
+            const ex = MATH_EXAMS[state.activeIdx];
+            const res = state.results[ex.id];
+            if (res.submitted) return;
+
+            playSfx('win');
+
+            // 1. Tính điểm Trắc nghiệm (6 câu x 0.5 = 3.0đ)
+            let mcqScore = 0;
+            ex.mcq.forEach((item, idx) => {
+                if (res.mcqChoices[idx] === item.ans) {
+                    mcqScore += 0.5;
+                }
+            });
+
+            // 2. Tính điểm Tự luận (7.0đ)
+            let essayScore = 0;
+            ex.essays.forEach(es => {
+                es.fields.forEach((f, fIdx) => {
+                    const fKey = `${es.id}_${fIdx}`;
+                    if (checkSingleField(f, res.fieldVals[fKey])) {
+                        essayScore += f.pts;
+                    }
+                });
+            });
+
+            mcqScore = Math.round(mcqScore * 100) / 100;
+            essayScore = Math.round(essayScore * 100) / 100;
+            const totalScore = Math.min(10, Math.round((mcqScore + essayScore) * 100) / 100);
+
+            res.submitted = true;
+            res.mcqScore = mcqScore;
+            res.essayScore = essayScore;
+            res.score = totalScore;
+
+            renderActiveExam();
+            syncIframeScore(ex.id, totalScore, mcqScore, essayScore);
+
+            if (typeof confetti === 'function' && totalScore >= 5) {
+                confetti({ particleCount: 110, spread: 75, origin: { y: 0.6 } });
+            }
+
+            document.getElementById('resultBanner').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function showResultBanner(ex, res) {
+            const banner = document.getElementById('resultBanner');
+            banner.classList.remove('hidden');
+            document.getElementById('resExamTag').textContent = `Kết quả ${ex.badge}`;
+            document.getElementById('resScoreHeadline').textContent = `Tổng điểm: ${res.score} / 10 điểm`;
+            document.getElementById('resMcqVal').textContent = `${res.mcqScore} / 3.0`;
+            document.getElementById('resEssayVal').textContent = `${res.essayScore} / 7.0`;
+
+            let rank = "Cần cố gắng 💪";
+            let comment = "Nhận xét: Em hãy xem kĩ phần hướng dẫn giải chi tiết bên dưới để nắm vững cách đổi đơn vị đo diện tích và công thức tính chu vi, diện tích các hình nhé.";
+            if (res.score >= 9) {
+                rank = "Hoàn thành xuất sắc ⭐⭐⭐";
+                comment = "Nhận xét: Xuất sắc! Em làm bài rất cẩn thận, nắm vững kiến thức số thập phân và giải toán hình học cực kì chính xác!";
+            } else if (res.score >= 7) {
+                rank = "Hoàn thành tốt ⭐⭐";
+                comment = "Nhận xét: Rất tốt! Em đã nắm vững kiến thức trọng tâm cuối học kì I. Hãy kiểm tra lại các câu còn sai bên dưới để đạt điểm tuyệt đối nhé.";
+            } else if (res.score >= 5) {
+                rank = "Hoàn thành ⭐";
+                comment = "Nhận xét: Em đã hoàn thành bài luyện tập. Hãy luyện thêm các bài toán có lời văn và đổi đơn vị đo ở các đề tiếp theo nhé.";
+            }
+
+            document.getElementById('resRankVal').textContent = rank;
+            document.getElementById('resCommentVal').textContent = comment;
+        }
+
+        function resetCurrentExam() {
+            playSfx('click');
+            const ex = MATH_EXAMS[state.activeIdx];
+            state.results[ex.id] = {
+                submitted: false,
+                score: 0,
+                mcqScore: 0,
+                essayScore: 0,
+                mcqChoices: {},
+                fieldVals: {},
+                workVals: {}
+            };
+            renderActiveExam();
+            syncIframeScore(ex.id, 0, 0, 0);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.onload = function() {
+            renderHub();
+        };
+    </script>
+</body>
+</html>
