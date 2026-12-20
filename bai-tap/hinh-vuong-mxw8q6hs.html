@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chinh Phục Hình Vuông - Toán Học Tương Tác</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Font Google: Nunito -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tải Confetti hiệu ứng chúc mừng -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Tải Font Awesome cho biểu tượng -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 50%, #ddd6fe 100%);
+            min-height: 100vh;
+            user-select: none;
+        }
+
+        /* Hiệu ứng thẻ nổi */
+        .card-3d {
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 10px 25px -5px rgba(124, 58, 237, 0.15), 0 8px 10px -6px rgba(124, 58, 237, 0.1);
+        }
+        .card-3d:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(124, 58, 237, 0.25), 0 8px 10px -6px rgba(124, 58, 237, 0.15);
+        }
+
+        /* Nút bấm kiểu trò chơi */
+        .btn-game {
+            transition: all 0.15s ease;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+        }
+        .btn-game:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.15);
+        }
+
+        /* Hoạt ảnh lắc khi sai */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Hoạt ảnh nảy khi đúng */
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop {
+            animation: pop 0.3s ease-out;
+        }
+
+        /* Lưới ô vuông cho phần vẽ hình */
+        .grid-cell {
+            transition: background-color 0.1s ease;
+            cursor: pointer;
+        }
+        .grid-cell:hover {
+            filter: brightness(0.95);
+        }
+        .grid-cell.selected {
+            background-color: #8b5cf6 !important;
+            border-color: #6d28d9 !important;
+        }
+
+        /* Tùy chỉnh thanh cuộn */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col justify-between">
+
+    <!-- Thanh điều hướng trên cùng -->
+    <header class="bg-white/90 backdrop-blur-md sticky top-0 z-50 border-b border-violet-100 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('theory')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-violet-600 to-fuchsia-600 flex items-center justify-center text-white font-black text-xl shadow-md">
+                    <i class="fa-regular fa-square"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg sm:text-xl text-violet-950 leading-tight">Hình Vuông</h1>
+                    <p class="text-xs text-violet-600 font-semibold">Ôn tập toàn diện & Tương tác</p>
+                </div>
+            </div>
+
+            <!-- Bộ chuyển đổi chế độ -->
+            <nav class="flex bg-violet-100/80 p-1 rounded-xl">
+                <button id="tab-theory" onclick="switchTab('theory')" class="px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all bg-white text-violet-700 shadow-sm flex items-center gap-2">
+                    <i class="fa-solid fa-book-open"></i> <span class="hidden sm:inline">Ghi Nhớ</span> Công Thức
+                </button>
+                <button id="tab-practice" onclick="switchTab('practice')" class="px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all text-violet-600 hover:text-violet-800 flex items-center gap-2">
+                    <i class="fa-solid fa-gamepad"></i> Luyện Tập <span class="hidden sm:inline">Tương Tác</span>
+                </button>
+            </nav>
+
+            <!-- Nút bật/tắt âm thanh -->
+            <button id="btn-sound" onclick="toggleSound()" class="w-9 h-9 rounded-full bg-violet-50 hover:bg-violet-100 text-violet-600 flex items-center justify-center transition-colors border border-violet-200" title="Bật/Tắt âm thanh">
+                <i id="icon-sound" class="fa-solid fa-volume-high"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Nội dung chính -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ==================== PHẦN 1: ÔN TẬP CÔNG THỨC & LÝ THUYẾT ==================== -->
+        <section id="section-theory" class="space-y-8 animate-fade-in">
+            
+            <!-- Banner giới thiệu -->
+            <div class="bg-gradient-to-r from-violet-600 to-fuchsia-600 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+                <div class="relative z-10 max-w-2xl">
+                    <span class="inline-block px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-xs font-bold uppercase tracking-wider mb-3">
+                        <i class="fa-solid fa-star text-yellow-300 mr-1"></i> Kiến thức trọng tâm
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-black mb-2">Bí Kíp Chinh Phục Hình Vuông</h2>
+                    <p class="text-violet-100 text-sm sm:text-base leading-relaxed">
+                        Hình vuông là hình đặc biệt có <strong>4 góc vuông</strong> và <strong>4 cạnh có độ dài bằng nhau</strong>. Hãy nắm vững các ký hiệu và công thức dưới đây nhé!
+                    </p>
+                </div>
+                <!-- Hình trang trí nền -->
+                <div class="hidden md:flex absolute right-12 top-1/2 -translate-y-1/2 items-center justify-center opacity-25">
+                    <div class="w-32 h-32 border-4 border-white rounded-lg relative flex items-center justify-center">
+                        <span class="absolute -top-6 left-1/2 -translate-x-1/2 font-bold text-xl">a</span>
+                        <span class="absolute -right-6 top-1/2 -translate-y-1/2 font-bold text-xl">a</span>
+                        <span class="absolute -bottom-6 left-1/2 -translate-x-1/2 font-bold text-xl">a</span>
+                        <span class="absolute -left-6 top-1/2 -translate-y-1/2 font-bold text-xl">a</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quy ước ký hiệu đại lượng -->
+            <div class="bg-white rounded-3xl p-6 shadow-md border border-violet-100">
+                <h3 class="text-lg font-extrabold text-slate-800 mb-4 flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-tags"></i></span>
+                    1. Quy ước tên các đại lượng
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-violet-50 border-2 border-violet-200 rounded-2xl p-4 text-center">
+                        <div class="text-3xl font-black text-violet-600 mb-1">a</div>
+                        <div class="font-bold text-slate-700">Độ dài một cạnh</div>
+                        <div class="text-xs text-slate-500 mt-1">(4 cạnh đều bằng a)</div>
+                    </div>
+                    <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 text-center">
+                        <div class="text-3xl font-black text-emerald-600 mb-1">P</div>
+                        <div class="font-bold text-slate-700">Chu vi</div>
+                        <div class="text-xs text-slate-500 mt-1">(Tổng độ dài 4 cạnh)</div>
+                    </div>
+                    <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-4 text-center">
+                        <div class="text-3xl font-black text-rose-600 mb-1">S</div>
+                        <div class="font-bold text-slate-700">Diện tích</div>
+                        <div class="text-xs text-slate-500 mt-1">(Bề mặt bên trong)</div>
+                    </div>
+                </div>
+                <div class="mt-4 bg-amber-50 border-l-4 border-amber-400 p-3 rounded-r-xl text-sm text-amber-900 flex items-start gap-2">
+                    <i class="fa-solid fa-lightbulb text-amber-500 mt-0.5"></i>
+                    <span><strong>Mẹo nhớ nhanh:</strong> Vì 4 cạnh của hình vuông bằng nhau nên chỉ cần biết <strong>độ dài 1 cạnh (a)</strong> là ta có thể tính được cả Chu vi (P) và Diện tích (S)!</span>
+                </div>
+            </div>
+
+            <!-- Phòng thí nghiệm trực quan tương tác -->
+            <div class="bg-white rounded-3xl p-6 shadow-md border border-violet-100">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <h3 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-lg bg-fuchsia-100 text-fuchsia-600 flex items-center justify-center"><i class="fa-solid fa-flask"></i></span>
+                        2. Phòng thí nghiệm trực quan (Kéo thanh trượt để thử nghiệm!)
+                    </h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                    <!-- Khu vực hiển thị hình vẽ -->
+                    <div class="md:col-span-7 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-300 p-6 flex flex-col items-center justify-center min-h-[260px] relative">
+                        <div id="lab-square" class="bg-violet-400/30 border-4 border-violet-600 rounded-md transition-all duration-200 relative flex items-center justify-center shadow-inner" style="width: 130px; height: 130px;">
+                            <!-- Nhãn cạnh trên -->
+                            <span id="lab-label-top" class="absolute -top-7 left-1/2 -translate-x-1/2 bg-violet-600 text-white text-xs font-bold px-2 py-0.5 rounded-full whitespace-nowrap">a = 5 cm</span>
+                            <!-- Nhãn cạnh phải -->
+                            <span id="lab-label-right" class="absolute -right-16 top-1/2 -translate-y-1/2 bg-violet-600 text-white text-xs font-bold px-2 py-0.5 rounded-full whitespace-nowrap">a = 5 cm</span>
+                            <!-- Diện tích bên trong -->
+                            <span id="lab-label-s" class="text-violet-950 font-extrabold text-sm bg-white/85 px-2 py-1 rounded-lg backdrop-blur-xs text-center">S = 25 cm²</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-8"><i class="fa-solid fa-expand mr-1"></i>4 cạnh luôn bằng nhau tuyệt đối</p>
+                    </div>
+
+                    <!-- Bảng điều khiển & Kết quả -->
+                    <div class="md:col-span-5 space-y-5">
+                        <div>
+                            <div class="flex justify-between text-sm font-bold mb-1">
+                                <span class="text-violet-700">Độ dài cạnh (a):</span>
+                                <span id="val-a-display" class="text-violet-600 font-black">5 cm</span>
+                            </div>
+                            <input type="range" id="slider-a" min="1" max="10" value="5" oninput="updateLab()" class="w-full accent-violet-600 cursor-pointer h-2 bg-violet-100 rounded-lg">
+                        </div>
+
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3 text-sm">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-emerald-700">Chu vi (P = a × 4):</span>
+                                <span id="lab-p" class="font-black text-emerald-600 text-base">5 × 4 = 20 cm</span>
+                            </div>
+                            <div class="flex justify-between items-center pt-2 border-t border-slate-200">
+                                <span class="font-bold text-rose-700">Diện tích (S = a × a):</span>
+                                <span id="lab-s" class="font-black text-rose-600 text-base">5 × 5 = 25 cm²</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hệ thống công thức đầy đủ (Cơ bản & Nâng cao) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Nhóm công thức Chu vi -->
+                <div class="bg-white rounded-3xl p-6 shadow-md border-t-4 border-emerald-500 card-3d">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl font-black">P</div>
+                        <div>
+                            <h4 class="font-extrabold text-lg text-slate-800">Nhóm Công Thức Chu Vi</h4>
+                            <p class="text-xs text-slate-500">Đơn vị độ dài: mm, cm, dm, m, km...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div class="bg-emerald-50/70 p-3.5 rounded-2xl border border-emerald-100">
+                            <div class="text-xs font-bold text-emerald-700 uppercase mb-1">1. Tính Chu vi (P)</div>
+                            <div class="text-lg font-black text-slate-800">P = a × 4</div>
+                            <p class="text-xs text-slate-600 mt-1">Muốn tính chu vi hình vuông, ta lấy độ dài một cạnh nhân với 4.</p>
+                        </div>
+
+                        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                            <div class="text-xs font-bold text-slate-600 uppercase mb-1">2. Tìm cạnh (a) khi biết Chu vi (P)</div>
+                            <div class="text-base font-extrabold text-violet-700">a = P : 4</div>
+                            <p class="text-xs text-slate-500 mt-1">Muốn tìm độ dài một cạnh hình vuông, ta lấy chu vi chia cho 4.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nhóm công thức Diện tích -->
+                <div class="bg-white rounded-3xl p-6 shadow-md border-t-4 border-rose-500 card-3d">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl font-black">S</div>
+                        <div>
+                            <h4 class="font-extrabold text-lg text-slate-800">Nhóm Công Thức Diện Tích</h4>
+                            <p class="text-xs text-slate-500">Đơn vị diện tích: mm², cm², dm², m², km²...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div class="bg-rose-50/70 p-3.5 rounded-2xl border border-rose-100">
+                            <div class="text-xs font-bold text-rose-700 uppercase mb-1">1. Tính Diện tích (S)</div>
+                            <div class="text-lg font-black text-slate-800">S = a × a</div>
+                            <p class="text-xs text-slate-600 mt-1">Muốn tính diện tích hình vuông, ta lấy độ dài một cạnh nhân với chính nó.</p>
+                        </div>
+
+                        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                            <div class="text-xs font-bold text-slate-600 uppercase mb-1">2. Tìm cạnh (a) khi biết Diện tích (S)</div>
+                            <div class="text-sm font-extrabold text-slate-800">Tìm số <span class="text-violet-700">a</span> sao cho <span class="text-rose-600">a × a = S</span></div>
+                            <p class="text-xs text-slate-500 mt-1">Ví dụ: S = 36 cm². Vì 6 × 6 = 36 nên cạnh a = 6 cm.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nút bắt đầu luyện tập -->
+            <div class="text-center pt-4">
+                <button onclick="startNewGame()" class="btn-game bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white font-black text-lg px-8 py-4 rounded-2xl inline-flex items-center gap-3 shadow-lg">
+                    <span>Sẵn Sàng! Bắt Đầu 20 Thử Thách Ngay</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== PHẦN 2: LUYỆN TẬP TƯƠNG TÁC ==================== -->
+        <section id="section-practice" class="hidden space-y-6">
+            
+            <!-- Thanh trạng thái trò chơi -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-violet-100 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <span id="badge-level" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-violet-100 text-violet-700">
+                        Cấp độ 1: Khởi động
+                    </span>
+                    <span class="text-sm font-bold text-slate-500">
+                        Câu <span id="q-current" class="text-slate-800 font-black">1</span> / <span id="q-total">20</span>
+                    </span>
+                </div>
+
+                <!-- Thanh tiến trình -->
+                <div class="flex-grow max-w-xs bg-slate-100 h-3 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="bg-gradient-to-r from-violet-500 to-fuchsia-500 h-full transition-all duration-500 rounded-full" style="width: 5%"></div>
+                </div>
+
+                <!-- Điểm số & Nút tạo đề mới -->
+                <div class="flex items-center gap-3">
+                    <div class="bg-amber-50 border border-amber-200 px-3 py-1 rounded-xl flex items-center gap-1.5">
+                        <i class="fa-solid fa-star text-amber-500"></i>
+                        <span id="score-display" class="font-black text-amber-700">0</span>
+                    </div>
+                    <button onclick="confirmRestart()" class="text-xs font-bold text-slate-500 hover:text-violet-600 bg-slate-100 hover:bg-violet-50 px-3 py-1.5 rounded-xl transition-colors flex items-center gap-1" title="Tạo bộ đề mới với số liệu khác">
+                        <i class="fa-solid fa-rotate"></i> Đề mới
+                    </button>
+                </div>
+            </div>
+
+            <!-- Khu vực hiển thị câu hỏi chính -->
+            <div id="quiz-container" class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-violet-100 relative overflow-hidden">
+                <!-- Nội dung câu hỏi sẽ được render động bằng JavaScript -->
+            </div>
+
+            <!-- Khu vực Bảng Tổng Kết Kết Quả (Ẩn cho đến khi hoàn thành) -->
+            <div id="result-container" class="hidden bg-white rounded-3xl p-6 sm:p-10 shadow-xl border border-violet-100 text-center space-y-6">
+                <div class="w-24 h-24 mx-auto rounded-full bg-gradient-to-tr from-amber-400 to-yellow-500 text-white flex items-center justify-center text-5xl shadow-lg animate-bounce">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <div>
+                    <h2 id="result-title" class="text-2xl sm:text-3xl font-black text-slate-800">Chúc Mừng Hoàn Thành!</h2>
+                    <p id="result-subtitle" class="text-slate-500 mt-1">Bạn đã hoàn thành xuất sắc 20 thử thách thực tế về Hình vuông.</p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-4 max-w-md mx-auto">
+                    <div class="bg-violet-50 p-4 rounded-2xl border border-violet-100">
+                        <div class="text-xs font-bold text-violet-600 uppercase">Tổng điểm</div>
+                        <div id="final-score" class="text-2xl font-black text-violet-900 mt-1">200/200</div>
+                    </div>
+                    <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-100">
+                        <div class="text-xs font-bold text-emerald-600 uppercase">Số câu đúng</div>
+                        <div id="final-correct" class="text-2xl font-black text-emerald-900 mt-1">20/20</div>
+                    </div>
+                    <div class="bg-amber-50 p-4 rounded-2xl border border-amber-100">
+                        <div class="text-xs font-bold text-amber-600 uppercase">Danh hiệu</div>
+                        <div id="final-rank" class="text-base font-black text-amber-700 mt-2">Bậc Thầy</div>
+                    </div>
+                </div>
+
+                <!-- Xem lại chi tiết từng câu -->
+                <div class="text-left max-w-2xl mx-auto bg-slate-50 rounded-2xl p-4 border border-slate-200 max-h-72 overflow-y-auto space-y-2" id="review-list">
+                    <!-- Danh sách xem lại -->
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-4 pt-2">
+                    <button onclick="switchTab('theory')" class="btn-game bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-6 py-3 rounded-2xl">
+                        <i class="fa-solid fa-book-open mr-2"></i> Xem Lại Công Thức
+                    </button>
+                    <button onclick="startNewGame()" class="btn-game bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white font-black px-8 py-3 rounded-2xl shadow-md">
+                        <i class="fa-solid fa-rotate-right mr-2"></i> Chơi Lại Với Số Liệu Mới
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Hộp thoại xác nhận làm lại -->
+    <div id="modal-restart" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl text-center space-y-4 animate-pop">
+            <div class="w-14 h-14 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mx-auto">
+                <i class="fa-solid fa-rotate"></i>
+            </div>
+            <h3 class="font-black text-xl text-slate-800">Tạo Bộ Đề Mới?</h3>
+            <p class="text-sm text-slate-600">Toàn bộ các con số trong 20 bài tập thực tế sẽ được thay đổi ngẫu nhiên hoàn toàn mới và điểm số hiện tại sẽ đặt lại từ đầu.</p>
+            <div class="flex gap-3 pt-2">
+                <button onclick="closeRestartModal()" class="flex-1 py-2.5 rounded-xl font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Hủy</button>
+                <button onclick="closeRestartModal(); startNewGame();" class="flex-1 py-2.5 rounded-xl font-black bg-violet-600 text-white hover:bg-violet-700">Đồng Ý</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chân trang -->
+    <footer class="text-center py-4 text-xs text-violet-900/60 font-semibold">
+        Ứng dụng Học Toán Tương Tác • Chủ đề: Hình Vuông (a, P, S)
+    </footer>
+
+    <!-- ==================== MÃ JAVASCRIPT ĐIỀU KHIỂN TOÀN BỘ ỨNG DỤNG ==================== -->
+    <script>
+        /* =========================================================================
+           1. HỆ THỐNG ÂM THANH TỔNG HỢP (WEB AUDIO API)
+           ========================================================================= */
+        let soundEnabled = true;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                    osc.start(now);
+                    osc.stop(now + 0.4);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(150, now + 0.25);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'click') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(600, now);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                    osc.start(now);
+                    osc.stop(now + 0.06);
+                } else if (type === 'win') {
+                    osc.type = 'sine';
+                    [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+                    });
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+                    osc.start(now);
+                    osc.stop(now + 0.6);
+                }
+            } catch (e) {
+                console.warn("Audio error:", e);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('icon-sound');
+            if (soundEnabled) {
+                icon.className = 'fa-solid fa-volume-high';
+                playSound('click');
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-slate-400';
+            }
+        }
+
+        /* =========================================================================
+           2. ĐIỀU HƯỚNG TAB & PHÒNG THÍ NGHIỆM TRỰC QUAN
+           ========================================================================= */
+        function switchTab(tabName) {
+            playSound('click');
+            const secTheory = document.getElementById('section-theory');
+            const secPractice = document.getElementById('section-practice');
+            const btnTheory = document.getElementById('tab-theory');
+            const btnPractice = document.getElementById('tab-practice');
+
+            if (tabName === 'theory') {
+                secTheory.classList.remove('hidden');
+                secPractice.classList.add('hidden');
+                btnTheory.className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all bg-white text-violet-700 shadow-sm flex items-center gap-2';
+                btnPractice.className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all text-violet-600 hover:text-violet-800 flex items-center gap-2';
+            } else {
+                secTheory.classList.add('hidden');
+                secPractice.classList.remove('hidden');
+                btnPractice.className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all bg-white text-violet-700 shadow-sm flex items-center gap-2';
+                btnTheory.className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all text-violet-600 hover:text-violet-800 flex items-center gap-2';
+                if (questions.length === 0) startNewGame();
+            }
+        }
+
+        // Cập nhật phòng thí nghiệm trực quan
+        function updateLab() {
+            const a = parseInt(document.getElementById('slider-a').value);
+            const P = a * 4;
+            const S = a * a;
+
+            document.getElementById('val-a-display').innerText = `${a} cm`;
+
+            const sq = document.getElementById('lab-square');
+            const sizePx = 50 + a * 16; // Tỷ lệ co giãn mượt
+            sq.style.width = `${sizePx}px`;
+            sq.style.height = `${sizePx}px`;
+
+            document.getElementById('lab-label-top').innerText = `a = ${a} cm`;
+            document.getElementById('lab-label-right').innerText = `a = ${a} cm`;
+            document.getElementById('lab-label-s').innerText = `S = ${S} cm²`;
+
+            document.getElementById('lab-p').innerText = `${a} × 4 = ${P} cm`;
+            document.getElementById('lab-s').innerText = `${a} × ${a} = ${S} cm²`;
+        }
+
+        /* =========================================================================
+           3. TRÌNH SINH CÂU HỎI NGẪU NHIÊN ĐA DẠNG (20 CÂU TỪ DỄ ĐẾN KHÓ)
+           ========================================================================= */
+        let questions = [];
+        let currentIdx = 0;
+        let score = 0;
+        let userHistory = [];
+        let isAnswered = false;
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function generateQuestionBank() {
+            const qList = [];
+
+            // =========================================================================
+            // CẤP ĐỘ 1: KHỞI ĐỘNG (CÂU 1 -> CÂU 5) - Công thức & Tính toán cơ bản
+            // =========================================================================
+
+            // --- CÂU 1: TRẮC NGHIỆM CÔNG THỨC ---
+            const formulaQuestions = [
+                {
+                    q: "Trong toán học, công thức nào dùng để tính <strong>Chu vi (P)</strong> của hình vuông có độ dài một cạnh là <strong>a</strong>?",
+                    options: ["P = a × 4", "P = a × a", "P = a + 4", "P = a × 2"],
+                    correct: "P = a × 4",
+                    explain: "Muốn tính chu vi hình vuông, ta lấy độ dài một cạnh nhân với 4: P = a × 4."
+                },
+                {
+                    q: "Để tính <strong>Diện tích (S)</strong> của hình vuông có độ dài một cạnh là <strong>a</strong>, ta dùng công thức nào?",
+                    options: ["S = a × a", "S = a × 4", "S = a × 2", "S = (a + a) × 2"],
+                    correct: "S = a × a",
+                    explain: "Muốn tính diện tích hình vuông, ta lấy độ dài một cạnh nhân với chính nó: S = a × a."
+                },
+                {
+                    q: "Khi biết <strong>Chu vi (P)</strong> của một hình vuông, công thức nào giúp ta tìm đúng độ dài một cạnh <strong>(a)</strong>?",
+                    options: ["a = P : 4", "a = P : 2", "a = P - 4", "a = P × 4"],
+                    correct: "a = P : 4",
+                    explain: "Vì hình vuông có 4 cạnh bằng nhau nên muốn tìm độ dài 1 cạnh, ta lấy chu vi chia cho 4: a = P : 4."
+                }
+            ];
+            const chosenFormula = formulaQuestions[randInt(0, formulaQuestions.length - 1)];
+            qList.push({
+                type: 'mcq',
+                level: 'Cấp độ 1: Khởi động',
+                levelColor: 'bg-violet-100 text-violet-700',
+                title: chosenFormula.q,
+                options: shuffle([...chosenFormula.options]),
+                answer: chosenFormula.correct,
+                explanation: chosenFormula.explain
+            });
+
+            // --- CÂU 2: TÍNH CHU VI KHUNG ẢNH / KHĂN TAY ---
+            {
+                const a = randInt(12, 28);
+                const P = a * 4;
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 1: Khởi động',
+                    levelColor: 'bg-violet-100 text-violet-700',
+                    title: `Bạn Lan muốn viền ren xung quanh mép một chiếc khăn tay hình vuông có cạnh <strong>a = ${a} cm</strong>. Hỏi Lan cần đoạn dây ren dài bao nhiêu xăng-ti-mét (tính <strong>Chu vi P</strong>)?`,
+                    visual: { a: `a = ${a} cm`, center: 'P = ? cm' },
+                    unit: 'cm',
+                    answer: P,
+                    hint: `Độ dài viền xung quanh chiếc khăn chính là Chu vi hình vuông: P = a × 4.`,
+                    explanation: `Độ dài đoạn dây ren (Chu vi chiếc khăn) là: P = ${a} × 4 = ${P} (cm).`
+                });
+            }
+
+            // --- CÂU 3: TÍNH DIỆN TÍCH VIÊN GẠCH MEN ---
+            {
+                const a = randInt(4, 9);
+                const S = a * a;
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 1: Khởi động',
+                    levelColor: 'bg-violet-100 text-violet-700',
+                    title: `Một viên gạch lát nền hình vuông có độ dài cạnh <strong>a = ${a} dm</strong>. Tính <strong>Diện tích (S)</strong> của viên gạch men đó.`,
+                    visual: { a: `a = ${a} dm`, center: 'S = ? dm²' },
+                    unit: 'dm²',
+                    answer: S,
+                    hint: `Áp dụng công thức tính diện tích hình vuông: S = a × a.`,
+                    explanation: `Diện tích viên gạch men là: S = ${a} × ${a} = ${S} (dm²).`
+                });
+            }
+
+            // --- CÂU 4: TÍNH CHU VI BỒN CÂY HÌNH VUÔNG ---
+            {
+                const a = randInt(15, 35);
+                const P = a * 4;
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 1: Khởi động',
+                    levelColor: 'bg-violet-100 text-violet-700',
+                    title: `Giữa sân trường có một bồn hoa hình vuông cạnh <strong>a = ${a} m</strong>. Bác bảo vệ đi bộ đúng <strong>1 vòng</strong> quanh bồn hoa để tưới cây. Hỏi bác đã đi được quãng đường dài bao nhiêu mét?`,
+                    visual: { a: `a = ${a} m`, center: '1 vòng = P = ? m' },
+                    unit: 'm',
+                    answer: P,
+                    hint: `Đi 1 vòng quanh bồn hoa chính là tính Chu vi (P) của hình vuông: P = a × 4.`,
+                    explanation: `Quãng đường bác bảo vệ đi 1 vòng (Chu vi P) là: P = ${a} × 4 = ${P} (m).`
+                });
+            }
+
+            // --- CÂU 5: TÍNH DIỆN TÍCH BÀN CỜ VUA / ĐỒNG HỒ TREO TƯỜNG ---
+            {
+                const a = randInt(11, 20);
+                const S = a * a;
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 1: Khởi động',
+                    levelColor: 'bg-violet-100 text-violet-700',
+                    title: `Mặt một chiếc đồng hồ treo tường hình vuông có cạnh <strong>a = ${a} cm</strong>. Tính <strong>Diện tích (S)</strong> mặt kính của chiếc đồng hồ đó.`,
+                    visual: { a: `a = ${a} cm`, center: 'S = ? cm²' },
+                    unit: 'cm²',
+                    answer: S,
+                    hint: `Áp dụng công thức: S = a × a.`,
+                    explanation: `Diện tích mặt kính đồng hồ là: S = ${a} × ${a} = ${S} (cm²).`
+                });
+            }
+
+            // =========================================================================
+            // CẤP ĐỘ 2: THÔNG HIỂU & THỰC HÀNH TRỰC QUAN (CÂU 6 -> CÂU 10)
+            // =========================================================================
+
+            // --- CÂU 6: TƯƠNG TÁC VẼ HÌNH VUÔNG TRÊN LƯỚI Ô VUÔNG ---
+            {
+                const targetA = randInt(2, 5);
+                const isPerimeter = randInt(0, 1) === 0;
+                const targetVal = isPerimeter ? (targetA * 4) : (targetA * targetA);
+                
+                qList.push({
+                    type: 'grid_draw',
+                    level: 'Cấp độ 2: Thực hành trực quan',
+                    levelColor: 'bg-emerald-100 text-emerald-700',
+                    title: isPerimeter 
+                        ? `Em hãy kéo chuột (hoặc chạm lướt) trên lưới ô vuông bên dưới (mỗi cạnh ô = 1 cm) để vẽ một <strong>hình vuông</strong> có <strong>Chu vi P = ${targetVal} cm</strong>!`
+                        : `Em hãy kéo chuột (hoặc chạm lướt) trên lưới ô vuông bên dưới (mỗi ô = 1 cm²) để vẽ một <strong>hình vuông</strong> có <strong>Diện tích S = ${targetVal} cm²</strong>!`,
+                    mode: isPerimeter ? 'P' : 'S',
+                    targetVal: targetVal,
+                    hint: isPerimeter 
+                        ? `Tìm cạnh hình vuông: a = P : 4 = ${targetVal} : 4 = ${targetA} cm. Kéo một hình vuông có 4 cạnh đều bằng ${targetA} ô.`
+                        : `Tìm số a sao cho a × a = ${targetVal}. Kéo một hình vuông có chiều ngang ${targetA} ô và chiều dọc ${targetA} ô.`,
+                    explanation: `Hình vuông thỏa mãn yêu cầu có độ dài cạnh a = ${targetA} cm (Chu vi P = ${targetA * 4} cm, Diện tích S = ${targetA * targetA} cm²).`
+                });
+            }
+
+            // --- CÂU 7: TÌM CẠNH KHI BIẾT CHU VI P (Dây thép uốn hình vuông) ---
+            {
+                const a = randInt(9, 24);
+                const P = a * 4;
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 2: Thông hiểu',
+                    levelColor: 'bg-emerald-100 text-emerald-700',
+                    title: `Một sợi dây thép dài <strong>${P} cm</strong> được uốn vừa khít thành một khung <strong>hình vuông</strong>. Hỏi mỗi cạnh (<strong>a</strong>) của khung hình vuông đó dài bao nhiêu xăng-ti-mét?`,
+                    visual: { a: 'a = ? cm', center: `P = ${P} cm` },
+                    unit: 'cm',
+                    answer: a,
+                    hint: `Độ dài sợi dây chính là Chu vi P = ${P} cm. Áp dụng công thức: a = P : 4.`,
+                    explanation: `Độ dài mỗi cạnh khung hình vuông là: a = P : 4 = ${P} : 4 = ${a} (cm).`
+                });
+            }
+
+            // --- CÂU 8: TÌM CẠNH KHI BIẾT DIỆN TÍCH S (Mảnh đất / Sàn nhà vuông) ---
+            {
+                const a = randInt(4, 12);
+                const S = a * a;
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 2: Thông hiểu',
+                    levelColor: 'bg-emerald-100 text-emerald-700',
+                    title: `Một căn phòng hình vuông có <strong>Diện tích S = ${S} m²</strong>. Hỏi độ dài mỗi cạnh (<strong>a</strong>) của căn phòng đó là bao nhiêu mét?`,
+                    visual: { a: 'a = ? m', center: `S = ${S} m²` },
+                    unit: 'm',
+                    answer: a,
+                    hint: `Nhẩm xem số nào nhân với chính nó thì bằng ${S} (a × a = ${S}).`,
+                    explanation: `Vì ${a} × ${a} = ${S} nên độ dài cạnh căn phòng là a = ${a} (m).`
+                });
+            }
+
+            // --- CÂU 9: BẪY ĐỔI ĐƠN VỊ ĐO (dm và cm) ---
+            {
+                const a_dm = randInt(2, 6);
+                const a_cm = a_dm * 10;
+                const askArea = randInt(0, 1) === 0;
+                const ans = askArea ? (a_cm * a_cm) : (a_cm * 4);
+                const wrongNoConvert = askArea ? (a_dm * a_dm) : (a_dm * 4);
+
+                const options = shuffle([
+                    `${ans} ${askArea ? 'cm²' : 'cm'}`,
+                    `${wrongNoConvert} ${askArea ? 'cm²' : 'cm'}`,
+                    `${a_cm * 2} ${askArea ? 'cm²' : 'cm'}`,
+                    `${ans + 40} ${askArea ? 'cm²' : 'cm'}`
+                ]);
+
+                qList.push({
+                    type: 'mcq',
+                    level: 'Cấp độ 2: Thông hiểu',
+                    levelColor: 'bg-emerald-100 text-emerald-700',
+                    title: `Một tờ giấy thủ công hình vuông có cạnh <strong>a = ${a_dm} dm</strong>. Hỏi <strong>${askArea ? 'Diện tích (S)' : 'Chu vi (P)'}</strong> của tờ giấy đó theo đơn vị <strong>${askArea ? 'cm²' : 'cm'}</strong> là bao nhiêu?`,
+                    options: options,
+                    answer: `${ans} ${askArea ? 'cm²' : 'cm'}`,
+                    explanation: `Đổi đơn vị: a = ${a_dm} dm = ${a_cm} cm. Sau đó tính ${askArea ? `S = ${a_cm} × ${a_cm} = ${ans} cm²` : `P = ${a_cm} × 4 = ${ans} cm`}.`
+                });
+            }
+
+            // --- CÂU 10: SO SÁNH CHU VI / DIỆN TÍCH HÌNH VUÔNG VÀ HÌNH CHỮ NHẬT ---
+            {
+                const sqA = randInt(6, 10);
+                const rectB = sqA - 2;
+                const rectA = sqA + 2; // Cùng chu vi: (sqA-2 + sqA+2)*2 = sqA*4
+                const sqS = sqA * sqA;
+                const rectS = rectA * rectB;
+                const diffS = sqS - rectS;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 2: Thông hiểu',
+                    levelColor: 'bg-emerald-100 text-emerald-700',
+                    title: `Một hình vuông có cạnh <strong>a = ${sqA} cm</strong> và một hình chữ nhật có chiều dài <strong>${rectA} cm</strong>, chiều rộng <strong>${rectB} cm</strong>. Hỏi <strong>Diện tích (S)</strong> của hình vuông lớn hơn diện tích hình chữ nhật bao nhiêu xăng-ti-mét vuông?`,
+                    visual: { a: `a = ${sqA} cm`, center: `So sánh S` },
+                    unit: 'cm²',
+                    answer: diffS,
+                    hint: `Bước 1: Tính S hình vuông = ${sqA} × ${sqA}. Bước 2: Tính S hình chữ nhật = ${rectA} × ${rectB}. Bước 3: Lấy hai diện tích trừ cho nhau.`,
+                    explanation: `• Diện tích hình vuông là: ${sqA} × ${sqA} = ${sqS} (cm²).\n• Diện tích hình chữ nhật là: ${rectA} × ${rectB} = ${rectS} (cm²).\n• Diện tích hình vuông lớn hơn là: ${sqS} - ${rectS} = ${diffS} (cm²).`
+                });
+            }
+
+            // =========================================================================
+            // CẤP ĐỘ 3: VẬN DỤNG TÌNH HUỐNG THỰC TẾ (CÂU 11 -> CÂU 15)
+            // =========================================================================
+
+            // --- CÂU 11: ĐIỀN CÁC BƯỚC GIẢI (Biết Chu vi P -> Tính Diện tích S) ---
+            {
+                const a = randInt(6, 12);
+                const P = a * 4;
+                const S = a * a;
+
+                qList.push({
+                    type: 'fill_steps',
+                    level: 'Cấp độ 3: Vận dụng thực tế',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Một sân chơi hình vuông có <strong>Chu vi P = ${P} m</strong>. Em hãy giúp ban quản lý tính <strong>Diện tích (S)</strong> của sân chơi theo từng bước sau:`,
+                    steps: [
+                        { label: `Bước 1: Độ dài một cạnh sân chơi là a = ${P} : 4 =`, answer: a, unit: 'm' },
+                        { label: `Bước 2: Diện tích sân chơi là S = ${a} × ${a} =`, answer: S, unit: 'm²' }
+                    ],
+                    explanation: `Cạnh sân chơi là a = ${P} : 4 = ${a} (m). Diện tích sân chơi là S = ${a} × ${a} = ${S} (m²).`
+                });
+            }
+
+            // --- CÂU 12: BIẾT DIỆN TÍCH S -> TÍNH CHU VI P (Khung tranh / Cửa sổ vuông) ---
+            {
+                const a = randInt(5, 11);
+                const S = a * a;
+                const P = a * 4;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 3: Vận dụng thực tế',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Một bức tranh sơn dầu hình vuông có <strong>Diện tích S = ${S} dm²</strong>. Người thợ mộc cần đóng khung gỗ viền xung quanh bức tranh đó. Tính độ dài thanh gỗ cần dùng (<strong>Chu vi P</strong>).`,
+                    visual: { a: 'a = ? dm', center: `S = ${S} dm² → P = ? dm` },
+                    unit: 'dm',
+                    answer: P,
+                    hint: `Bước 1: Nhẩm tìm cạnh a sao cho a × a = ${S}. Bước 2: Tính chu vi P = a × 4.`,
+                    explanation: `• Vì ${a} × ${a} = ${S} nên cạnh bức tranh là a = ${a} (dm).\n• Độ dài khung gỗ (Chu vi P) là: P = ${a} × 4 = ${P} (dm).`
+                });
+            }
+
+            // --- CÂU 13: THỰC TẾ TÍNH TIỀN LÁT GẠCH SÂN VƯỜN HÌNH VUÔNG ---
+            {
+                const a = randInt(4, 8);
+                const S = a * a;
+                const price = randInt(60, 95); // nghìn đồng / m²
+                const total = S * price;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 3: Vận dụng thực tế',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Gia đình bạn An lát gạch chống trơn cho một khoảng sân hình vuông cạnh <strong>a = ${a} m</strong>. Giá mỗi mét vuông gạch là <strong>${price} nghìn đồng</strong>. Hỏi gia đình An phải trả tất cả bao nhiêu nghìn đồng tiền gạch?`,
+                    visual: { a: `a = ${a} m`, center: `1 m² = ${price} nghìn đồng` },
+                    unit: 'nghìn đồng',
+                    answer: total,
+                    hint: `Bước 1: Tính diện tích sân S = a × a. Bước 2: Nhân diện tích với giá tiền 1 m² (${price} nghìn đồng).`,
+                    explanation: `• Diện tích khoảng sân hình vuông là: S = ${a} × ${a} = ${S} (m²).\n• Tổng số tiền gạch phải trả là: ${S} × ${price} = ${total} (nghìn đồng).`
+                });
+            }
+
+            // --- CÂU 14: TƯƠNG TÁC VẼ QUẢNG TRƯỜNG HÌNH VUÔNG TRÊN LƯỚI ---
+            {
+                const targetA = randInt(3, 6);
+                const targetS = targetA * targetA;
+
+                qList.push({
+                    type: 'grid_draw',
+                    level: 'Cấp độ 3: Thực hành trực quan',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Kiến trúc sư cần quy hoạch một <strong>quảng trường hình vuông</strong> có <strong>Diện tích S = ${targetS} m²</strong>. Em hãy kéo chuột trên bản vẽ lưới bên dưới (mỗi ô = 1 m²) để tạo quảng trường đúng kích thước!`,
+                    mode: 'S',
+                    targetVal: targetS,
+                    hint: `Tìm số tự nhiên a sao cho a × a = ${targetS}, sau đó kéo một hình vuông cạnh ${targetA} ô.`,
+                    explanation: `Vì ${targetA} × ${targetA} = ${targetS} nên quảng trường hình vuông có độ dài cạnh a = ${targetA} m.`
+                });
+            }
+
+            // --- CÂU 15: RÀO KẼM GAI NHIỀU TẦNG QUANH VƯỜN HÌNH VUÔNG ---
+            {
+                const a = randInt(12, 25);
+                const P = a * 4;
+                const layers = randInt(3, 5);
+                const totalWire = P * layers;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 3: Vận dụng thực tế',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Chú Tư rào xung quanh một khu vườn hình vuông cạnh <strong>a = ${a} m</strong> bằng <strong>${layers} đường dây thép gai</strong> căng song song. Hỏi chú Tư cần dùng tất cả bao nhiêu mét dây thép gai?`,
+                    visual: { a: `a = ${a} m`, center: `Rào ${layers} đường dây` },
+                    unit: 'm',
+                    answer: totalWire,
+                    hint: `Bước 1: Tính 1 vòng rào (Chu vi P = a × 4). Bước 2: Nhân với ${layers} đường dây.`,
+                    explanation: `• Chu vi khu vườn (1 đường dây) là: P = ${a} × 4 = ${P} (m).\n• Tổng số mét dây thép gai cần dùng là: ${P} × ${layers} = ${totalWire} (m).`
+                });
+            }
+
+            // =========================================================================
+            // CẤP ĐỘ 4: THỬ THÁCH NÂNG CAO & TƯ DUY TỔNG HỢP (CÂU 16 -> CÂU 20)
+            // =========================================================================
+
+            // --- CÂU 16: CẮT TỜ GIẤY HÌNH CHỮ NHẬT THÀNH HÌNH VUÔNG LỚN NHẤT ---
+            {
+                const b = randInt(8, 16);
+                const a = randInt(b + 5, b + 14);
+                const askArea = randInt(0, 1) === 0;
+                const ans = askArea ? (b * b) : (b * 4);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 4: Thử thách nâng cao',
+                    levelColor: 'bg-rose-100 text-rose-700',
+                    title: `Từ một tờ bìa hình chữ nhật có chiều dài <strong>${a} cm</strong> và chiều rộng <strong>${b} cm</strong>, bạn Hà cắt ra một <strong>hình vuông lớn nhất</strong> có thể. Tính <strong>${askArea ? 'Diện tích (S)' : 'Chu vi (P)'}</strong> của hình vuông vừa cắt được.`,
+                    visual: { a: `Cạnh lớn nhất = ${b} cm`, center: askArea ? 'S = ? cm²' : 'P = ? cm' },
+                    unit: askArea ? 'cm²' : 'cm',
+                    answer: ans,
+                    hint: `Hình vuông lớn nhất cắt ra từ hình chữ nhật sẽ có cạnh a đúng bằng chiều rộng của hình chữ nhật (a = ${b} cm).`,
+                    explanation: `• Cạnh của hình vuông lớn nhất cắt được bằng chiều rộng tờ bìa: a = ${b} (cm).\n• ${askArea ? `Diện tích hình vuông đó là: S = ${b} × ${b} = ${ans} (cm²).` : `Chu vi hình vuông đó là: P = ${b} × 4 = ${ans} (cm).`}`
+                });
+            }
+
+            // --- CÂU 17: RÀO KHU VƯỜN HÌNH VUÔNG CÓ CHỪA LỐI ĐI (Cổng) ---
+            {
+                const a = randInt(6, 12);
+                const S = a * a;
+                const P = a * 4;
+                const gate = randInt(2, 4);
+                const fenceLen = P - gate;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 4: Thử thách nâng cao',
+                    levelColor: 'bg-rose-100 text-rose-700',
+                    title: `Một sân phơi hình vuông có <strong>Diện tích S = ${S} m²</strong>. Người ta xây tường bao xung quanh sân phơi và để chừa một lối đi rộng <strong>${gate} m</strong>. Hỏi bức tường bao quanh dài bao nhiêu mét?`,
+                    visual: { a: 'a = ? m', center: `S = ${S} m² (Cổng ${gate} m)` },
+                    unit: 'm',
+                    answer: fenceLen,
+                    hint: `Bước 1: Tìm cạnh sân phơi a sao cho a × a = ${S}. Bước 2: Tính chu vi P = a × 4. Bước 3: Lấy P trừ đi lối đi (${gate} m).`,
+                    explanation: `• Vì ${a} × ${a} = ${S} nên cạnh sân phơi là a = ${a} (m).\n• Chu vi sân phơi là: P = ${a} × 4 = ${P} (m).\n• Độ dài bức tường bao quanh là: ${P} - ${gate} = ${fenceLen} (m).`
+                });
+            }
+
+            // --- CÂU 18: GHÉP 4 VIÊN GẠCH HÌNH VUÔNG NHỎ THÀNH HÌNH VUÔNG LỚN ---
+            {
+                const smallA = randInt(3, 7);
+                const bigA = smallA * 2;
+                const askPerimeter = randInt(0, 1) === 0;
+                const ans = askPerimeter ? (bigA * 4) : (bigA * bigA);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 4: Thử thách nâng cao',
+                    levelColor: 'bg-rose-100 text-rose-700',
+                    title: `Người ta ghép khít <strong>4 viên gạch hoa hình vuông</strong> có cạnh <strong>${smallA} dm</strong> (xếp thành 2 hàng, mỗi hàng 2 viên) để tạo thành một <strong>hình vuông lớn</strong>. Tính <strong>${askPerimeter ? 'Chu vi (P)' : 'Diện tích (S)'}</strong> của hình vuông lớn đó.`,
+                    visual: { a: `a = ${smallA} × 2 = ? dm`, center: askPerimeter ? 'P lớn = ? dm' : 'S lớn = ? dm²' },
+                    unit: askPerimeter ? 'dm' : 'dm²',
+                    answer: ans,
+                    hint: `Khi xếp 2 hàng, mỗi hàng 2 viên gạch cạnh ${smallA} dm, hình vuông lớn có cạnh a = ${smallA} × 2 = ${bigA} dm.`,
+                    explanation: `• Cạnh của hình vuông lớn là: a = ${smallA} × 2 = ${bigA} (dm).\n• ${askPerimeter ? `Chu vi hình vuông lớn là: P = ${bigA} × 4 = ${ans} (dm).` : `Diện tích hình vuông lớn là: S = ${bigA} × ${bigA} = ${ans} (dm²).`}`
+                });
+            }
+
+            // --- CÂU 19: TĂNG CẠNH HÌNH VUÔNG GẤP ĐÔI THÌ DIỆN TÍCH GẤP MẤY LẦN? ---
+            {
+                const a1 = randInt(3, 6);
+                const a2 = a1 * 2;
+                const s1 = a1 * a1;
+                const s2 = a2 * a2;
+                const ratio = s2 / s1; // Luôn bằng 4
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 4: Chinh phục đỉnh cao',
+                    levelColor: 'bg-rose-100 text-rose-700',
+                    title: `Một tấm bảng thông báo hình vuông ban đầu có cạnh <strong>a = ${a1} dm</strong>. Nếu người ta làm một tấm bảng mới có cạnh <strong>gấp đôi</strong> tấm bảng cũ (cạnh mới là <strong>${a2} dm</strong>) thì <strong>Diện tích (S)</strong> mới gấp mấy lần diện tích cũ?`,
+                    visual: { a: `${a1} dm → ${a2} dm`, center: `S mới : S cũ = ? lần` },
+                    unit: 'lần',
+                    answer: ratio,
+                    hint: `Bước 1: Tính S cũ = ${a1} × ${a1}. Bước 2: Tính S mới = ${a2} × ${a2}. Bước 3: Lấy S mới chia cho S cũ.`,
+                    explanation: `• Diện tích ban đầu là: ${a1} × ${a1} = ${s1} (dm²).\n• Diện tích mới là: ${a2} × ${a2} = ${s2} (dm²).\n• Diện tích mới gấp diện tích cũ số lần là: ${s2} : ${s1} = 4 (lần).`
+                });
+            }
+
+            // --- CÂU 20: BÀI TOÁN TỔNG HỢP LÁT GẠCH VIÊN VUÔNG VÀO SÂN VUÔNG ---
+            {
+                const yardA = randInt(4, 6); // mét -> 40, 50, 60 dm
+                const yardA_dm = yardA * 10;
+                const yardS_dm2 = yardA_dm * yardA_dm;
+                const tileA_dm = 5; // gạch vuông cạnh 5 dm -> S = 25 dm²
+                const tileS_dm2 = tileA_dm * tileA_dm;
+                const numTiles = yardS_dm2 / tileS_dm2;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 4: Chinh phục đỉnh cao',
+                    levelColor: 'bg-rose-100 text-rose-700',
+                    title: `Một sân đình hình vuông có cạnh <strong>a = ${yardA} m</strong>. Người ta dùng các viên gạch hình vuông có cạnh <strong>5 dm</strong> để lát kín sân đình đó. Hỏi cần bao nhiêu viên gạch (biết diện tích mạch vữa không đáng kể)?`,
+                    visual: { a: `Sân a = ${yardA} m`, center: `Gạch vuông cạnh 5 dm` },
+                    unit: 'viên gạch',
+                    answer: numTiles,
+                    hint: `Bước 1: Đổi ${yardA} m = ${yardA_dm} dm và tính S sân = ${yardA_dm} × ${yardA_dm} (dm²). Bước 2: Tính S 1 viên gạch = 5 × 5 = 25 (dm²). Bước 3: Lấy S sân chia cho S 1 viên gạch.`,
+                    explanation: `• Đổi: ${yardA} m = ${yardA_dm} dm.\n• Diện tích sân đình là: ${yardA_dm} × ${yardA_dm} = ${yardS_dm2} (dm²).\n• Diện tích 1 viên gạch là: 5 × 5 = 25 (dm²).\n• Số viên gạch cần dùng là: ${yardS_dm2} : 25 = ${numTiles} (viên gạch).`
+                });
+            }
+
+            return qList;
+        }
+
+        /* =========================================================================
+           4. ĐIỀU KHIỂN LUỒNG TRÒ CHƠI & HIỂN THỊ GIAO DIỆN TƯƠNG TÁC
+           ========================================================================= */
+        function startNewGame() {
+            playSound('click');
+            questions = generateQuestionBank();
+            currentIdx = 0;
+            score = 0;
+            userHistory = [];
+
+            document.getElementById('section-theory').classList.add('hidden');
+            document.getElementById('section-practice').classList.remove('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            document.getElementById('result-container').classList.add('hidden');
+
+            document.getElementById('tab-practice').className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all bg-white text-violet-700 shadow-sm flex items-center gap-2';
+            document.getElementById('tab-theory').className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all text-violet-600 hover:text-violet-800 flex items-center gap-2';
+
+            updateHeaderStats();
+            renderCurrentQuestion();
+        }
+
+        function confirmRestart() {
+            playSound('click');
+            document.getElementById('modal-restart').classList.remove('hidden');
+        }
+
+        function closeRestartModal() {
+            document.getElementById('modal-restart').classList.add('hidden');
+        }
+
+        function updateHeaderStats() {
+            document.getElementById('q-current').innerText = currentIdx + 1;
+            document.getElementById('q-total').innerText = questions.length;
+            document.getElementById('score-display').innerText = score;
+            const pct = ((currentIdx + 1) / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+
+            const q = questions[currentIdx];
+            const badge = document.getElementById('badge-level');
+            badge.innerText = q.level;
+            badge.className = `px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide ${q.levelColor}`;
+        }
+
+        function renderCurrentQuestion() {
+            isAnswered = false;
+            const q = questions[currentIdx];
+            const container = document.getElementById('quiz-container');
+
+            let html = `
+                <div class="space-y-6">
+                    <!-- Tiêu đề câu hỏi -->
+                    <div class="text-lg sm:text-xl font-bold text-slate-800 leading-relaxed">
+                        ${q.title}
+                    </div>
+            `;
+
+            // Hình minh họa hình vuông đi kèm
+            if (q.visual) {
+                html += `
+                    <div class="flex justify-center py-4">
+                        <div class="w-40 h-40 sm:w-44 sm:h-44 bg-violet-50 border-4 border-violet-500 rounded-xl relative flex items-center justify-center shadow-inner">
+                            <span class="absolute -top-4 left-1/2 -translate-x-1/2 bg-violet-600 text-white text-xs font-extrabold px-3 py-0.5 rounded-full shadow-xs whitespace-nowrap">${q.visual.a}</span>
+                            <span class="font-black text-violet-950 text-xs sm:text-sm bg-white/90 px-2.5 py-1.5 rounded-xl border border-violet-200 shadow-xs text-center">${q.visual.center}</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Dạng 1: Trắc nghiệm nhiều lựa chọn (MCQ)
+            if (q.type === 'mcq') {
+                html += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 pt-2">`;
+                q.options.forEach((opt, idx) => {
+                    const letters = ['A', 'B', 'C', 'D'];
+                    html += `
+                        <button onclick="checkMCQ(this, '${opt.replace(/'/g, "\\'")}')" class="mcq-btn btn-game text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-violet-400 bg-slate-50 hover:bg-violet-50 font-bold text-slate-700 flex items-center gap-3 transition-all">
+                            <span class="w-8 h-8 rounded-xl bg-white border border-slate-300 text-violet-600 font-black flex items-center justify-center shrink-0">${letters[idx]}</span>
+                            <span class="text-base">${opt}</span>
+                        </button>
+                    `;
+                });
+                html += `</div>`;
+            }
+
+            // Dạng 2: Điền đáp số trực tiếp (Input)
+            if (q.type === 'input') {
+                html += `
+                    <div class="max-w-md mx-auto pt-2 space-y-4">
+                        <div class="flex items-center gap-3">
+                            <input type="number" id="user-input-val" placeholder="Nhập đáp số..." onkeydown="if(event.key==='Enter') checkInput()" class="w-full text-center text-2xl font-black text-violet-800 bg-violet-50/50 border-2 border-violet-300 focus:border-violet-600 focus:outline-none rounded-2xl py-3 px-4">
+                            <span class="text-base sm:text-lg font-extrabold text-slate-600 bg-slate-100 px-4 py-3.5 rounded-2xl border border-slate-200 whitespace-nowrap">${q.unit}</span>
+                        </div>
+                        <div class="flex gap-3">
+                            <button onclick="toggleHint()" class="px-4 py-3 rounded-2xl font-bold text-sm bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition-colors">
+                                <i class="fa-solid fa-lightbulb mr-1"></i> Gợi ý
+                            </button>
+                            <button id="btn-submit-input" onclick="checkInput()" class="flex-grow btn-game bg-violet-600 hover:bg-violet-700 text-white font-black py-3 px-6 rounded-2xl text-base">
+                                Kiểm Tra Đáp Án
+                            </button>
+                        </div>
+                        <div id="hint-box" class="hidden bg-amber-50 border border-amber-200 p-3 rounded-xl text-sm text-amber-900">
+                            <strong><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Gợi ý:</strong> ${q.hint}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Dạng 3: Điền khuyết từng bước giải (Fill Steps)
+            if (q.type === 'fill_steps') {
+                html += `<div class="space-y-3 bg-slate-50 p-5 rounded-2xl border border-slate-200">`;
+                q.steps.forEach((step, idx) => {
+                    html += `
+                        <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-3 rounded-xl border border-slate-200">
+                            <span class="font-bold text-slate-700 text-sm sm:text-base">${step.label}</span>
+                            <div class="flex items-center gap-2">
+                                <input type="number" id="step-input-${idx}" class="step-input w-24 text-center font-black text-lg text-violet-700 bg-violet-50 border-2 border-violet-300 rounded-xl py-1.5 px-2 focus:outline-none focus:border-violet-600" placeholder="?">
+                                <span class="font-bold text-slate-500 text-sm w-8">${step.unit}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += `
+                        <div class="pt-2 text-right">
+                            <button id="btn-submit-steps" onclick="checkFillSteps()" class="btn-game bg-violet-600 hover:bg-violet-700 text-white font-black py-3 px-8 rounded-2xl text-base">
+                                Kiểm Tra Tất Cả Bước
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Dạng 4: Tương tác vẽ hình vuông trên lưới ô vuông (Grid Draw)
+            if (q.type === 'grid_draw') {
+                html += `
+                    <div class="flex flex-col items-center space-y-4">
+                        <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-sm font-bold bg-slate-100 px-4 py-2 rounded-xl">
+                            <span>Ngang: <strong id="grid-cols" class="text-violet-600 text-base">0</strong> ô</span>
+                            <span>•</span>
+                            <span>Dọc: <strong id="grid-rows" class="text-fuchsia-600 text-base">0</strong> ô</span>
+                            <span>•</span>
+                            <span>Chu vi P: <strong id="grid-p" class="text-emerald-600 text-base">0</strong></span>
+                            <span>•</span>
+                            <span>Diện tích S: <strong id="grid-s" class="text-rose-600 text-base">0</strong></span>
+                        </div>
+
+                        <!-- Lưới 7 hàng x 7 cột -->
+                        <div id="interactive-grid" class="grid grid-cols-7 gap-1 bg-slate-300 p-2 rounded-xl border-2 border-slate-400 touch-none" onmouseleave="endGridDrag()">
+                            ${Array.from({ length: 49 }).map((_, i) => {
+                                const r = Math.floor(i / 7);
+                                const c = i % 7;
+                                return `<div data-r="${r}" data-c="${c}" 
+                                    onmousedown="startGridDrag(${r}, ${c})" 
+                                    onmouseenter="moveGridDrag(${r}, ${c})" 
+                                    onmouseup="endGridDrag()"
+                                    ontouchstart="handleGridTouchStart(event, ${r}, ${c})"
+                                    ontouchmove="handleGridTouchMove(event)"
+                                    ontouchend="endGridDrag()"
+                                    class="grid-cell w-8 h-8 sm:w-10 sm:h-10 bg-white rounded-xs border border-slate-200"></div>`;
+                            }).join('')}
+                        </div>
+
+                        <div class="flex gap-3">
+                            <button onclick="toggleHint()" class="px-4 py-2.5 rounded-xl font-bold text-sm bg-amber-50 text-amber-700 border border-amber-200">
+                                <i class="fa-solid fa-lightbulb mr-1"></i> Gợi ý
+                            </button>
+                            <button id="btn-submit-grid" onclick="checkGridDraw()" class="btn-game bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 px-6 rounded-xl">
+                                Xác Nhận Hình Đã Vẽ
+                            </button>
+                        </div>
+                        <div id="hint-box" class="hidden bg-amber-50 border border-amber-200 p-3 rounded-xl text-sm text-amber-900 max-w-lg text-center">
+                            ${q.hint}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Khu vực phản hồi Đúng/Sai & Giải thích chi tiết + Nút Câu tiếp theo
+            html += `
+                <div id="feedback-area" class="hidden mt-6 p-5 rounded-2xl border-2 transition-all">
+                    <div class="flex items-start gap-3">
+                        <div id="feedback-icon" class="w-10 h-10 rounded-full flex items-center justify-center text-white text-xl shrink-0"></div>
+                        <div class="flex-grow space-y-1">
+                            <h4 id="feedback-title" class="font-black text-lg"></h4>
+                            <p id="feedback-explain" class="text-sm whitespace-pre-line leading-relaxed"></p>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-right">
+                        <button onclick="nextQuestion()" class="btn-game bg-slate-800 hover:bg-slate-900 text-white font-black px-6 py-3 rounded-xl inline-flex items-center gap-2">
+                            <span>${currentIdx < questions.length - 1 ? 'Câu Tiếp Theo' : 'Xem Bảng Tổng Kết'}</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>`;
+
+            container.innerHTML = html;
+
+            gridState = { dragging: false, startR: -1, startC: -1, endR: -1, endC: -1, rows: 0, cols: 0, p: 0, s: 0 };
+
+            const inputEl = document.getElementById('user-input-val');
+            if (inputEl) inputEl.focus();
+        }
+
+        function toggleHint() {
+            playSound('click');
+            const box = document.getElementById('hint-box');
+            if (box) box.classList.toggle('hidden');
+        }
+
+        /* =========================================================================
+           5. LOGIC XỬ LÝ TƯƠNG TÁC LƯỚI Ô VUÔNG
+           ========================================================================= */
+        let gridState = { dragging: false, startR: -1, startC: -1, endR: -1, endC: -1, rows: 0, cols: 0, p: 0, s: 0 };
+
+        function startGridDrag(r, c) {
+            if (isAnswered) return;
+            gridState.dragging = true;
+            gridState.startR = r;
+            gridState.startC = c;
+            gridState.endR = r;
+            gridState.endC = c;
+            updateGridVisuals();
+        }
+
+        function moveGridDrag(r, c) {
+            if (!gridState.dragging || isAnswered) return;
+            gridState.endR = r;
+            gridState.endC = c;
+            updateGridVisuals();
+        }
+
+        function endGridDrag() {
+            gridState.dragging = false;
+        }
+
+        function handleGridTouchStart(e, r, c) {
+            e.preventDefault();
+            startGridDrag(r, c);
+        }
+
+        function handleGridTouchMove(e) {
+            e.preventDefault();
+            if (!gridState.dragging || isAnswered) return;
+            const touch = e.touches[0];
+            const target = document.elementFromPoint(touch.clientX, touch.clientY);
+            if (target && target.classList.contains('grid-cell')) {
+                const r = parseInt(target.getAttribute('data-r'));
+                const c = parseInt(target.getAttribute('data-c'));
+                moveGridDrag(r, c);
+            }
+        }
+
+        function updateGridVisuals() {
+            const minR = Math.min(gridState.startR, gridState.endR);
+            const maxR = Math.max(gridState.startR, gridState.endR);
+            const minC = Math.min(gridState.startC, gridState.endC);
+            const maxC = Math.max(gridState.startC, gridState.endC);
+
+            const cells = document.querySelectorAll('.grid-cell');
+            cells.forEach(cell => {
+                const r = parseInt(cell.getAttribute('data-r'));
+                const c = parseInt(cell.getAttribute('data-c'));
+                if (r >= minR && r <= maxR && c >= minC && c <= maxC) {
+                    cell.classList.add('selected');
+                } else {
+                    cell.classList.remove('selected');
+                }
+            });
+
+            const rows = maxR - minR + 1;
+            const cols = maxC - minC + 1;
+            const p = (rows + cols) * 2;
+            const s = rows * cols;
+
+            gridState.rows = rows;
+            gridState.cols = cols;
+            gridState.p = p;
+            gridState.s = s;
+
+            document.getElementById('grid-cols').innerText = cols;
+            document.getElementById('grid-rows').innerText = rows;
+            document.getElementById('grid-p').innerText = p;
+            document.getElementById('grid-s').innerText = s;
+        }
+
+        /* =========================================================================
+           6. KIỂM TRA ĐÁP ÁN CÁC DẠNG BÀI TẬP
+           ========================================================================= */
+        function checkMCQ(btnEl, selectedOpt) {
+            if (isAnswered) return;
+            isAnswered = true;
+            const q = questions[currentIdx];
+            const isCorrect = (selectedOpt === q.answer);
+
+            const allBtns = document.querySelectorAll('.mcq-btn');
+            allBtns.forEach(b => {
+                b.disabled = true;
+                if (b.innerText.includes(q.answer)) {
+                    b.classList.remove('bg-slate-50', 'border-slate-200');
+                    b.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                }
+            });
+
+            if (!isCorrect) {
+                btnEl.classList.remove('bg-slate-50', 'border-slate-200');
+                btnEl.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900', 'animate-shake');
+            } else {
+                btnEl.classList.add('animate-pop');
+            }
+
+            showFeedback(isCorrect, q.explanation);
+        }
+
+        function checkInput() {
+            if (isAnswered) return;
+            const inputEl = document.getElementById('user-input-val');
+            const val = parseFloat(inputEl.value);
+
+            if (isNaN(val)) {
+                inputEl.classList.add('animate-shake', 'border-rose-500');
+                setTimeout(() => inputEl.classList.remove('animate-shake', 'border-rose-500'), 400);
+                return;
+            }
+
+            isAnswered = true;
+            inputEl.disabled = true;
+            document.getElementById('btn-submit-input').disabled = true;
+
+            const q = questions[currentIdx];
+            const isCorrect = (val === q.answer);
+
+            if (isCorrect) {
+                inputEl.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900', 'animate-pop');
+            } else {
+                inputEl.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900', 'animate-shake');
+            }
+
+            showFeedback(isCorrect, q.explanation);
+        }
+
+        function checkFillSteps() {
+            if (isAnswered) return;
+            const q = questions[currentIdx];
+            let allFilled = true;
+            let allCorrect = true;
+
+            q.steps.forEach((step, idx) => {
+                const inp = document.getElementById(`step-input-${idx}`);
+                const val = parseFloat(inp.value);
+                if (isNaN(val)) allFilled = false;
+            });
+
+            if (!allFilled) {
+                document.getElementById('btn-submit-steps').classList.add('animate-shake');
+                setTimeout(() => document.getElementById('btn-submit-steps').classList.remove('animate-shake'), 400);
+                return;
+            }
+
+            isAnswered = true;
+            document.getElementById('btn-submit-steps').disabled = true;
+
+            q.steps.forEach((step, idx) => {
+                const inp = document.getElementById(`step-input-${idx}`);
+                inp.disabled = true;
+                const val = parseFloat(inp.value);
+                if (val === step.answer) {
+                    inp.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                } else {
+                    allCorrect = false;
+                    inp.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900');
+                }
+            });
+
+            showFeedback(allCorrect, q.explanation);
+        }
+
+        function checkGridDraw() {
+            if (isAnswered) return;
+            if (gridState.rows === 0 || gridState.cols === 0) {
+                document.getElementById('interactive-grid').classList.add('animate-shake');
+                setTimeout(() => document.getElementById('interactive-grid').classList.remove('animate-shake'), 400);
+                return;
+            }
+
+            isAnswered = true;
+            document.getElementById('btn-submit-grid').disabled = true;
+            const q = questions[currentIdx];
+
+            const isSquare = (gridState.rows === gridState.cols);
+            const valToCheck = (q.mode === 'P') ? gridState.p : gridState.s;
+            const isCorrect = isSquare && (valToCheck === q.targetVal);
+
+            let customExplain = q.explanation;
+            if (!isSquare) {
+                customExplain = `Em đang vẽ hình chữ nhật (${gridState.cols} ô × ${gridState.rows} ô). Đề bài yêu cầu vẽ HÌNH VUÔNG (số ô ngang phải bằng số ô dọc) nhé! ` + q.explanation;
+            }
+
+            showFeedback(isCorrect, customExplain);
+        }
+
+        function showFeedback(isCorrect, explanation) {
+            const fbArea = document.getElementById('feedback-area');
+            const fbIcon = document.getElementById('feedback-icon');
+            const fbTitle = document.getElementById('feedback-title');
+            const fbExplain = document.getElementById('feedback-explain');
+
+            fbArea.classList.remove('hidden');
+
+            if (isCorrect) {
+                playSound('correct');
+                score += 10;
+                document.getElementById('score-display').innerText = score;
+                fbArea.className = 'mt-6 p-5 rounded-2xl border-2 bg-emerald-50 border-emerald-300 text-emerald-900 animate-pop';
+                fbIcon.className = 'w-10 h-10 rounded-full flex items-center justify-center text-white text-xl shrink-0 bg-emerald-500';
+                fbIcon.innerHTML = '<i class="fa-solid fa-check"></i>';
+                fbTitle.innerText = 'Chính xác! +10 điểm';
+            } else {
+                playSound('wrong');
+                fbArea.className = 'mt-6 p-5 rounded-2xl border-2 bg-rose-50 border-rose-300 text-rose-900';
+                fbIcon.className = 'w-10 h-10 rounded-full flex items-center justify-center text-white text-xl shrink-0 bg-rose-500';
+                fbIcon.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                fbTitle.innerText = 'Chưa chính xác rồi! Xem lời giải nhé:';
+            }
+
+            fbExplain.innerText = explanation;
+
+            userHistory.push({
+                index: currentIdx + 1,
+                level: questions[currentIdx].level,
+                isCorrect: isCorrect,
+                explain: explanation
+            });
+        }
+
+        function nextQuestion() {
+            playSound('click');
+            if (currentIdx < questions.length - 1) {
+                currentIdx++;
+                updateHeaderStats();
+                renderCurrentQuestion();
+            } else {
+                showFinalResults();
+            }
+        }
+
+        /* =========================================================================
+           7. BẢNG TỔNG KẾT & HIỆU ỨNG PHÁO HOA CHÚC MỪNG
+           ========================================================================= */
+        function showFinalResults() {
+            playSound('win');
+            document.getElementById('quiz-container').classList.add('hidden');
+            const resContainer = document.getElementById('result-container');
+            resContainer.classList.remove('hidden');
+
+            const correctCount = userHistory.filter(h => h.isCorrect).length;
+            document.getElementById('final-score').innerText = `${score} / ${questions.length * 10}`;
+            document.getElementById('final-correct').innerText = `${correctCount} / ${questions.length}`;
+
+            let title = '';
+            let subtitle = '';
+            let rank = '';
+
+            if (correctCount >= 18) {
+                title = 'Siêu Đẳng! Nhà Toán Học Nhí!';
+                subtitle = 'Em đã chinh phục xuất sắc 20 thử thách thực tế về Hình vuông!';
+                rank = 'Bậc Thầy';
+                confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 } });
+            } else if (correctCount >= 14) {
+                title = 'Rất Tốt! Cố Gắng Thêm Chút Nữa!';
+                subtitle = 'Em đã nắm vững kiến thức và vận dụng tốt các công thức P và S của hình vuông.';
+                rank = 'Chuyên Gia';
+                confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+            } else {
+                title = 'Hoàn Thành 20 Thử Thách!';
+                subtitle = 'Hãy ôn lại phần Công thức và chơi lại với bộ số liệu mới để đạt điểm cao hơn nhé!';
+                rank = 'Tập Sự';
+            }
+
+            document.getElementById('result-title').innerText = title;
+            document.getElementById('result-subtitle').innerText = subtitle;
+            document.getElementById('final-rank').innerText = rank;
+
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = userHistory.map(item => `
+                <div class="p-3 rounded-xl bg-white border ${item.isCorrect ? 'border-emerald-200' : 'border-rose-200'} flex items-start gap-3">
+                    <span class="w-6 h-6 rounded-full ${item.isCorrect ? 'bg-emerald-500' : 'bg-rose-500'} text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                        ${item.isCorrect ? '<i class="fa-solid fa-check"></i>' : '<i class="fa-solid fa-xmark"></i>'}
+                    </span>
+                    <div>
+                        <div class="font-bold text-slate-800">Câu ${item.index} <span class="text-xs font-normal text-slate-500">(${item.level})</span></div>
+                        <div class="text-xs text-slate-600 mt-0.5">${item.explain}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.onload = function() {
+            updateLab();
+        };
+    </script>
+</body>
+</html>
