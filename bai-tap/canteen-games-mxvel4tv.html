@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Khu Trò Chơi Căn Tin — Lớp 5/1</title>
+  <style>
+    :root {
+      --cream: #fff9ee;
+      --cream-2: #f7e6c9;
+      --honey: #e5a95c;
+      --wood: #b87333;
+      --wood-dark: #7a4618;
+      --orange: #ff9457;
+      --orange-soft: #ffe3cf;
+      --teal: #2a9d8f;
+      --teal-soft: #d9f3ef;
+      --red: #e76f51;
+      --green: #2e9e6b;
+      --ink: #3d2817;
+      --muted: #7c5c43;
+      --shadow: 0 8px 0 rgba(122, 70, 24, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: linear-gradient(180deg, #fff5e2 0%, #f9e2be 100%);
+      color: var(--ink);
+      font-family: "Segoe UI", Roboto, "Noto Sans", system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 18px 28px;
+    }
+
+    /* Header quầy căn tin */
+    .top-bar {
+      background: linear-gradient(180deg, #fffdf8 0%, var(--cream-2) 100%);
+      border: 3px solid var(--wood);
+      border-radius: 22px;
+      padding: 14px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-badge {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--orange), #ffc178);
+      border: 2.5px solid var(--wood-dark);
+      display: grid;
+      place-items: center;
+      font-size: 30px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(20px, 2.5vw, 30px);
+      line-height: 1.15;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill {
+      background: #fff;
+      border: 2px solid var(--wood);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill.accent {
+      background: var(--orange-soft);
+      border-color: var(--orange);
+    }
+
+    .btn {
+      border: 2px solid var(--wood-dark);
+      background: linear-gradient(180deg, #ffe2b3, var(--honey));
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 14px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 0.08s ease, filter 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover:not(:disabled) { filter: brightness(1.04); }
+    .btn:active:not(:disabled) { transform: translateY(2px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn.primary {
+      background: linear-gradient(180deg, #ffa873, var(--orange));
+      color: #fff;
+      text-shadow: 0 1px 1px rgba(0,0,0,0.2);
+    }
+    .btn.teal {
+      background: linear-gradient(180deg, #43b5a6, var(--teal));
+      color: #fff;
+      border-color: #1b6b61;
+    }
+    .btn.ghost {
+      background: #fff;
+    }
+    .btn.active-mode {
+      outline: 3px solid var(--teal);
+      background: var(--teal-soft);
+    }
+
+    /* Kệ căn tin */
+    .zones {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 980px) {
+      .zones { grid-template-columns: 1fr; }
+    }
+
+    .zone-panel {
+      background: var(--cream);
+      border: 3px solid var(--wood);
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+    .zone-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 2px dashed var(--wood-light);
+      margin-bottom: 14px;
+    }
+    .zone-header h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .game-card {
+      background: linear-gradient(180deg, #ffffff 0%, #fff4df 100%);
+      border: 2.5px solid var(--wood-light);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .game-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--orange);
+    }
+    .game-card .emoji {
+      font-size: 34px;
+      line-height: 1;
+    }
+    .game-card .title {
+      font-weight: 800;
+      font-size: 16px;
+      margin: 6px 0 3px;
+    }
+    .game-card .desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .game-card .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--wood-dark);
+    }
+
+    .spin-banner {
+      background: #fff4df;
+      border: 2px solid var(--honey);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Khu vực chơi game */
+    .stage {
+      margin-top: 18px;
+      background: var(--cream);
+      border: 3px solid var(--wood);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: none;
+    }
+    .stage.active { display: block; }
+
+    .stage-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--cream-2);
+      margin-bottom: 16px;
+    }
+    .stage-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 0;
+    }
+    .stage-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .shelf-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .food-btn {
+      background: #fff;
+      border: 2.5px solid var(--wood-light);
+      border-radius: 16px;
+      padding: 12px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-weight: 700;
+      font-size: 14px;
+      transition: transform 0.08s, border-color 0.12s;
+    }
+    .food-btn:hover { transform: scale(1.03); border-color: var(--orange); }
+    .food-btn.selected { background: var(--teal-soft); border-color: var(--teal); }
+    .food-btn .ico { font-size: 32px; }
+
+    .tray-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .drop-slot {
+      min-height: 120px;
+      background: #fff;
+      border: 2.5px dashed var(--wood);
+      border-radius: 18px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .drop-slot.drag-over { background: var(--teal-soft); border-style: solid; }
+    .drop-slot h4 { margin: 0; font-size: 14px; color: var(--wood-dark); }
+
+    .combo-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0;
+    }
+    .chip {
+      background: var(--orange-soft);
+      border: 2px solid var(--orange);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .status-box {
+      background: #fff;
+      border: 2px solid var(--wood-light);
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin-top: 12px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .gift-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(150px, 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+    @media (max-width: 640px) {
+      .gift-row { grid-template-columns: 1fr; }
+    }
+    .gift-box {
+      background: linear-gradient(180deg, #ffbe76, #ff8b5a);
+      border: 3px solid var(--wood-dark);
+      border-radius: 22px;
+      padding: 24px 14px;
+      text-align: center;
+      cursor: pointer;
+      font-weight: 800;
+      box-shadow: var(--shadow);
+      animation: wiggle 1.4s ease-in-out infinite;
+    }
+    .gift-box.opened {
+      animation: none;
+      background: #fff;
+      cursor: default;
+    }
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: rotate(2deg); }
+    }
+
+    .canvas-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    canvas {
+      max-width: 100%;
+      border-radius: 20px;
+      border: 3px solid var(--wood);
+      background: #fff;
+      touch-action: none;
+    }
+
+    .quiz-opts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 14px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+      z-index: 999;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Thanh tiêu đề -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-badge">🍱</div>
+        <div>
+          <h1>Khu Trò Chơi Căn Tin — Lớp 5/1</h1>
+          <p id="studentInfo">Học sinh: Khách lớp 5/1 • Chế độ độc lập (localStorage)</p>
+        </div>
+      </div>
+      <div class="hud">
+        <div class="pill accent">⭐ Điểm: <span id="hudPoints">0</span></div>
+        <div class="pill">⚡ Hệ số tới: <span id="hudMultiplier">x1</span></div>
+        <div class="pill">🎟️ Lượt tuần: <span id="hudSpins">1 miễn phí + 2 mua</span></div>
+        <button class="btn ghost" id="soundToggle" type="button">🔊 Âm thanh: Bật</button>
+      </div>
+    </header>
+
+    <!-- Màn hình chính 2 khu -->
+    <main class="zones" id="menuView">
+      <section class="zone-panel">
+        <div class="zone-header">
+          <h2>🥗 Góc Luyện Tập Kiếm Điểm (7 trò)</h2>
+          <span class="pill">Tối đa 3 lượt nhận điểm/trò/ngày</span>
+        </div>
+        <div class="game-grid" id="practiceGrid"></div>
+      </section>
+
+      <section class="zone-panel">
+        <div class="zone-header">
+          <h2>🎁 Góc May Mắn Tuần Này (3 trò)</h2>
+          <span class="pill" id="weekBadge">Tuần ISO</span>
+        </div>
+        <div class="spin-banner">
+          <div id="spinStatusText">Còn 1 lượt miễn phí tuần này</div>
+          <button class="btn teal" id="buySpinBtn" type="button">Đổi 1 lượt = 30 điểm</button>
+        </div>
+        <div class="game-grid" id="luckyGrid"></div>
+      </section>
+    </main>
+
+    <!-- Khu vực chơi game -->
+    <section class="stage" id="gameStage">
+      <div class="stage-top">
+        <h2 class="stage-title" id="stageTitle">Tên trò chơi</h2>
+        <div class="stage-controls">
+          <button class="btn" id="replayBtn" type="button">🔄 Chơi lại</button>
+          <button class="btn ghost" id="backMenuBtn" type="button">🏠 Quay lại menu</button>
+        </div>
+      </div>
+      <div class="mode-bar" id="modeBar"></div>
+      <div id="gameBody"></div>
+      <div class="status-box" id="stageStatus">Sẵn sàng!</div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ==================== ÂM THANH WEB AUDIO API ====================
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function playTone(freq = 520, duration = 0.09, type = 'sine', volume = 0.08) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.value = volume;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    function playTick() { playTone(760, 0.04, 'triangle', 0.05); }
+    function playOk() { playTone(660, 0.12, 'sine', 0.08); setTimeout(() => playTone(880, 0.14, 'sine', 0.08), 80); }
+    function playErr() { playTone(220, 0.18, 'sawtooth', 0.06); }
+
+    // ==================== MÃ TUẦN ISO & TRẠNG THÁI ====================
+    function getISOWeekKey(date = new Date()) {
+      const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+      const dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+    }
+
+    function getTodayKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const isEmbedded = window.parent && window.parent !== window;
+    const currentWeek = getISOWeekKey();
+    const todayKey = getTodayKey();
+
+    const defaultState = {
+      studentId: urlParams.get('id') || 'hs-501',
+      points: Number(urlParams.get('points') || 100),
+      week: currentWeek,
+      freeSpin: urlParams.has('freeSpin') ? Number(urlParams.get('freeSpin')) : 1,
+      extraLeft: urlParams.has('extraLeft') ? Number(urlParams.get('extraLeft')) : 2,
+      multiplierNext: 1,
+      dailyPlays: {}, // { [today]: { [gameId]: count } }
+      lastSubmitAt: 0
+    };
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem('canteen_501_state');
+        if (!raw) return { ...defaultState };
+        const parsed = JSON.parse(raw);
+        const state = { ...defaultState, ...parsed };
+        if (state.week !== currentWeek) {
+          state.week = currentWeek;
+          state.freeSpin = 1;
+          state.extraLeft = 2;
+        }
+        return state;
+      } catch (_) {
+        return { ...defaultState };
+      }
+    }
+
+    let state = loadLocalState();
+    function saveState() {
+      try { localStorage.setItem('canteen_501_state', JSON.stringify(state)); } catch (_) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function renderHUD() {
+      document.getElementById('weekBadge').textContent = `Tuần ${state.week}`;
+      document.getElementById('studentInfo').textContent =
+        `Học sinh: ${state.studentId} • ${isEmbedded ? 'Kết nối app chính' : 'Chế độ độc lập (localStorage)'}`;
+      document.getElementById('hudPoints').textContent = state.points;
+      document.getElementById('hudMultiplier').textContent = `x${state.multiplierNext}`;
+      document.getElementById('hudSpins').textContent =
+        `${state.freeSpin > 0 ? '1 miễn phí' : '0 miễn phí'} + ${state.extraLeft} mua`;
+
+      document.getElementById('spinStatusText').textContent = state.freeSpin > 0
+        ? 'Còn 1 lượt miễn phí tuần này'
+        : `Hết lượt miễn phí • Còn ${state.extraLeft}/2 lượt mua tuần này`;
+
+      const buyBtn = document.getElementById('buySpinBtn');
+      buyBtn.disabled = state.extraLeft <= 0 || state.points < 30;
+      buyBtn.textContent = state.extraLeft > 0
+        ? `Đổi 1 lượt = 30 điểm (còn ${state.extraLeft})`
+        : 'Đã hết lượt mua tuần này';
+    }
+
+    // Lắng nghe INIT_STATE từ app chính
+    window.addEventListener('message', (event) => {
+      const data = event.data;
+      if (!data || data.type !== 'INIT_STATE') return;
+      if (typeof data.points === 'number') state.points = data.points;
+      if (typeof data.freeSpin === 'number') state.freeSpin = data.freeSpin;
+      if (typeof data.extraLeft === 'number') state.extraLeft = data.extraLeft;
+      if (data.id) state.studentId = data.id;
+      saveState();
+      renderHUD();
+    });
+
+    // ==================== DANH SÁCH 10 TRÒ CHƠI ====================
+    const GAMES = [
+      { id: 1, group: 'A', emoji: '🧁', name: 'Đầu Bếp Nhí Phục Vụ Thần Tốc', desc: 'Chọn đúng combo món ăn trước khi hết giờ.', teamMode: true },
+      { id: 2, group: 'A', emoji: '🧮', name: 'Tính Tiền Siêu Tốc', desc: 'Toán lớp 5: thập phân, % giảm giá, tiền thối.', teamMode: true },
+      { id: 3, group: 'A', emoji: '🥗', name: 'Bữa Ăn Cân Bằng', desc: 'Đủ 4 nhóm chất & không vượt ngân sách/calo.', teamMode: true },
+      { id: 4, group: 'A', emoji: '👀', name: 'Đoán Món Bị Mất', desc: 'Nhớ kệ 8 món trong 5s rồi tìm món biến mất.', teamMode: true },
+      { id: 5, group: 'A', emoji: '🧪', name: 'Công Thức Pha Chế', desc: 'Đổi ml ↔ lít, g ↔ kg, nhân đôi công thức.', teamMode: true },
+      { id: 6, group: 'A', emoji: '🏃', name: 'Xếp Hàng Giờ Ra Chơi', desc: 'Phân loại nhanh món vào 4 khay theo nhịp tăng dần.', teamMode: true },
+      { id: 7, group: 'A', emoji: '❓', name: 'Đố Vui Căn Tin', desc: 'Trắc nghiệm 10 câu ngẫu nhiên từ ngân hàng 40+ câu.', teamMode: true },
+      { id: 8, group: 'B', emoji: '🎡', name: 'Vòng Quay May Mắn', desc: 'Quay Canvas nhận điểm, x2 hoặc thêm lượt.', teamMode: false },
+      { id: 9, group: 'B', emoji: '🪙', name: 'Thẻ Cào Bí Ẩn', desc: 'Cào lớp bạc trên Canvas để mở thưởng.', teamMode: false },
+      { id: 10, group: 'B', emoji: '🎁', name: 'Hộp Quà Căn Tin', desc: 'Chọn 1 trong 3 hộp quà lắc lư bí ẩn.', teamMode: false }
+    ];
+
+    const FOODS = [
+      { name: 'Cupcake', emoji: '🧁', cat: 'Đồ ngọt', group: 'tinh_bot', kcal: 180, price: 12.5 },
+      { name: 'Nước cam', emoji: '🧃', cat: 'Thức uống', group: 'nuoc', kcal: 90, price: 10.0 },
+      { name: 'Bánh mì', emoji: '🥖', cat: 'Món mặn', group: 'tinh_bot', kcal: 240, price: 15.0 },
+      { name: 'Táo đỏ', emoji: '🍎', cat: 'Trái cây', group: 'vitamin', kcal: 75, price: 8.5 },
+      { name: 'Trứng luộc', emoji: '🥚', cat: 'Món mặn', group: 'dam', kcal: 110, price: 7.0 },
+      { name: 'Sữa tươi', emoji: '🥛', cat: 'Thức uống', group: 'nuoc', kcal: 130, price: 9.5 },
+      { name: 'Cơm cuộn', emoji: '🍙', cat: 'Món mặn', group: 'tinh_bot', kcal: 210, price: 16.0 },
+      { name: 'Chuối', emoji: '🍌', cat: 'Trái cây', group: 'vitamin', kcal: 95, price: 6.5 },
+      { name: 'Thịt xiên', emoji: '🍢', cat: 'Món mặn', group: 'dam', kcal: 220, price: 18.0 },
+      { name: 'Bánh quy', emoji: '🍪', cat: 'Đồ ngọt', group: 'tinh_bot', kcal: 140, price: 8.0 },
+      { name: 'Dâu tây', emoji: '🍓', cat: 'Trái cây', group: 'vitamin', kcal: 55, price: 11.0 },
+      { name: 'Đậu hũ', emoji: '🧈', cat: 'Món mặn', group: 'dam', kcal: 120, price: 9.0 }
+    ];
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    // ==================== CHỐNG SPAM & GỬI ĐIỂM ====================
+    function submitPracticeScore(gameId, rawScore) {
+      const now = Date.now();
+      if (now - state.lastSubmitAt < 1200) {
+        showToast('Vui lòng đợi 1 giây trước khi gửi điểm tiếp!');
+        return;
+      }
+      state.lastSubmitAt = now;
+
+      state.dailyPlays[todayKey] = state.dailyPlays[todayKey] || {};
+      const count = state.dailyPlays[todayKey][gameId] || 0;
+      const eligible = count < 3;
+      state.dailyPlays[todayKey][gameId] = count + 1;
+
+      const mult = eligible ? state.multiplierNext : 1;
+      const finalScore = eligible ? Math.round(rawScore * mult) : 0;
+
+      if (eligible) {
+        state.points += finalScore;
+        state.multiplierNext = 1;
+      }
+      saveState();
+      renderHUD();
+
+      const modeLabel = currentMode === 'team' ? 'Chia 2 đội' : 'Cá nhân';
+      window.parent.postMessage({
+        type: 'ADD_SCORE',
+        gameId,
+        score: finalScore,
+        mode: currentMode
+      }, '*');
+
+      playOk();
+      document.getElementById('stageStatus').innerHTML = eligible
+        ? `🎉 Hoàn thành (${modeLabel})! Cộng <b>+${finalScore} điểm</b> (lượt nhận điểm ${count + 1}/3 hôm nay).`
+        : `ℹ️ Bạn đã dùng hết 3/3 lượt nhận điểm hôm nay cho trò này. Vẫn có thể luyện tập tự do (+0 điểm).`;
+    }
+
+    function consumeSpin(gameId) {
+      let mode = null;
+      if (state.freeSpin > 0) {
+        state.freeSpin -= 1;
+        mode = 'free';
+      } else if (state.extraLeft > 0 && state.points >= 30) {
+        state.extraLeft -= 1;
+        state.points -= 30;
+        mode = 'paid';
+      } else {
+        return null;
+      }
+      saveState();
+      renderHUD();
+      window.parent.postMessage({
+        type: 'USE_SPIN',
+        mode,
+        cost: mode === 'paid' ? 30 : 0,
+        gameId
+      }, '*');
+      return mode;
+    }
+
+    function reportSpinReward(rewardText, rewardPoints, extraTurn = false, multNext = 1) {
+      if (rewardPoints > 0) state.points += rewardPoints;
+      if (extraTurn) {
+        if (state.freeSpin === 0) state.freeSpin = 1;
+        else if (state.extraLeft < 2) state.extraLeft += 1;
+      }
+      if (multNext > 1) state.multiplierNext = multNext;
+      saveState();
+      renderHUD();
+
+      const drawnNumber = randInt(100, 999);
+      window.parent.postMessage({
+        type: 'SPIN_REWARD',
+        rewardText,
+        rewardPoints,
+        drawnNumber
+      }, '*');
+      playOk();
+    }
+
+    // ==================== RENDER MENU ====================
+    let activeGame = null;
+    let currentMode = 'solo';
+    let activeTimers = [];
+
+    function clearTimers() {
+      activeTimers.forEach(t => clearInterval(t));
+      activeTimers.forEach(t => clearTimeout(t));
+      activeTimers = [];
+    }
+
+    function buildMenuCards() {
+      const pGrid = document.getElementById('practiceGrid');
+      const lGrid = document.getElementById('luckyGrid');
+      pGrid.innerHTML = '';
+      lGrid.innerHTML = '';
+
+      GAMES.forEach(g => {
+        const card = document.createElement('div');
+        card.className = 'game-card';
+        const usedToday = (state.dailyPlays[todayKey] && state.dailyPlays[todayKey][g.id]) || 0;
+        card.innerHTML = `
+          <div>
+            <div class="emoji">${g.emoji}</div>
+            <div class="title">${g.id}. ${g.name}</div>
+            <div class="desc">${g.desc}</div>
+          </div>
+          <div class="meta">
+            <span>${g.group === 'A' ? `Điểm hôm nay: ${Math.min(usedToday, 3)}/3` : 'Dùng lượt tuần'}</span>
+            <span>Chơi ▶</span>
+          </div>
+        `;
+        card.onclick = () => openGame(g.id);
+        (g.group === 'A' ? pGrid : lGrid).appendChild(card);
+      });
+    }
+
+    function openGame(gameId) {
+      clearTimers();
+      const g = GAMES.find(x => x.id === gameId);
+      if (!g) return;
+      activeGame = g;
+      currentMode = 'solo';
+
+      document.getElementById('menuView').style.display = 'none';
+      const stage = document.getElementById('gameStage');
+      stage.classList.add('active');
+      document.getElementById('stageTitle').textContent = `${g.emoji} ${g.name}`;
+
+      const modeBar = document.getElementById('modeBar');
+      modeBar.innerHTML = '';
+      if (g.teamMode) {
+        const b1 = document.createElement('button');
+        b1.className = 'btn active-mode';
+        b1.textContent = '🧑 Cá nhân';
+        const b2 = document.createElement('button');
+        b2.className = 'btn';
+        b2.textContent = '👥 Chia 2 đội';
+        b1.onclick = () => { currentMode = 'solo'; b1.classList.add('active-mode'); b2.classList.remove('active-mode'); };
+        b2.onclick = () => { currentMode = 'team'; b2.classList.add('active-mode'); b1.classList.remove('active-mode'); };
+        modeBar.append(b1, b2);
+      }
+      startCurrentGame();
+    }
+
+    function startCurrentGame() {
+      clearTimers();
+      const body = document.getElementById('gameBody');
+      const status = document.getElementById('stageStatus');
+      body.innerHTML = '';
+      status.textContent = 'Bắt đầu lượt mới!';
+      if (!activeGame) return;
+
+      switch (activeGame.id) {
+        case 1: runGame1(body); break;
+        case 2: runGame2(body); break;
+        case 3: runGame3(body); break;
+        case 4: runGame4(body); break;
+        case 5: runGame5(body); break;
+        case 6: runGame6(body); break;
+        case 7: runGame7(body); break;
+        case 8: runGame8(body); break;
+        case 9: runGame9(body); break;
+        case 10: runGame10(body); break;
+      }
+    }
+
+    // ==================== 1) ĐẦU BẾP NHÍ ====================
+    function runGame1(body) {
+      let timeLeft = 20;
+      let score = 0;
+      let combo = [];
+      let picked = [];
+
+      function newOrder() {
+        const count = randInt(2, 4);
+        combo = Array.from({ length: count }, () => FOODS[randInt(0, FOODS.length - 1)]);
+        picked = [];
+        render();
+      }
+
+      function render() {
+        const shelf = shuffle(FOODS).slice(0, 8);
+        body.innerHTML = `
+          <div class="pill accent">⏳ Thời gian: <span id="g1Time">${timeLeft}s</span> • Điểm tạm: <b>${score}</b></div>
+          <div class="combo-chips">
+            <span style="font-weight:700;">Khách gọi:</span>
+            ${combo.map((c, i) => `<span class="chip">${picked[i] ? '✅ ' : ''}${c.emoji} ${c.name}</span>`).join('')}
+          </div>
+          <div class="shelf-grid" id="g1Shelf"></div>
+        `;
+        const grid = document.getElementById('g1Shelf');
+        shelf.forEach(item => {
+          const btn = document.createElement('button');
+          btn.className = 'food-btn';
+          btn.innerHTML = `<span class="ico">${item.emoji}</span><span>${item.name}</span>`;
+          btn.onclick = () => {
+            const target = combo[picked.length];
+            if (target && item.name === target.name) {
+              picked.push(item);
+              playTick();
+              if (picked.length === combo.length) {
+                score += 12;
+                newOrder();
+              } else {
+                render();
+              }
+            } else {
+              playErr();
+              document.getElementById('stageStatus').textContent = `Sai món! Cần chọn ${target.emoji} ${target.name}.`;
+            }
+          };
+          grid.appendChild(btn);
+        });
+      }
+
+      newOrder();
+      const iv = setInterval(() => {
+        timeLeft -= 1;
+        const el = document.getElementById('g1Time');
+        if (el) el.textContent = `${timeLeft}s`;
+        if (timeLeft <= 0) {
+          clearInterval(iv);
+          body.querySelectorAll('button').forEach(b => b.disabled = true);
+          submitPracticeScore(1, Math.max(5, score));
+        }
+      }, 1000);
+      activeTimers.push(iv);
+    }
+
+    // ==================== 2) TÍNH TIỀN SIÊU TỐC ====================
+    function runGame2(body) {
+      const qty = randInt(2, 5);
+      const unitPrice = (randInt(8, 24) + 0.5);
+      const discount = [0, 10, 15, 20][randInt(0, 3)];
+      const subtotal = +(qty * unitPrice).toFixed(2);
+      const total = +(subtotal * (1 - discount / 100)).toFixed(2);
+      const askChange = Math.random() < 0.5;
+      const paid = Math.ceil(total / 50) * 50 + 50;
+      const answer = askChange ? +(paid - total).toFixed(2) : total;
+
+      body.innerHTML = `
+        <div class="status-box">
+          🧾 Đơn hàng: <b>${qty} phần × ${unitPrice.toFixed(1)}k</b> • Giảm giá: <b>${discount}%</b>
+          ${askChange ? `• Khách đưa: <b>${paid}k</b>. Tính <b>tiền thối lại (k)</b>?` : `. Tính <b>tổng tiền phải trả (k)</b>?`}
+        </div>
+        <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+          <input id="g2Input" type="number" step="0.01" placeholder="Nhập đáp án..." style="padding:10px 14px; border-radius:12px; border:2px solid var(--wood); font-size:16px; width:200px;" />
+          <button class="btn primary" id="g2Check" type="button">Kiểm tra</button>
+        </div>
+      `;
+      document.getElementById('g2Check').onclick = function () {
+        this.disabled = true;
+        const val = parseFloat(document.getElementById('g2Input').value);
+        if (Math.abs(val - answer) < 0.15) {
+          submitPracticeScore(2, 20);
+        } else {
+          playErr();
+          document.getElementById('stageStatus').textContent = `Chưa đúng! Đáp án chính xác là ${answer}k.`;
+        }
+      };
+    }
+
+    // ==================== 3) BỮA ĂN CÂN BẰNG ====================
+    function runGame3(body) {
+      const budget = randInt(42, 62);
+      const maxKcal = randInt(680, 920);
+      const pool = shuffle(FOODS).slice(0, 8);
+      const tray = { tinh_bot: [], dam: [], vitamin: [], nuoc: [] };
+
+      function render() {
+        const all = Object.values(tray).flat();
+        const sumPrice = all.reduce((s, x) => s + x.price, 0);
+        const sumKcal = all.reduce((s, x) => s + x.kcal, 0);
+        const groupsOk = ['tinh_bot', 'dam', 'vitamin', 'nuoc'].every(k => tray[k].length > 0);
+
+        body.innerHTML = `
+          <div class="pill accent">💰 Ngân sách: <b>${sumPrice.toFixed(1)}k / ${budget}k</b> • 🔥 Calo: <b>${sumKcal} / ${maxKcal} kcal</b></div>
+          <div class="shelf-grid" id="g3Pool"></div>
+          <div class="tray-grid">
+            ${[
+              ['tinh_bot', '🌾 Tinh bột'],
+              ['dam', '🍗 Đạm'],
+              ['vitamin', '🥦 Vitamin/Khoáng'],
+              ['nuoc', '💧 Nước']
+            ].map(([k, label]) => `
+              <div class="drop-slot" data-group="${k}">
+                <h4>${label}</h4>
+                ${tray[k].map(x => `<span class="chip">${x.emoji} ${x.name}</span>`).join('')}
+              </div>
+            `).join('')}
+          </div>
+          <div style="margin-top:12px;">
+            <button class="btn primary" id="g3Submit" type="button">Nộp khay ăn</button>
+          </div>
+        `;
+
+        const poolEl = document.getElementById('g3Pool');
+        pool.forEach(item => {
+          const btn = document.createElement('button');
+          btn.className = 'food-btn';
+          btn.draggable = true;
+          btn.innerHTML = `<span class="ico">${item.emoji}</span><span>${item.name}</span><small>${item.price}k • ${item.kcal} cal</small>`;
+          const addItem = () => {
+            tray[item.group].push(item);
+            playTick();
+            render();
+          };
+          btn.onclick = addItem;
+          btn.ondragstart = (e) => e.dataTransfer.setData('text/plain', item.name);
+          poolEl.appendChild(btn);
+        });
+
+        body.querySelectorAll('.drop-slot').forEach(slot => {
+          slot.ondragover = (e) => { e.preventDefault(); slot.classList.add('drag-over'); };
+          slot.ondragleave = () => slot.classList.remove('drag-over');
+          slot.ondrop = (e) => {
+            e.preventDefault();
+            const name = e.dataTransfer.getData('text/plain');
+            const found = pool.find(p => p.name === name);
+            if (found) { tray[found.group].push(found); playTick(); render(); }
+          };
+        });
+
+        document.getElementById('g3Submit').onclick = function () {
+          this.disabled = true;
+          if (groupsOk && sumPrice <= budget && sumKcal <= maxKcal) {
+            submitPracticeScore(3, 20);
+          } else {
+            playErr();
+            document.getElementById('stageStatus').textContent =
+              'Chưa đạt! Cần đủ 4 nhóm chất, không vượt ngân sách và không vượt calo.';
+          }
+        };
+      }
+      render();
+    }
+
+    // ==================== 4) ĐOÁN MÓN BỊ MẤT ====================
+    function runGame4(body) {
+      const items = shuffle(FOODS).slice(0, 8);
+      const missingIdx = randInt(0, 7);
+      const missingItem = items[missingIdx];
+      let hidden = false;
+      let sec = 5;
+
+      function renderShelf(masked) {
+        body.innerHTML = `<div class="pill accent">${masked ? '🕵️ Món nào đã biến mất?' : `👀 Ghi nhớ kệ trong ${sec}s...`}</div><div class="shelf-grid" id="g4Grid"></div>`;
+        const grid = document.getElementById('g4Grid');
+        const list = masked ? shuffle(items.filter((_, idx) => idx !== missingIdx)) : items;
+        list.forEach(item => {
+          const div = document.createElement('div');
+          div.className = 'food-btn';
+          div.innerHTML = `<span class="ico">${masked ? '❓' : item.emoji}</span><span>${masked ? 'Bị ẩn' : item.name}</span>`;
+          grid.appendChild(div);
+        });
+
+        if (masked) {
+          const opts = document.createElement('div');
+          opts.className = 'quiz-opts';
+          shuffle([missingItem, ...shuffle(FOODS.filter(f => f.name !== missingItem.name)).slice(0, 3)]).forEach(opt => {
+            const b = document.createElement('button');
+            b.className = 'btn';
+            b.textContent = `${opt.emoji} ${opt.name}`;
+            b.onclick = () => {
+              opts.querySelectorAll('button').forEach(x => x.disabled = true);
+              if (opt.name === missingItem.name) submitPracticeScore(4, 18);
+              else { playErr(); document.getElementById('stageStatus').textContent = `Sai rồi! Món biến mất là ${missingItem.emoji} ${missingItem.name}.`; }
+            };
+            opts.appendChild(b);
+          });
+          body.appendChild(opts);
+        }
+      }
+
+      renderShelf(false);
+      const iv = setInterval(() => {
+        sec -= 1;
+        if (sec > 0 && !hidden) {
+          renderShelf(false);
+        } else {
+          clearInterval(iv);
+          hidden = true;
+          renderShelf(true);
+        }
+      }, 1000);
+      activeTimers.push(iv);
+    }
+
+    // ==================== 5) CÔNG THỨC PHA CHẾ ====================
+    function runGame5(body) {
+      const type = randInt(0, 2);
+      let question = '';
+      let answer = 0;
+      let unitLabel = '';
+
+      if (type === 0) {
+        const ml = randInt(2, 9) * 250;
+        answer = +(ml / 1000).toFixed(3);
+        unitLabel = 'lít';
+        question = `Pha ${ml} ml nước cam. Đổi ra lít là bao nhiêu?`;
+      } else if (type === 1) {
+        const g = randInt(3, 12) * 250;
+        answer = +(g / 1000).toFixed(3);
+        unitLabel = 'kg';
+        question = `Cân ${g} g bột làm bánh. Đổi ra kg là bao nhiêu?`;
+      } else {
+        const base = randInt(150, 450);
+        answer = base * 2;
+        unitLabel = 'ml';
+        question = `Công thức gốc cần ${base} ml sữa. Nhân đôi công thức cần bao nhiêu ml?`;
+      }
+
+      body.innerHTML = `
+        <div class="status-box">🧪 ${question}</div>
+        <div style="margin-top:12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <input id="g5Input" type="number" step="0.001" style="padding:10px 14px; border-radius:12px; border:2px solid var(--wood); font-size:16px; width:190px;" />
+          <b>${unitLabel}</b>
+          <button class="btn primary" id="g5Check" type="button">Kiểm tra</button>
+        </div>
+      `;
+      document.getElementById('g5Check').onclick = function () {
+        this.disabled = true;
+        const v = parseFloat(document.getElementById('g5Input').value);
+        if (Math.abs(v - answer) < 0.01) submitPracticeScore(5, 18);
+        else { playErr(); document.getElementById('stageStatus').textContent = `Đáp án đúng là ${answer} ${unitLabel}.`; }
+      };
+    }
+
+    // ==================== 6) XẾP HÀNG GIỜ RA CHƠI ====================
+    function runGame6(body) {
+      let round = 0;
+      let score = 0;
+      let current = FOODS[randInt(0, FOODS.length - 1)];
+      const cats = ['Món mặn', 'Đồ ngọt', 'Trái cây', 'Thức uống'];
+
+      function render() {
+        body.innerHTML = `
+          <div class="pill accent">Lượt: ${round + 1}/8 • Điểm: <b>${score}</b></div>
+          <div class="status-box" style="text-align:center; font-size:24px;">${current.emoji} <b>${current.name}</b></div>
+          <div class="quiz-opts" id="g6Cats"></div>
+        `;
+        const box = document.getElementById('g6Cats');
+        cats.forEach(c => {
+          const btn = document.createElement('button');
+          btn.className = 'btn';
+          btn.textContent = c;
+          btn.onclick = () => {
+            if (c === current.cat) { score += 5; playTick(); }
+            else playErr();
+            round += 1;
+            if (round >= 8) {
+              body.innerHTML = '';
+              submitPracticeScore(6, Math.max(5, score));
+            } else {
+              current = FOODS[randInt(0, FOODS.length - 1)];
+              render();
+            }
+          };
+          box.appendChild(btn);
+        });
+      }
+      render();
+    }
+
+    // ==================== 7) ĐỐ VUI CĂN TIN (42 CÂU) ====================
+    const QUIZ_BANK = [
+      ['0,5 kg táo bằng bao nhiêu gam?', ['500 g', '50 g', '5000 g', '5 g']],
+      ['Rửa tay trước khi ăn giúp phòng bệnh gì?', ['Tiêu hóa', 'Cận thị', 'Gãy xương', 'Đau tai']],
+      ['Khi xếp hàng mua đồ ăn ở căn tin ta nên...', ['Xếp đúng thứ tự', 'Chen lấn', 'La hét', 'Bỏ dép lại']],
+      ['1,25 lít nước bằng bao nhiêu ml?', ['1250 ml', '125 ml', '12,5 ml', '12500 ml']],
+      ['Ăn quá nhiều bánh kẹo ngọt dễ gây gì?', ['Sâu răng', 'Cao lớn', 'Sáng mắt', 'Khỏe cơ']],
+      ['Món 24k giảm 25% còn bao nhiêu?', ['18k', '20k', '16k', '22k']],
+      ['Nước uống tốt nhất cho học sinh là gì?', ['Nước lọc', 'Nước ngọt có ga', 'Trà sữa nhiều đường', 'Cà phê']],
+      ['Sau khi ăn xong ở căn tin cần làm gì?', ['Bỏ rác đúng nơi', 'Để khay bừa bãi', 'Vẽ lên bàn', 'Chạy nhảy']],
+      ['3/4 của 1 giờ là bao nhiêu phút?', ['45 phút', '30 phút', '50 phút', '40 phút']],
+      ['Nhóm thực phẩm giàu đạm gồm món nào?', ['Trứng & cá', 'Kẹo dẻo', 'Nước chanh', 'Kem que']],
+      ['2,5 kg + 500 g bằng bao nhiêu kg?', ['3 kg', '2,55 kg', '7,5 kg', '3,5 kg']],
+      ['Thực phẩm hết hạn sử dụng cần...', ['Không sử dụng', 'Đun sôi rồi ăn', 'Chia cho bạn', 'Cất tủ lạnh']],
+      ['Khi nhờ bạn chuyền món ăn nên nói gì?', ['Vui lòng chuyền giúp', 'Đưa đây', 'Im đi', 'Không nói']],
+      ['0,2 × 5 bằng bao nhiêu?', ['1', '0,1', '10', '2']],
+      ['Rau xanh cung cấp chủ yếu chất gì?', ['Vitamin & chất xơ', 'Đường tinh luyện', 'Dầu mỡ', 'Muối mặn']],
+      ['Đơn hàng 35,5k, đưa 50k thì thối lại?', ['14,5k', '15,5k', '13,5k', '24,5k']],
+      ['Nhiệt độ bảo quản sữa tươi thường là...', ['Ngăn mát', 'Ngoài nắng', 'Gần bếp lửa', 'Trên sàn']],
+      ['Khẩu phần ăn cân bằng cần...', ['Đủ 4 nhóm chất', 'Chỉ ăn thịt', 'Chỉ ăn bánh', 'Bỏ bữa sáng']],
+      ['10% của 150k là bao nhiêu?', ['15k', '10k', '25k', '5k']],
+      ['Hành vi lịch sự khi nhai thức ăn là...', ['Ngậm miệng nhai', 'Nói chuyện to', 'Nhổ ra bàn', 'Đùa giỡn']],
+      ['1,5 lít × 2 bằng bao nhiêu lít?', ['3 lít', '2,5 lít', '1,7 lít', '4 lít']],
+      ['Trái cây tươi nên được...', ['Rửa sạch trước khi ăn', 'Để lâu mới ăn', 'Bỏ vỏ bẩn vào đĩa', 'Ăn không rửa']],
+      ['Giá 12,5k, mua 2 cái hết bao nhiêu?', ['25k', '24k', '26k', '20k']],
+      ['Ăn sáng đầy đủ giúp...', ['Tập trung học tốt', 'Buồn ngủ', 'Đau bụng', 'Mệt mỏi']],
+      ['50% của 80k là bao nhiêu?', ['40k', '50k', '30k', '20k']],
+      ['Dụng cụ gắp đồ ăn chung cần...', ['Sạch sẽ, riêng biệt', 'Dùng chung thìa cá nhân', 'Rơi đất vẫn dùng', 'Không cần rửa']],
+      ['250 ml × 4 bằng bao nhiêu lít?', ['1 lít', '0,5 lít', '2 lít', '10 lít']],
+      ['Món ăn nào thuộc nhóm tinh bột?', ['Cơm & bánh mì', 'Táo & cam', 'Thịt bò', 'Nước suối']],
+      ['Giảm 50% cho món 60k còn...', ['30k', '40k', '20k', '50k']],
+      ['Nếu làm đổ nước ra bàn căn tin, em nên...', ['Lau sạch ngay', 'Giả vờ không thấy', 'Đẩy sang chỗ khác', 'Bỏ đi']],
+      ['0,75 + 0,25 bằng bao nhiêu?', ['1', '0,9', '1,5', '2']],
+      ['Thực phẩm có mùi lạ, chua bất thường thì...', ['Bỏ đi', 'Ăn nhanh', 'Trộn gia vị', 'Cho bạn thử']],
+      ['1 km = ? m (ôn Toán lớp 5)', ['1000 m', '100 m', '10 m', '10000 m']],
+      ['Món nào ít đường nhất?', ['Táo tươi', 'Bánh kem', 'Socola sữa', 'Trà đào']],
+      ['Mua 4 hộp sữa 7,5k hết bao nhiêu?', ['30k', '28k', '32k', '25k']],
+      ['Khi thấy hàng dài ở căn tin, em nên...', ['Kiên nhẫn chờ', 'Chen lên đầu', 'Đặt gạch giữ chỗ', 'Kêu gào']],
+      ['2 kg - 400 g bằng bao nhiêu kg?', ['1,6 kg', '1,4 kg', '2,4 kg', '0,6 kg']],
+      ['Uống đủ nước mỗi ngày giúp...', ['Điều hòa thân nhiệt', 'Tăng cân nhanh', 'Khô miệng', 'Mỏi mắt']],
+      ['30% của 100k là bao nhiêu?', ['30k', '70k', '13k', '3k']],
+      ['Đồ ăn nóng cần...', ['Thổi nguội nhẹ, cẩn thận', 'Nuốt vội', 'Đổ lên tay', 'Cầm cả nồi']],
+      ['1,2 × 3 bằng bao nhiêu?', ['3,6', '3,2', '4,6', '2,6']],
+      ['Giữ gìn căn tin sạch đẹp là trách nhiệm của...', ['Mọi học sinh', 'Chỉ bác lao công', 'Chỉ cô bán hàng', 'Khách vãng lai']]
+    ];
+
+    function runGame7(body) {
+      const deck = shuffle(QUIZ_BANK).slice(0, 10);
+      let idx = 0;
+      let score = 0;
+
+      function renderQ() {
+        const [q, opts] = deck[idx];
+        const correct = opts[0];
+        const choices = shuffle(opts);
+        body.innerHTML = `
+          <div class="pill accent">Câu ${idx + 1}/10 • Điểm: <b>${score}</b></div>
+          <div class="status-box">${q}</div>
+          <div class="quiz-opts" id="g7Opts"></div>
+        `;
+        const box = document.getElementById('g7Opts');
+        choices.forEach((c, i) => {
+          const btn = document.createElement('button');
+          btn.className = 'btn';
+          btn.textContent = `${['A', 'B', 'C', 'D'][i]}. ${c}`;
+          btn.onclick = () => {
+            if (c === correct) { score += 4; playOk(); }
+            else playErr();
+            idx += 1;
+            if (idx >= 10) {
+              body.innerHTML = '';
+              submitPracticeScore(7, Math.max(4, score));
+            } else {
+              renderQ();
+            }
+          };
+          box.appendChild(btn);
+        });
+      }
+      renderQ();
+    }
+
+    // ==================== 8) VÒNG QUAY MAY MẮN ====================
+    function runGame8(body) {
+      const sectors = [
+        { label: '+5 điểm', pts: 5, color: '#ffd166' },
+        { label: '+10 điểm', pts: 10, color: '#06d6a0' },
+        { label: '+20 điểm', pts: 20, color: '#ff9f68' },
+        { label: 'x2 lượt tới', pts: 0, mult: 2, color: '#118ab2' },
+        { label: '+1 lượt', pts: 0, extra: true, color: '#ef476f' },
+        { label: 'Sticker 🍕', pts: 5, color: '#f4a261' }
+      ];
+
+      body.innerHTML = `
+        <div class="canvas-wrap">
+          <canvas id="wheelCanvas" width="340" height="340"></canvas>
+          <button class="btn primary" id="spinWheelBtn" type="button">🎡 Quay ngay</button>
+        </div>
+      `;
+      const canvas = document.getElementById('wheelCanvas');
+      const ctx = canvas.getContext('2d');
+      let angle = 0;
+      let spinning = false;
+
+      function drawWheel() {
+        const cx = 170, cy = 170, r = 155;
+        const step = (Math.PI * 2) / sectors.length;
+        ctx.clearRect(0, 0, 340, 340);
+        sectors.forEach((s, i) => {
+          const a0 = angle + i * step;
+          const a1 = a0 + step;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, r, a0, a1);
+          ctx.fillStyle = s.color;
+          ctx.fill();
+          ctx.strokeStyle = '#fff';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(a0 + step / 2);
+          ctx.fillStyle = '#2b1b0e';
+          ctx.font = 'bold 15px sans-serif';
+          ctx.fillText(s.label, 52, 5);
+          ctx.restore();
+        });
+        // Kim chỉ
+        ctx.fillStyle = '#e76f51';
+        ctx.beginPath();
+        ctx.moveTo(336, 170);
+        ctx.lineTo(306, 156);
+        ctx.lineTo(306, 184);
+        ctx.fill();
+      }
+      drawWheel();
+
+      document.getElementById('spinWheelBtn').onclick = function () {
+        if (spinning) return;
+        const usedMode = consumeSpin(8);
+        if (!usedMode) {
+          showToast('Hết lượt! Cần lượt miễn phí hoặc 30 điểm để đổi.');
+          return;
+        }
+        spinning = true;
+        this.disabled = true;
+        let vel = 0.42 + Math.random() * 0.2;
+        let lastTick = 0;
+
+        const anim = () => {
+          angle += vel;
+          vel *= 0.986;
+          drawWheel();
+          if (Math.floor(angle / 0.5) !== lastTick) {
+            lastTick = Math.floor(angle / 0.5);
+            playTick();
+          }
+          if (vel > 0.008) {
+            requestAnimationFrame(anim);
+          } else {
+            spinning = false;
+            const step = (Math.PI * 2) / sectors.length;
+            const norm = ((Math.PI * 2) - (angle % (Math.PI * 2))) % (Math.PI * 2);
+            const idx = Math.floor(norm / step) % sectors.length;
+            const prize = sectors[idx];
+            reportSpinReward(prize.label, prize.pts || 0, !!prize.extra, prize.mult || 1);
+            document.getElementById('stageStatus').innerHTML = `🎉 Trúng: <b>${prize.label}</b> (lượt ${usedMode === 'free' ? 'miễn phí' : 'mua 30đ'}).`;
+          }
+        };
+        requestAnimationFrame(anim);
+      };
+    }
+
+    // ==================== 9) THẺ CÀO BÍ ẨN ====================
+    function runGame9(body) {
+      const prizes = [
+        { label: '+25 điểm 🍱', pts: 25 },
+        { label: '+15 điểm 🧁', pts: 15 },
+        { label: 'x2 lượt tới ⚡', pts: 0, mult: 2 },
+        { label: 'Thêm 1 lượt 🎟️', pts: 0, extra: true }
+      ];
+      const prize = prizes[randInt(0, prizes.length - 1)];
+      let charged = false;
+      let revealed = false;
+
+      body.innerHTML = `
+        <div class="canvas-wrap">
+          <div style="position:relative; width:360px; max-width:100%; height:190px; display:grid; place-items:center; background:#fff4df; border-radius:20px; border:3px solid var(--wood);">
+            <div style="font-size:26px; font-weight:800;">${prize.label}</div>
+            <canvas id="scratchCanvas" width="360" height="190" style="position:absolute; inset:0; border:none;"></canvas>
+          </div>
+          <small>Dùng chuột hoặc ngón tay cào lớp bạc để lộ phần thưởng.</small>
+        </div>
+      `;
+      const canvas = document.getElementById('scratchCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#c5ccd4';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#4f5d6b';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.fillText('CÀO TẠI ĐÂY', 112, 102);
+
+      let drawing = false;
+      const scratchAt = (clientX, clientY) => {
+        if (!charged) {
+          const m = consumeSpin(9);
+          if (!m) { showToast('Hết lượt chơi tuần này!'); return; }
+          charged = true;
+        }
+        const rect = canvas.getBoundingClientRect();
+        const x = (clientX - rect.left) * (canvas.width / rect.width);
+        const y = (clientY - rect.top) * (canvas.height / rect.height);
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(x, y, 22, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (!revealed) {
+          const img = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+          let clearPx = 0;
+          for (let i = 3; i < img.length; i += 4) if (img[i] === 0) clearPx++;
+          if (clearPx / (canvas.width * canvas.height) > 0.45) {
+            revealed = true;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            reportSpinReward(prize.label, prize.pts || 0, !!prize.extra, prize.mult || 1);
+            document.getElementById('stageStatus').innerHTML = `🪙 Bạn đã mở thẻ cào: <b>${prize.label}</b>!`;
+          }
+        }
+      };
+
+      canvas.onpointerdown = (e) => { drawing = true; scratchAt(e.clientX, e.clientY); };
+      window.addEventListener('pointerup', () => { drawing = false; });
+      canvas.onpointermove = (e) => { if (drawing) scratchAt(e.clientX, e.clientY); };
+    }
+
+    // ==================== 10) HỘP QUÀ CĂN TIN ====================
+    function runGame10(body) {
+      const pool = shuffle([
+        { label: '+20 điểm ⭐', pts: 20 },
+        { label: '+10 điểm 🍎', pts: 10 },
+        { label: 'x2 lượt tới ⚡', pts: 0, mult: 2 }
+      ]);
+      let opened = false;
+
+      body.innerHTML = `<div class="gift-row" id="giftRow"></div>`;
+      const row = document.getElementById('giftRow');
+      pool.forEach((prize, i) => {
+        const box = document.createElement('div');
+        box.className = 'gift-box';
+        box.innerHTML = `<div style="font-size:48px;">🎁</div><div>Hộp quà #${i + 1}</div>`;
+        box.onclick = () => {
+          if (opened) return;
+          const mode = consumeSpin(10);
+          if (!mode) { showToast('Hết lượt chơi tuần này!'); return; }
+          opened = true;
+          row.querySelectorAll('.gift-box').forEach((el, idx) => {
+            el.classList.add('opened');
+            el.innerHTML = `<div style="font-size:28px;">${idx === i ? '✨' : '📦'}</div><div>${pool[idx].label}</div>`;
+          });
+          reportSpinReward(prize.label, prize.pts || 0, !!prize.extra, prize.mult || 1);
+          document.getElementById('stageStatus').innerHTML = `🎁 Bạn nhận được: <b>${prize.label}</b>!`;
+        };
+        row.appendChild(box);
+      });
+    }
+
+    // ==================== SỰ KIỆN CHUNG ====================
+    document.getElementById('backMenuBtn').onclick = () => {
+      clearTimers();
+      activeGame = null;
+      document.getElementById('gameStage').classList.remove('active');
+      document.getElementById('menuView').style.display = 'grid';
+      buildMenuCards();
+      renderHUD();
+    };
+
+    document.getElementById('replayBtn').onclick = () => {
+      const now = Date.now();
+      if (now - state.lastSubmitAt < 1000) return;
+      startCurrentGame();
+    };
+
+    document.getElementById('buySpinBtn').onclick = () => {
+      if (state.extraLeft <= 0 || state.points < 30) return;
+      state.points -= 30;
+      state.extraLeft -= 1;
+      state.freeSpin += 1;
+      saveState();
+      renderHUD();
+      playOk();
+      showToast('Đã đổi 1 lượt may mắn (-30 điểm)!');
+    };
+
+    document.getElementById('soundToggle').onclick = function () {
+      soundEnabled = !soundEnabled;
+      this.textContent = soundEnabled ? '🔊 Âm thanh: Bật' : '🔇 Âm thanh: Tắt';
+    };
+
+    buildMenuCards();
+    renderHUD();
+  </script>
+</body>
+</html>
