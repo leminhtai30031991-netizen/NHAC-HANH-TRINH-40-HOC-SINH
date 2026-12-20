@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chia Số Thập Phân & Số Tự Nhiên - Biến Số Chia Thành Số Tự Nhiên</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Font Google: Nunito -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tải Confetti hiệu ứng chúc mừng -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Tải Font Awesome cho biểu tượng -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 50%, #99f6e4 100%);
+            min-height: 100vh;
+            user-select: none;
+        }
+
+        /* Hiệu ứng thẻ nổi */
+        .card-3d {
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 10px 25px -5px rgba(13, 148, 136, 0.15), 0 8px 10px -6px rgba(13, 148, 136, 0.1);
+        }
+        .card-3d:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(13, 148, 136, 0.25), 0 8px 10px -6px rgba(13, 148, 136, 0.15);
+        }
+
+        /* Nút bấm kiểu trò chơi */
+        .btn-game {
+            transition: all 0.15s ease;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+        }
+        .btn-game:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.15);
+        }
+
+        /* Hoạt ảnh lắc khi sai */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Hoạt ảnh nảy khi đúng */
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop {
+            animation: pop 0.3s ease-out;
+        }
+
+        /* Bảng đặt tính chia kiểu Việt Nam (gạch dọc và gạch ngang) */
+        .div-bracket-left {
+            border-right: 3px solid #1e293b;
+        }
+        .div-bracket-bottom {
+            border-bottom: 3px solid #1e293b;
+        }
+
+        /* Tùy chỉnh thanh cuộn */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col justify-between">
+
+    <!-- Thanh điều hướng trên cùng -->
+    <header class="bg-white/90 backdrop-blur-md sticky top-0 z-50 border-b border-teal-100 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('theory')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-teal-600 to-emerald-600 flex items-center justify-center text-white font-black text-xl shadow-md">
+                    <i class="fa-solid fa-divide"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg sm:text-xl text-teal-950 leading-tight">Phép Chia Với Số Thập Phân</h1>
+                    <p class="text-xs text-teal-700 font-semibold">Toán 5 (Kết Nối Tri Thức) • Biến Số Chia Thành Số Tự Nhiên</p>
+                </div>
+            </div>
+
+            <!-- Bộ chuyển đổi chế độ -->
+            <nav class="flex bg-teal-100/80 p-1 rounded-xl">
+                <button id="tab-theory" onclick="switchTab('theory')" class="px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all bg-white text-teal-800 shadow-sm flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> <span class="hidden sm:inline">4 Dạng &</span> Bí Kíp Chia
+                </button>
+                <button id="tab-practice" onclick="switchTab('practice')" class="px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all text-teal-800 hover:text-teal-950 flex items-center gap-2">
+                    <i class="fa-solid fa-gamepad"></i> 25 Thử Thách <span class="hidden sm:inline">Chia & Giải Toán</span>
+                </button>
+            </nav>
+
+            <!-- Nút bật/tắt âm thanh -->
+            <button id="btn-sound" onclick="toggleSound()" class="w-9 h-9 rounded-full bg-teal-50 hover:bg-teal-100 text-teal-700 flex items-center justify-center transition-colors border border-teal-200" title="Bật/Tắt âm thanh">
+                <i id="icon-sound" class="fa-solid fa-volume-high"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Nội dung chính -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ==================== PHẦN 1: 4 DẠNG PHÉP CHIA & PHÒNG THÍ NGHIỆM BIẾN ĐỔI ==================== -->
+        <section id="section-theory" class="space-y-8 animate-fade-in">
+            
+            <!-- Banner giới thiệu -->
+            <div class="bg-gradient-to-r from-teal-600 to-emerald-600 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+                <div class="relative z-10 max-w-2xl">
+                    <span class="inline-block px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-xs font-bold uppercase tracking-wider mb-3">
+                        <i class="fa-solid fa-key text-yellow-300 mr-1"></i> Tuyệt chiêu giải mọi phép chia thập phân
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-black mb-2">Bí Quyết Vàng: Biến Số Chia Thành Số Tự Nhiên!</h2>
+                    <p class="text-teal-50 text-sm sm:text-base leading-relaxed">
+                        Khi gặp số chia là số thập phân, ta áp dụng tính chất: <strong>"Nhân cả số bị chia và số chia với cùng một số (10; 100; 1000...) thì thương không thay đổi"</strong> để <strong>xóa mất dấu phẩy ở số chia</strong>, đưa về phép chia cho số tự nhiên quen thuộc!
+                    </p>
+                </div>
+                <!-- Hình minh họa trang trí -->
+                <div class="hidden md:flex absolute right-10 top-1/2 -translate-y-1/2 flex-col items-center opacity-35 font-black text-2xl leading-snug">
+                    <div>12 : 0<span class="text-yellow-300">,</span>5</div>
+                    <div class="text-sm text-yellow-200 my-1">↓ (cùng × 10)</div>
+                    <div>120 : 5 = 24</div>
+                </div>
+            </div>
+
+            <!-- 1. TỔNG HỢP ĐẦY ĐỦ 4 DẠNG PHÉP CHIA TRONG TOÁN 5 -->
+            <div class="bg-white rounded-3xl p-6 shadow-md border border-teal-100">
+                <h3 class="text-lg font-extrabold text-slate-800 mb-4 flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-layer-group"></i></span>
+                    1. Tổng hợp đầy đủ 4 dạng phép chia với số thập phân
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Dạng 1: STN : STN thương là STP -->
+                    <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 card-3d flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full text-xs font-black bg-sky-100 text-sky-800 mb-2">Dạng 1: STN : STN (Thương là STP)</span>
+                            <h4 class="font-extrabold text-slate-800 text-base mb-2">Số tự nhiên chia cho Số tự nhiên (còn dư)</h4>
+                            <div class="bg-white p-3 rounded-xl border border-slate-200 font-mono text-base sm:text-lg font-black my-2 flex justify-center">
+                                <table class="border-collapse">
+                                    <tr>
+                                        <td class="div-bracket-left px-3 py-0.5 text-right">27</td>
+                                        <td class="div-bracket-bottom px-3 py-0.5 text-left text-sky-700">4</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="div-bracket-left px-3 py-0.5 text-right text-slate-600">&nbsp;3<span class="bg-amber-200 text-amber-900 px-1 rounded">0</span></td>
+                                        <td class="px-3 py-0.5 text-left text-emerald-700">6<span class="text-rose-600">,</span>75</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="div-bracket-left px-3 py-0.5 text-right text-slate-600">&nbsp;&nbsp;2<span class="bg-amber-200 text-amber-900 px-1 rounded">0</span></td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="div-bracket-left px-3 py-0.5 text-right text-slate-500">&nbsp;&nbsp;&nbsp;0</td>
+                                        <td></td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-600 mt-2">
+                            • Khi chia còn dư (27 : 4 = 6 dư 3), muốn chia tiếp ta <strong>viết dấu phẩy vào bên phải thương</strong>, rồi <strong>viết thêm chữ số 0 vào bên phải số dư</strong> (30) để chia tiếp!
+                        </p>
+                    </div>
+
+                    <!-- Dạng 2: STP : STN -->
+                    <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 card-3d flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full text-xs font-black bg-indigo-100 text-indigo-800 mb-2">Dạng 2: STP : STN</span>
+                            <h4 class="font-extrabold text-slate-800 text-base mb-2">Số thập phân chia cho Số tự nhiên</h4>
+                            <div class="bg-white p-3 rounded-xl border border-slate-200 font-mono text-base sm:text-lg font-black my-2 flex justify-center">
+                                <table class="border-collapse">
+                                    <tr>
+                                        <td class="div-bracket-left px-3 py-0.5 text-right">8<span class="text-rose-600">,</span>4</td>
+                                        <td class="div-bracket-bottom px-3 py-0.5 text-left text-indigo-700">4</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="div-bracket-left px-3 py-0.5 text-right text-slate-600">0 4</td>
+                                        <td class="px-3 py-0.5 text-left text-emerald-700">2<span class="text-rose-600">,</span>1</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="div-bracket-left px-3 py-0.5 text-right text-slate-500">&nbsp;&nbsp;0</td>
+                                        <td></td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-600 mt-2">
+                            • Chia phần nguyên trước (8 : 4 = 2). <strong>Trước khi hạ chữ số đầu tiên ở phần thập phân (4) xuống chia, ta phải viết dấu phẩy vào bên phải thương!</strong>
+                        </p>
+                    </div>
+
+                    <!-- Dạng 3: STN : STP -->
+                    <div class="bg-teal-50/60 rounded-2xl p-4 border-2 border-teal-200 card-3d flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full text-xs font-black bg-teal-600 text-white mb-2">Dạng 3: STN : STP (Nhân 2 bên!)</span>
+                            <h4 class="font-extrabold text-teal-950 text-base mb-2">Số tự nhiên chia cho Số thập phân</h4>
+                            <div class="bg-white p-3 rounded-xl border border-teal-200 font-mono text-base sm:text-lg font-black my-2 flex justify-center">
+                                <table class="border-collapse">
+                                    <tr>
+                                        <td class="div-bracket-left px-3 py-0.5 text-right">9<span class="bg-amber-200 text-amber-900 px-1 rounded">0</span></td>
+                                        <td class="div-bracket-bottom px-3 py-0.5 text-left">1<span class="line-through text-rose-400">,</span>5</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="div-bracket-left px-3 py-0.5 text-right text-slate-500">&nbsp;0</td>
+                                        <td class="px-3 py-0.5 text-left text-teal-700">6</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-700 mt-2">
+                            • Phần thập phân của số chia <strong>1,5</strong> có <strong>1 chữ số</strong> ⇒ Ta <strong>cùng nhân cả hai bên với 10</strong> (viết thêm <strong>1 chữ số 0</strong> vào số bị chia 9 thành 90, gạch bỏ dấu phẩy ở 1,5 thành 15) rồi chia: <strong>90 : 15 = 6</strong>!
+                        </p>
+                    </div>
+
+                    <!-- Dạng 4: STP : STP -->
+                    <div class="bg-teal-50/60 rounded-2xl p-4 border-2 border-teal-200 card-3d flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full text-xs font-black bg-emerald-600 text-white mb-2">Dạng 4: STP : STP (Nhân 2 bên!)</span>
+                            <h4 class="font-extrabold text-emerald-950 text-base mb-2">Số thập phân chia cho Số thập phân</h4>
+                            <div class="bg-white p-3 rounded-xl border border-emerald-200 font-mono text-base sm:text-lg font-black my-2 flex justify-center">
+                                <table class="border-collapse">
+                                    <tr>
+                                        <td class="div-bracket-left px-3 py-0.5 text-right">13<span class="line-through text-rose-400">,</span>1<span class="text-rose-600">,</span>1</td>
+                                        <td class="div-bracket-bottom px-3 py-0.5 text-left">2<span class="line-through text-rose-400">,</span>3</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="div-bracket-left px-3 py-0.5 text-right text-slate-600">&nbsp;1 6 1</td>
+                                        <td class="px-3 py-0.5 text-left text-emerald-700">5<span class="text-rose-600">,</span>7</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="div-bracket-left px-3 py-0.5 text-right text-slate-500">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0</td>
+                                        <td></td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-700 mt-2">
+                            • Phần thập phân của số chia <strong>2,3</strong> có <strong>1 chữ số</strong> ⇒ Ta <strong>cùng nhân cả hai bên với 10</strong> (chuyển dấu phẩy ở 13,11 sang phải 1 chữ số thành <strong>131,1</strong>, gạch bỏ dấu phẩy ở 2,3 thành <strong>23</strong>) rồi chia: <strong>131,1 : 23 = 5,7</strong>!
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. PHÒNG THÍ NGHIỆM: CÙNG NHÂN 2 BÊN ĐỂ BIẾN SỐ CHIA THÀNH SỐ TỰ NHIÊN! -->
+            <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-teal-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                    <h3 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-lg bg-teal-100 text-teal-600 flex items-center justify-center"><i class="fa-solid fa-flask"></i></span>
+                        2. Phòng thí nghiệm: Cùng Nhân Hai Bên Để Xóa Dấu Phẩy Ở Số Chia!
+                    </h3>
+                    <span class="text-xs font-extrabold px-3 py-1 bg-teal-100 text-teal-800 rounded-full">Tương tác trực quan</span>
+                </div>
+                <p class="text-sm text-slate-600 mb-4">
+                    Hãy chọn một phép chia bên dưới, sau đó bấm nút <strong>Cùng nhân 10</strong>, <strong>Cùng nhân 100</strong> hoặc <strong>Cùng nhân 1000</strong> cho cả hai bên cho đến khi <strong>số chia mất hẳn dấu phẩy (trở thành số tự nhiên)</strong> nhé!
+                </p>
+
+                <div class="bg-slate-50 rounded-2xl border-2 border-dashed border-slate-300 p-5 flex flex-col items-center space-y-5">
+                    <!-- Chọn ví dụ mẫu -->
+                    <div class="flex flex-wrap justify-center gap-2">
+                        <button onclick="setLabExample(0)" class="lab-ex-btn px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-teal-600 text-white shadow-xs">1) 9 : 1,5 (STN : STP)</button>
+                        <button onclick="setLabExample(1)" class="lab-ex-btn px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-white text-slate-700 border border-slate-300 hover:border-teal-500">2) 13,11 : 2,3 (STP : STP)</button>
+                        <button onclick="setLabExample(2)" class="lab-ex-btn px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-white text-slate-700 border border-slate-300 hover:border-teal-500">3) 4,5 : 0,25 (STP : STP)</button>
+                        <button onclick="setLabExample(3)" class="lab-ex-btn px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-white text-slate-700 border border-slate-300 hover:border-teal-500">4) 6 : 0,125 (STN : STP)</button>
+                    </div>
+
+                    <!-- Sân khấu biến đổi hai vế -->
+                    <div id="lab-div-stage" class="w-full max-w-2xl bg-white p-5 rounded-2xl border border-slate-200 shadow-inner space-y-4">
+                        <!-- Render bằng JS -->
+                    </div>
+
+                    <!-- Các nút nhân cả 2 bên -->
+                    <div class="flex flex-wrap justify-center gap-2 sm:gap-3">
+                        <button onclick="setLabMultiplier(1)" class="btn-game px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-slate-600 text-white">Ban đầu (× 1)</button>
+                        <button onclick="setLabMultiplier(10)" class="btn-game px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-sky-500 hover:bg-sky-600 text-white">Cùng nhân 10 cả 2 bên</button>
+                        <button onclick="setLabMultiplier(100)" class="btn-game px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-teal-600 hover:bg-teal-700 text-white">Cùng nhân 100 cả 2 bên</button>
+                        <button onclick="setLabMultiplier(1000)" class="btn-game px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-amber-500 hover:bg-amber-600 text-white">Cùng nhân 1000 cả 2 bên</button>
+                    </div>
+
+                    <div id="lab-div-feedback" class="text-sm font-bold px-4 py-3 rounded-xl border text-center max-w-xl">
+                        <!-- Phản hồi tương tác -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. CẢNH BÁO LỖI SAI THƯỜNG GẶP KHI BIẾN ĐỔI PHÉP CHIA -->
+            <div class="bg-white rounded-3xl p-6 shadow-md border-t-4 border-rose-500">
+                <h3 class="text-lg font-extrabold text-slate-800 mb-3 flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                    3. Lưu Ý Quan Trọng Để Không Mắc Bẫy Khi Xóa Dấu Phẩy!
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                    <div class="bg-rose-50/80 border border-rose-200 rounded-2xl p-4">
+                        <span class="inline-block px-2.5 py-0.5 bg-rose-600 text-white text-xs font-black rounded-full mb-1">SAI LẦM 1: CHỈ NHÂN MỘT BÊN</span>
+                        <p class="text-slate-700 text-xs sm:text-sm mt-1">
+                            Ví dụ: <strong>12 : 0,4</strong>. Nếu chỉ xóa dấu phẩy ở 0,4 thành 4 mà quên nhân 10 ở số bị chia 12 (lấy 12 : 4 = 3) là <strong>SAI</strong>!<br>
+                            Phải nhân cả hai bên với 10: <strong>120 : 4 = 30</strong>.
+                        </p>
+                    </div>
+
+                    <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4">
+                        <span class="inline-block px-2.5 py-0.5 bg-amber-600 text-white text-xs font-black rounded-full mb-1">LƯU Ý 2: CHỈ CẦN SỐ CHIA MẤT DẤU PHẨY</span>
+                        <p class="text-slate-700 text-xs sm:text-sm mt-1">
+                            Ví dụ: <strong>13,11 : 2,3</strong>. Số chia 2,3 chỉ có 1 chữ số thập phân nên chỉ cần <strong>cùng nhân 10</strong> để được <strong>131,1 : 23</strong> (không cần nhân 100!).
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nút bắt đầu luyện tập -->
+            <div class="text-center pt-4">
+                <button onclick="startNewGame()" class="btn-game bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-black text-lg px-8 py-4 rounded-2xl inline-flex items-center gap-3 shadow-lg">
+                    <span>Sẵn Sàng! Chinh Phục 25 Thử Thách Phép Chia</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== PHẦN 2: LUYỆN TẬP TƯƠNG TÁC (25 CÂU HỎI) ==================== -->
+        <section id="section-practice" class="hidden space-y-6">
+            
+            <!-- Thanh trạng thái trò chơi -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-teal-100 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <span id="badge-level" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-teal-100 text-teal-800">
+                        Cấp độ 1: Biến đổi số chia
+                    </span>
+                    <span class="text-sm font-bold text-slate-500">
+                        Câu <span id="q-current" class="text-slate-800 font-black">1</span> / <span id="q-total">25</span>
+                    </span>
+                </div>
+
+                <!-- Thanh tiến trình -->
+                <div class="flex-grow max-w-xs bg-slate-100 h-3 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="bg-gradient-to-r from-teal-500 to-emerald-500 h-full transition-all duration-500 rounded-full" style="width: 4%"></div>
+                </div>
+
+                <!-- Điểm số & Nút tạo đề mới -->
+                <div class="flex items-center gap-3">
+                    <div class="bg-amber-50 border border-amber-200 px-3 py-1 rounded-xl flex items-center gap-1.5">
+                        <i class="fa-solid fa-star text-amber-500"></i>
+                        <span id="score-display" class="font-black text-amber-700">0</span>
+                    </div>
+                    <button onclick="confirmRestart()" class="text-xs font-bold text-slate-500 hover:text-teal-700 bg-slate-100 hover:bg-teal-50 px-3 py-1.5 rounded-xl transition-colors flex items-center gap-1" title="Tạo bộ đề mới với số liệu khác">
+                        <i class="fa-solid fa-rotate"></i> Đề mới
+                    </button>
+                </div>
+            </div>
+
+            <!-- Khu vực hiển thị câu hỏi chính -->
+            <div id="quiz-container" class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-teal-100 relative overflow-hidden">
+                <!-- Nội dung câu hỏi sẽ được render động bằng JavaScript -->
+            </div>
+
+            <!-- Khu vực Bảng Tổng Kết Kết Quả (Ẩn cho đến khi hoàn thành) -->
+            <div id="result-container" class="hidden bg-white rounded-3xl p-6 sm:p-10 shadow-xl border border-teal-100 text-center space-y-6">
+                <div class="w-24 h-24 mx-auto rounded-full bg-gradient-to-tr from-amber-400 to-yellow-500 text-white flex items-center justify-center text-5xl shadow-lg animate-bounce">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <div>
+                    <h2 id="result-title" class="text-2xl sm:text-3xl font-black text-slate-800">Chúc Mừng Hoàn Thành!</h2>
+                    <p id="result-subtitle" class="text-slate-500 mt-1">Em đã hoàn thành xuất sắc 25 thử thách Phép chia với số thập phân!</p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-4 max-w-md mx-auto">
+                    <div class="bg-teal-50 p-4 rounded-2xl border border-teal-100">
+                        <div class="text-xs font-bold text-teal-700 uppercase">Tổng điểm</div>
+                        <div id="final-score" class="text-2xl font-black text-teal-950 mt-1">250/250</div>
+                    </div>
+                    <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-100">
+                        <div class="text-xs font-bold text-emerald-600 uppercase">Số câu đúng</div>
+                        <div id="final-correct" class="text-2xl font-black text-emerald-900 mt-1">25/25</div>
+                    </div>
+                    <div class="bg-amber-50 p-4 rounded-2xl border border-amber-100">
+                        <div class="text-xs font-bold text-amber-600 uppercase">Danh hiệu</div>
+                        <div id="final-rank" class="text-base font-black text-amber-700 mt-2">Bậc Thầy Phép Chia</div>
+                    </div>
+                </div>
+
+                <!-- Xem lại chi tiết từng câu -->
+                <div class="text-left max-w-2xl mx-auto bg-slate-50 rounded-2xl p-4 border border-slate-200 max-h-72 overflow-y-auto space-y-2" id="review-list">
+                    <!-- Danh sách xem lại -->
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-4 pt-2">
+                    <button onclick="switchTab('theory')" class="btn-game bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-6 py-3 rounded-2xl">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-2"></i> Xem Lại 4 Dạng & Bí Kíp
+                    </button>
+                    <button onclick="startNewGame()" class="btn-game bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-black px-8 py-3 rounded-2xl shadow-md">
+                        <i class="fa-solid fa-rotate-right mr-2"></i> Chơi Lại Với Số Liệu Mới
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Hộp thoại xác nhận làm lại -->
+    <div id="modal-restart" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl text-center space-y-4 animate-pop">
+            <div class="w-14 h-14 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mx-auto">
+                <i class="fa-solid fa-rotate"></i>
+            </div>
+            <h3 class="font-black text-xl text-slate-800">Tạo Bộ Đề Mới?</h3>
+            <p class="text-sm text-slate-600">Toàn bộ các con số trong 25 bài tập phép chia và giải toán sẽ được thay đổi ngẫu nhiên hoàn toàn mới và điểm số hiện tại sẽ đặt lại từ đầu.</p>
+            <div class="flex gap-3 pt-2">
+                <button onclick="closeRestartModal()" class="flex-1 py-2.5 rounded-xl font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Hủy</button>
+                <button onclick="closeRestartModal(); startNewGame();" class="flex-1 py-2.5 rounded-xl font-black bg-teal-600 text-white hover:bg-teal-700">Đồng Ý</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chân trang -->
+    <footer class="text-center py-4 text-xs text-teal-950/60 font-semibold">
+        Ứng dụng Học Toán Tiểu Học Tương Tác • Toán 5 (Kết Nối Tri Thức): Phép Chia Số Thập Phân & Số Tự Nhiên
+    </footer>
+
+    <!-- ==================== MÃ JAVASCRIPT ĐIỀU KHIỂN TOÀN BỘ ỨNG DỤNG ==================== -->
+    <script>
+        /* =========================================================================
+           1. HỆ THỐNG ÂM THANH TỔNG HỢP (WEB AUDIO API)
+           ========================================================================= */
+        let soundEnabled = true;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                    osc.start(now);
+                    osc.stop(now + 0.4);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(150, now + 0.25);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'click') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(600, now);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                    osc.start(now);
+                    osc.stop(now + 0.06);
+                } else if (type === 'win') {
+                    osc.type = 'sine';
+                    [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+                    });
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+                    osc.start(now);
+                    osc.stop(now + 0.6);
+                }
+            } catch (e) {
+                console.warn("Audio error:", e);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('icon-sound');
+            if (soundEnabled) {
+                icon.className = 'fa-solid fa-volume-high';
+                playSound('click');
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-slate-400';
+            }
+        }
+
+        function formatVN(num) {
+            const clean = Math.round(num * 1000000) / 1000000;
+            return clean.toFixed(6).replace(/\.?0+$/, '').replace('.', ',');
+        }
+
+        function parseDecimalVN(str) {
+            if (!str) return NaN;
+            const cleaned = str.toString().trim().replace(/\s+/g, '').replace(',', '.');
+            return parseFloat(cleaned);
+        }
+
+        /* =========================================================================
+           2. ĐIỀU HƯỚNG TAB & PHÒNG THÍ NGHIỆM CÙNG NHÂN 2 BÊN XÓA DẤU PHẨY
+           ========================================================================= */
+        function switchTab(tabName) {
+            playSound('click');
+            const secTheory = document.getElementById('section-theory');
+            const secPractice = document.getElementById('section-practice');
+            const btnTheory = document.getElementById('tab-theory');
+            const btnPractice = document.getElementById('tab-practice');
+
+            if (tabName === 'theory') {
+                secTheory.classList.remove('hidden');
+                secPractice.classList.add('hidden');
+                btnTheory.className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all bg-white text-teal-800 shadow-sm flex items-center gap-2';
+                btnPractice.className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all text-teal-800 hover:text-teal-950 flex items-center gap-2';
+            } else {
+                secTheory.classList.add('hidden');
+                secPractice.classList.remove('hidden');
+                btnPractice.className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all bg-white text-teal-800 shadow-sm flex items-center gap-2';
+                btnTheory.className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all text-teal-800 hover:text-teal-950 flex items-center gap-2';
+                if (questions.length === 0) startNewGame();
+            }
+        }
+
+        const labExamples = [
+            {
+                dividend: 9,
+                divisor: 1.5,
+                idealMult: 10,
+                quotient: 6,
+                explainIdeal: 'Tuyệt vời! Số chia 1,5 có 1 chữ số ở phần thập phân nên ta <strong>cùng nhân 10 cho cả hai bên</strong>: 9 × 10 = 90 và 1,5 × 10 = 15. Phép chia trở thành <strong>90 : 15 = 6</strong>!'
+            },
+            {
+                dividend: 13.11,
+                divisor: 2.3,
+                idealMult: 10,
+                quotient: 5.7,
+                explainIdeal: 'Chính xác! Số chia 2,3 chỉ có 1 chữ số ở phần thập phân nên ta chỉ cần <strong>cùng nhân 10 cho cả hai bên</strong>: 13,11 × 10 = 131,1 và 2,3 × 10 = 23. Phép chia trở thành <strong>131,1 : 23 = 5,7</strong>!'
+            },
+            {
+                dividend: 4.5,
+                divisor: 0.25,
+                idealMult: 100,
+                quotient: 18,
+                explainIdeal: 'Hoàn hảo! Số chia 0,25 có 2 chữ số ở phần thập phân nên ta <strong>cùng nhân 100 cho cả hai bên</strong>: 4,5 × 100 = 450 và 0,25 × 100 = 25. Phép chia trở thành <strong>450 : 25 = 18</strong>!'
+            },
+            {
+                dividend: 6,
+                divisor: 0.125,
+                idealMult: 1000,
+                quotient: 48,
+                explainIdeal: 'Xuất sắc! Số chia 0,125 có 3 chữ số ở phần thập phân nên ta <strong>cùng nhân 1000 cho cả hai bên</strong>: 6 × 1000 = 6000 và 0,125 × 1000 = 125. Phép chia trở thành <strong>6000 : 125 = 48</strong>!'
+            }
+        ];
+
+        let activeLabEx = 0;
+        let currentLabMult = 1;
+
+        function setLabExample(idx) {
+            playSound('click');
+            activeLabEx = idx;
+            currentLabMult = 1;
+            document.querySelectorAll('.lab-ex-btn').forEach((btn, i) => {
+                if (i === idx) {
+                    btn.className = 'lab-ex-btn px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-teal-600 text-white shadow-xs';
+                } else {
+                    btn.className = 'lab-ex-btn px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-white text-slate-700 border border-slate-300 hover:border-teal-500';
+                }
+            });
+            renderDivLab();
+        }
+
+        function setLabMultiplier(mult) {
+            playSound('click');
+            currentLabMult = mult;
+            renderDivLab();
+        }
+
+        function renderDivLab() {
+            const ex = labExamples[activeLabEx];
+            const stage = document.getElementById('lab-div-stage');
+            const feedback = document.getElementById('lab-div-feedback');
+
+            const newDividend = Math.round(ex.dividend * currentLabMult * 10000) / 10000;
+            const newDivisor = Math.round(ex.divisor * currentLabMult * 10000) / 10000;
+            const isDivisorNatural = Number.isInteger(newDivisor);
+            const isIdeal = (currentLabMult === ex.idealMult);
+
+            stage.innerHTML = `
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 text-center">
+                    <!-- Số bị chia -->
+                    <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 w-48">
+                        <div class="text-xs font-extrabold text-sky-700 uppercase">Số bị chia (× ${currentLabMult})</div>
+                        <div class="text-2xl sm:text-3xl font-black text-sky-950 mt-1">${formatVN(newDividend)}</div>
+                    </div>
+
+                    <div class="text-3xl font-black text-slate-400">:</div>
+
+                    <!-- Số chia -->
+                    <div class="rounded-2xl p-4 w-48 border-2 transition-all ${isDivisorNatural ? 'bg-emerald-50 border-emerald-500' : 'bg-rose-50 border-rose-300'}">
+                        <div class="text-xs font-extrabold uppercase ${isDivisorNatural ? 'text-emerald-700' : 'text-rose-700'}">Số chia (× ${currentLabMult})</div>
+                        <div class="text-2xl sm:text-3xl font-black mt-1 ${isDivisorNatural ? 'text-emerald-900' : 'text-rose-700'}">${formatVN(newDivisor)}</div>
+                        <div class="text-[11px] font-bold mt-1 ${isDivisorNatural ? 'text-emerald-600' : 'text-rose-500'}">
+                            ${isDivisorNatural ? '<i class="fa-solid fa-check"></i> Đã là số tự nhiên!' : '<i class="fa-solid fa-xmark"></i> Vẫn còn dấu phẩy!'}
+                        </div>
+                    </div>
+
+                    <div class="text-3xl font-black text-slate-400">=</div>
+
+                    <!-- Thương -->
+                    <div class="rounded-2xl p-4 w-40 border-2 ${isDivisorNatural ? 'bg-amber-50 border-amber-400' : 'bg-slate-50 border-slate-200'}">
+                        <div class="text-xs font-extrabold text-amber-700 uppercase">Thương</div>
+                        <div class="text-2xl sm:text-3xl font-black mt-1 ${isDivisorNatural ? 'text-amber-800 animate-pop' : 'text-slate-300'}">
+                            ${isDivisorNatural ? formatVN(ex.quotient) : '?'}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            if (currentLabMult === 1) {
+                feedback.className = 'text-sm font-bold px-4 py-3 rounded-xl border bg-amber-50 border-amber-300 text-amber-900 text-center max-w-xl';
+                feedback.innerHTML = `<i class="fa-solid fa-hand-pointer text-amber-600 mr-1"></i> Số chia đang là <strong>${formatVN(ex.divisor)}</strong> (còn dấu phẩy). Hãy bấm nút <strong>Cùng nhân 10; 100 hoặc 1000</strong> cho cả hai bên!`;
+            } else if (isIdeal) {
+                feedback.className = 'text-sm font-bold px-4 py-3 rounded-xl border bg-emerald-50 border-emerald-300 text-emerald-900 text-center max-w-xl animate-pop';
+                feedback.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> ${ex.explainIdeal}`;
+            } else if (isDivisorNatural) {
+                feedback.className = 'text-sm font-bold px-4 py-3 rounded-xl border bg-sky-50 border-sky-300 text-sky-900 text-center max-w-xl';
+                feedback.innerHTML = `<i class="fa-solid fa-circle-info text-sky-600 mr-1"></i> Số chia đã thành số tự nhiên và thương vẫn bằng <strong>${formatVN(ex.quotient)}</strong>, nhưng ta chỉ cần <strong>cùng nhân ${ex.idealMult}</strong> là gọn nhất rồi nhé!`;
+            } else {
+                feedback.className = 'text-sm font-bold px-4 py-3 rounded-xl border bg-rose-50 border-rose-300 text-rose-900 text-center max-w-xl animate-shake';
+                feedback.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-600 mr-1"></i> Số chia <strong>${formatVN(newDivisor)}</strong> vẫn còn dấu phẩy! Hãy nhân với số lớn hơn (100 hoặc 1000) để xóa hết dấu phẩy ở số chia!`;
+            }
+        }
+
+        /* =========================================================================
+           3. NGÂN HÀNG 25 CÂU HỎI ĐA DẠNG ĐỦ CẢ 4 DẠNG PHÉP CHIA (TỰ ĐỔI SỐ LIỆU)
+           ========================================================================= */
+        let questions = [];
+        let currentIdx = 0;
+        let score = 0;
+        let userHistory = [];
+        let isAnswered = false;
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function generateQuestionBank() {
+            const qList = [];
+
+            // =========================================================================
+            // CẤP ĐỘ 1: BIẾN ĐỔI SỐ CHIA THÀNH SỐ TỰ NHIÊN & CHIA CƠ BẢN (CÂU 1 -> CÂU 7)
+            // =========================================================================
+
+            // --- CÂU 1: TRẮC NGHIỆM NGUYÊN TẮC CÙNG NHÂN HAI BÊN ---
+            {
+                qList.push({
+                    type: 'mcq',
+                    level: 'Cấp độ 1: Ghi nhớ bí kíp',
+                    levelColor: 'bg-teal-100 text-teal-800',
+                    title: "Khi thực hiện phép chia <strong>cho một số thập phân</strong> (ví dụ: <strong>15 : 0,25</strong>), tại sao ta lại nhân cả số bị chia và số chia với 100?",
+                    options: shuffle([
+                        "Để biến số chia 0,25 thành số tự nhiên 25 mà thương của phép chia không thay đổi",
+                        "Để làm cho thương của phép chia lớn gấp 100 lần",
+                        "Chỉ cần nhân số chia với 100, còn số bị chia giữ nguyên",
+                        "Vì mọi phép chia thập phân đều phải nhân với 100"
+                    ]),
+                    answer: "Để biến số chia 0,25 thành số tự nhiên 25 mà thương của phép chia không thay đổi",
+                    explanation: "Khi nhân cả số bị chia và số chia với cùng một số (10; 100; 1000...) thì thương không thay đổi. Cách làm này giúp xóa dấu phẩy ở số chia để chia như chia cho số tự nhiên!"
+                });
+            }
+
+            // --- CÂU 2: CHỌN PHÉP CHIA TƯƠNG ĐƯƠNG (STN : STP - 1 chữ số thập phân) ---
+            {
+                const a = randInt(6, 18);
+                const b = parseFloat(`${randInt(1, 3)}.${[2, 4, 5][randInt(0, 2)]}`); // vd: 1,5; 2,5; 1,2
+                const newA = a * 10;
+                const newB = Math.round(b * 10);
+
+                qList.push({
+                    type: 'mcq',
+                    level: 'Cấp độ 1: Biến số chia thành STN',
+                    levelColor: 'bg-teal-100 text-teal-800',
+                    title: `Để biến số chia thành số tự nhiên, phép chia <strong>${a} : ${formatVN(b)}</strong> được viết lại thành phép chia nào dưới đây?`,
+                    options: shuffle([
+                        `${newA} : ${newB}`,
+                        `${a} : ${newB}`,
+                        `${a * 100} : ${newB}`,
+                        `${newA} : ${formatVN(b)}`
+                    ]),
+                    answer: `${newA} : ${newB}`,
+                    explanation: `Phần thập phân của số chia ${formatVN(b)} có 1 chữ số nên ta cùng nhân cả hai bên với 10: ${a} × 10 = ${newA} và ${formatVN(b)} × 10 = ${newB} ⇒ ${newA} : ${newB}.`
+                });
+            }
+
+            // --- CÂU 3: CHỌN PHÉP CHIA TƯƠNG ĐƯƠNG (STP : STP - số chia 1 chữ số TP, số bị chia 2 chữ số TP) ---
+            {
+                const a = parseFloat(`${randInt(12, 28)}.${randInt(1, 9)}${randInt(1, 9)}`);
+                const b = parseFloat(`${randInt(1, 4)}.${randInt(2, 8)}`);
+                const newA = Math.round(a * 100) / 10;
+                const newB = Math.round(b * 10);
+
+                qList.push({
+                    type: 'mcq',
+                    level: 'Cấp độ 1: Biến số chia thành STN',
+                    levelColor: 'bg-teal-100 text-teal-800',
+                    title: `Để số chia trở thành số tự nhiên, ta cùng nhân cả hai bên của phép chia <strong>${formatVN(a)} : ${formatVN(b)}</strong> với <strong>10</strong> để được phép chia nào?`,
+                    options: shuffle([
+                        `${formatVN(newA)} : ${newB}`,
+                        `${Math.round(a * 100)} : ${newB}`,
+                        `${formatVN(a)} : ${newB}`,
+                        `${formatVN(newA)} : ${newB * 10}`
+                    ]),
+                    answer: `${formatVN(newA)} : ${newB}`,
+                    explanation: `Số chia ${formatVN(b)} chỉ có 1 chữ số ở phần thập phân nên ta chỉ cần nhân cả hai bên với 10: ${formatVN(a)} × 10 = ${formatVN(newA)} và ${formatVN(b)} × 10 = ${newB}.`
+                });
+            }
+
+            // --- CÂU 4: DẠNG 1 (STN : STN -> THƯƠNG LÀ STP) ---
+            {
+                const quot = parseFloat(`${randInt(3, 9)}.${[2, 4, 5, 6, 8][randInt(0, 4)]}`);
+                const divisor = 5;
+                const dividend = Math.round(quot * divisor); // Số tự nhiên không chia hết cho 5
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 1: Dạng 1 (STN : STN)',
+                    levelColor: 'bg-teal-100 text-teal-800',
+                    title: `Đặt tính rồi tính (viết thương dưới dạng số thập phân):<br><span class="text-2xl font-black text-teal-700">${dividend} : ${divisor} = ?</span>`,
+                    unit: '',
+                    answer: quot,
+                    hint: `Lấy ${dividend} : ${divisor} = ${Math.floor(quot)} (dư ${dividend % divisor}). Viết dấu phẩy vào thương rồi thêm chữ số 0 vào số dư để chia tiếp!`,
+                    explanation: `${dividend} : ${divisor} = ${formatVN(quot)}.`
+                });
+            }
+
+            // --- CÂU 5: DẠNG 2 (STP : STN) ---
+            {
+                const divisor = randInt(3, 6);
+                const quot = parseFloat(`${randInt(2, 8)}.${randInt(1, 9)}`);
+                const dividend = Math.round(quot * divisor * 10) / 10;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 1: Dạng 2 (STP : STN)',
+                    levelColor: 'bg-teal-100 text-teal-800',
+                    title: `Đặt tính rồi tính:<br><span class="text-2xl font-black text-teal-700">${formatVN(dividend)} : ${divisor} = ?</span>`,
+                    unit: '',
+                    answer: quot,
+                    hint: `Chia phần nguyên cho ${divisor} trước, viết dấu phẩy vào thương rồi mới hạ chữ số ở phần thập phân xuống chia tiếp!`,
+                    explanation: `${formatVN(dividend)} : ${divisor} = ${formatVN(quot)}.`
+                });
+            }
+
+            // --- CÂU 6: DẠNG 3 (STN : STP - Cùng nhân 10 hai bên) ---
+            {
+                const divisor = parseFloat(`${randInt(1, 2)}.5`); // 1,5 hoặc 2,5
+                const quot = randInt(4, 12);
+                const dividend = Math.round(divisor * quot); // Số tự nhiên
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 1: Dạng 3 (STN : STP)',
+                    levelColor: 'bg-teal-100 text-teal-800',
+                    title: `Biến số chia thành số tự nhiên rồi tính:<br><span class="text-2xl font-black text-teal-700">${dividend} : ${formatVN(divisor)} = ?</span>`,
+                    unit: '',
+                    answer: quot,
+                    hint: `Cùng nhân 10 cả hai bên để mất dấu phẩy ở ${formatVN(divisor)}: (${dividend} × 10) : (${formatVN(divisor)} × 10) = ${dividend * 10} : ${Math.round(divisor * 10)}!`,
+                    explanation: `Cùng nhân cả hai bên với 10 ta được: ${dividend * 10} : ${Math.round(divisor * 10)} = ${quot}.`
+                });
+            }
+
+            // --- CÂU 7: DẠNG 4 (STP : STP - Cùng nhân 10 hai bên) ---
+            {
+                const divisor = parseFloat(`${randInt(1, 3)}.${[2, 4, 5][randInt(0, 2)]}`);
+                const quot = parseFloat(`${randInt(2, 6)}.${randInt(1, 8)}`);
+                const dividend = Math.round(divisor * quot * 100) / 100;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 1: Dạng 4 (STP : STP)',
+                    levelColor: 'bg-teal-100 text-teal-800',
+                    title: `Biến số chia thành số tự nhiên rồi tính:<br><span class="text-2xl font-black text-teal-700">${formatVN(dividend)} : ${formatVN(divisor)} = ?</span>`,
+                    unit: '',
+                    answer: quot,
+                    hint: `Cùng nhân 10 cả hai bên: ${formatVN(dividend)} × 10 = ${formatVN(Math.round(dividend * 100) / 10)} và ${formatVN(divisor)} × 10 = ${Math.round(divisor * 10)}, rồi thực hiện phép chia!`,
+                    explanation: `Cùng nhân cả hai bên với 10 ta được: ${formatVN(Math.round(dividend * 100) / 10)} : ${Math.round(divisor * 10)} = ${formatVN(quot)}.`
+                });
+            }
+
+            // =========================================================================
+            // CẤP ĐỘ 2: ĐIỀN KHUNG BIẾN ĐỔI 2 BƯỚC & CÁC TRƯỜNG HỢP ĐẶC BIỆT (CÂU 8 -> CÂU 13)
+            // =========================================================================
+
+            // --- CÂU 8: TƯƠNG TÁC ĐIỀN TỪNG BƯỚC BIẾN ĐỔI (STN : STP nhân 100) ---
+            {
+                const dividend = randInt(3, 9); // Số tự nhiên (vd: 6)
+                const divisor = 0.25; // Số chia có 2 chữ số thập phân -> nhân 100
+                const newDiv = dividend * 100;
+                const newDivisor = 25;
+                const quot = newDiv / newDivisor;
+
+                qList.push({
+                    type: 'fill_steps',
+                    level: 'Cấp độ 2: Thực hành biến đổi',
+                    levelColor: 'bg-sky-100 text-sky-800',
+                    title: `Em hãy thực hiện phép chia <strong>${dividend} : 0,25</strong> bằng cách <strong>cùng nhân 100 cho cả hai bên</strong> theo các bước sau:`,
+                    steps: [
+                        { label: `Bước 1: Số bị chia mới là ${dividend} × 100 =`, answer: newDiv, unit: '' },
+                        { label: `Bước 2: Số chia mới là 0,25 × 100 =`, answer: newDivisor, unit: '' },
+                        { label: `Bước 3: Thương của phép chia là ${newDiv} : ${newDivisor} =`, answer: quot, unit: '' }
+                    ],
+                    explanation: `Cùng nhân cả hai bên với 100 ta được: ${newDiv} : ${newDivisor} = ${quot}.`
+                });
+            }
+
+            // --- CÂU 9: TƯƠNG TÁC ĐIỀN TỪNG BƯỚC BIẾN ĐỔI (STP : STP nhân 100) ---
+            {
+                const quot = randInt(4, 15);
+                const divisor = 0.15;
+                const dividend = Math.round(quot * divisor * 100) / 100; // vd: 1,8
+                const newDiv = Math.round(dividend * 100);
+                const newDivisor = 15;
+
+                qList.push({
+                    type: 'fill_steps',
+                    level: 'Cấp độ 2: Thực hành biến đổi',
+                    levelColor: 'bg-sky-100 text-sky-800',
+                    title: `Số chia <strong>0,15</strong> có 2 chữ số ở phần thập phân! Hãy <strong>cùng nhân 100 cho cả hai bên</strong> để tính <strong>${formatVN(dividend)} : 0,15</strong>:`,
+                    steps: [
+                        { label: `Bước 1: Số bị chia mới là ${formatVN(dividend)} × 100 =`, answer: newDiv, unit: '' },
+                        { label: `Bước 2: Số chia mới là 0,15 × 100 =`, answer: newDivisor, unit: '' },
+                        { label: `Bước 3: Thương của phép chia là ${newDiv} : ${newDivisor} =`, answer: quot, unit: '' }
+                    ],
+                    explanation: `Cùng nhân cả hai bên với 100 ta được: ${newDiv} : ${newDivisor} = ${quot}.`
+                });
+            }
+
+            // --- CÂU 10: BẪY CHỮ SỐ 0 Ở THƯƠNG (Ví dụ: 12,24 : 6 = 2,04) ---
+            {
+                const divisor = randInt(3, 6);
+                const intQ = randInt(2, 5);
+                const hundredthQ = randInt(2, 8);
+                const quot = parseFloat(`${intQ}.0${hundredthQ}`); // intQ,0x
+                const dividend = Math.round(quot * divisor * 100) / 100;
+
+                const options = shuffle([
+                    formatVN(quot),
+                    `${intQ},${hundredthQ}`,
+                    `${intQ},${hundredthQ}0`,
+                    `0,${intQ}${hundredthQ}`
+                ]);
+
+                qList.push({
+                    type: 'mcq',
+                    level: 'Cấp độ 2: Tránh bẫy chữ số 0 ở thương',
+                    levelColor: 'bg-sky-100 text-sky-800',
+                    title: `Cẩn thận kẻo quên viết chữ số 0 ở hàng phần mười của thương nhé! Kết quả đúng của phép chia <strong>${formatVN(dividend)} : ${divisor}</strong> là:`,
+                    options: options,
+                    answer: formatVN(quot),
+                    explanation: `Khi hạ chữ số 0 ở hàng phần mười xuống không chia được cho ${divisor}, ta phải viết 0 vào hàng phần mười của thương rồi mới hạ chữ số tiếp theo xuống chia: ${formatVN(dividend)} : ${divisor} = ${formatVN(quot)}.`
+                });
+            }
+
+            // --- CÂU 11: PHÉP CHIA CÓ SỐ BỊ CHIA BÉ HƠN SỐ CHIA (Ví dụ: 3 : 4 = 0,75 hoặc 2 : 5 = 0,4) ---
+            {
+                const pairs = [
+                    { a: 3, b: 4, q: 0.75 },
+                    { a: 1, b: 4, q: 0.25 },
+                    { a: 3, b: 5, q: 0.6 },
+                    { a: 4, b: 5, q: 0.8 },
+                    { a: 3, b: 8, q: 0.375 }
+                ];
+                const chosen = pairs[randInt(0, pairs.length - 1)];
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 2: Số bị chia bé hơn số chia',
+                    levelColor: 'bg-sky-100 text-sky-800',
+                    title: `Đặt tính rồi tính (viết thương dưới dạng số thập phân):<br><span class="text-2xl font-black text-sky-700">${chosen.a} : ${chosen.b} = ?</span>`,
+                    unit: '',
+                    answer: chosen.q,
+                    hint: `Vì ${chosen.a} bé hơn ${chosen.b} nên phần nguyên của thương bằng 0. Viết "0," vào thương rồi thêm chữ số 0 sau ${chosen.a} thành ${chosen.a * 10} : ${chosen.b}!`,
+                    explanation: `${chosen.a} : ${chosen.b} = ${formatVN(chosen.q)}.`
+                });
+            }
+
+            // --- CÂU 12: CHIA NHẨM NHANH CHO 0,5 (Gấp đôi) VÀ 0,25 (Gấp 4 lần) ---
+            {
+                const isHalf = randInt(0, 1) === 0;
+                const num = randInt(12, 35);
+                const divisor = isHalf ? 0.5 : 0.25;
+                const ans = isHalf ? (num * 2) : (num * 4);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 2: Mẹo tính nhẩm siêu tốc',
+                    levelColor: 'bg-sky-100 text-sky-800',
+                    title: isHalf
+                        ? `Nhẩm nhanh (Mẹo: Chia một số cho <strong>0,5</strong> cũng chính là <strong>nhân số đó với 2</strong>):<br><span class="text-2xl font-black text-sky-700">${num} : 0,5 = ?</span>`
+                        : `Nhẩm nhanh (Mẹo: Chia một số cho <strong>0,25</strong> cũng chính là <strong>nhân số đó với 4</strong>):<br><span class="text-2xl font-black text-sky-700">${num} : 0,25 = ?</span>`,
+                    unit: '',
+                    answer: ans,
+                    hint: isHalf
+                        ? `Cùng nhân 10 hai bên: ${num * 10} : 5 = ${num} × 2!`
+                        : `Cùng nhân 100 hai bên: ${num * 100} : 25 = ${num} × 4!`,
+                    explanation: isHalf
+                        ? `${num} : 0,5 = ${num * 10} : 5 = ${num} × 2 = ${ans}.`
+                        : `${num} : 0,25 = ${num * 100} : 25 = ${num} × 4 = ${ans}.`
+                });
+            }
+
+            // --- CÂU 13: BẮT LỖI SAI KHI XÓA DẤU PHẨY MỘT BÊN ---
+            {
+                const a = randInt(12, 24);
+                const wrongRes = a / 4;
+                const rightRes = (a * 10) / 4;
+
+                qList.push({
+                    type: 'mcq',
+                    level: 'Cấp độ 2: Bắt lỗi biến đổi sai',
+                    levelColor: 'bg-sky-100 text-sky-800',
+                    title: `Khi tính <strong>${a} : 0,4</strong>, bạn Tí bỏ dấu phẩy ở 0,4 thành 4 rồi lấy <strong>${a} : 4 = ${formatVN(wrongRes)}</strong>. Theo em bạn Tí làm Đúng hay Sai?`,
+                    options: shuffle([
+                        `Sai! Vì khi nhân 0,4 với 10 thì cũng phải nhân ${a} với 10 (kết quả đúng là ${formatVN(rightRes)})`,
+                        `Đúng! Vì chỉ cần xóa dấu phẩy ở số chia là được`,
+                        `Sai! Vì kết quả đúng phải là ${formatVN(wrongRes / 10)}`,
+                        `Đúng! Vì 0,4 bằng 4`
+                    ]),
+                    answer: `Sai! Vì khi nhân 0,4 với 10 thì cũng phải nhân ${a} với 10 (kết quả đúng là ${formatVN(rightRes)})`,
+                    explanation: `Muốn thương không thay đổi, khi nhân số chia 0,4 với 10 thành 4 thì cũng phải nhân số bị chia ${a} với 10 thành ${a * 10}. Kết quả đúng: ${a * 10} : 4 = ${formatVN(rightRes)}.`
+                });
+            }
+
+            // =========================================================================
+            // CẤP ĐỘ 3: VẬN DỤNG TÌNH HUỐNG THỰC TẾ (CÂU 14 -> CÂU 20)
+            // =========================================================================
+
+            // --- CÂU 14: CHIA ĐỀU SỢI DÂY / TẤM VẢI THÀNH NHIỀU ĐOẠN BẰNG NHAU (Dạng 1: STN : STN) ---
+            {
+                const pieces = 4;
+                const onePiece = parseFloat(`${randInt(2, 6)}.${[25, 5, 75][randInt(0, 2)]}`);
+                const totalLen = Math.round(onePiece * pieces); // Số tự nhiên
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 3: Tình huống thực tế',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Bác thợ mộc cưa một thanh gỗ dài <strong>${totalLen} m</strong> thành <strong>${pieces} đoạn</strong> dài bằng nhau. Hỏi mỗi đoạn gỗ dài bao nhiêu mét?`,
+                    unit: 'm',
+                    answer: onePiece,
+                    hint: `Thực hiện phép chia số tự nhiên cho số tự nhiên (viết thương dạng số thập phân): ${totalLen} : ${pieces}.`,
+                    explanation: `Chiều dài mỗi đoạn gỗ là: ${totalLen} : ${pieces} = ${formatVN(onePiece)} (m).`
+                });
+            }
+
+            // --- CÂU 15: TÍNH GIÁ TIỀN 1 KG HOA QUẢ / 1 QUYỂN VỞ (Dạng 2: STP : STN) ---
+            {
+                const count = randInt(4, 6);
+                const onePrice = parseFloat(`${randInt(7, 14)}.5`); // vd: 8,5 nghìn đồng
+                const totalMoney = Math.round(onePrice * count * 10) / 10;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 3: Tình huống thực tế',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Mẹ mua <strong>${count} kg</strong> cam sành hết tất cả <strong>${formatVN(totalMoney)} nghìn đồng</strong>. Hỏi mỗi ki-lô-gam cam sành có giá bao nhiêu nghìn đồng?`,
+                    unit: 'nghìn đồng',
+                    answer: onePrice,
+                    hint: `Chia số thập phân cho số tự nhiên: ${formatVN(totalMoney)} : ${count}.`,
+                    explanation: `Giá tiền mỗi ki-lô-gam cam sành là: ${formatVN(totalMoney)} : ${count} = ${formatVN(onePrice)} (nghìn đồng).`
+                });
+            }
+
+            // --- CÂU 16: RÓT NƯỚC / MẬT ONG VÀO CÁC CHAI NHỎ (Dạng 3: STN : STP) ---
+            {
+                const bottleCap = 0.75; // lít
+                const numBottles = randInt(4, 8) * 2; // 8, 10, 12, 14, 16 chai -> totalLiters là số tự nhiên!
+                const totalLiters = Math.round(bottleCap * numBottles);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 3: Tình huống thực tế',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Có <strong>${totalLiters} lít</strong> nước mắm ngon được rót đều vào các chai, mỗi chai chứa <strong>0,75 lít</strong>. Hỏi rót được tất cả bao nhiêu chai nước mắm?`,
+                    unit: 'chai',
+                    answer: numBottles,
+                    hint: `Biến số chia 0,75 thành số tự nhiên bằng cách cùng nhân 100 hai bên: (${totalLiters} × 100) : (0,75 × 100) = ${totalLiters * 100} : 75!`,
+                    explanation: `Số chai nước mắm rót được là: ${totalLiters} : 0,75 = ${totalLiters * 100} : 75 = ${numBottles} (chai).`
+                });
+            }
+
+            // --- CÂU 17: MAY QUẦN ÁO / CẮT VẢI (Dạng 4: STP : STP) ---
+            {
+                const oneSuit = parseFloat(`${randInt(1, 2)}.5`); // 1,5 m hoặc 2,5 m vải / bộ
+                const numSuits = randInt(5, 11);
+                const totalFabric = Math.round(oneSuit * numSuits * 10) / 10;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 3: Tình huống thực tế',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `May mỗi bộ quần áo đồng phục hết <strong>${formatVN(oneSuit)} m</strong> vải. Hỏi có <strong>${formatVN(totalFabric)} m</strong> vải thì may được bao nhiêu bộ quần áo đồng phục như thế?`,
+                    unit: 'bộ',
+                    answer: numSuits,
+                    hint: `Cùng nhân 10 cả hai bên: (${formatVN(totalFabric)} × 10) : (${formatVN(oneSuit)} × 10) = ${Math.round(totalFabric * 10)} : ${Math.round(oneSuit * 10)}!`,
+                    explanation: `Số bộ quần áo may được là: ${formatVN(totalFabric)} : ${formatVN(oneSuit)} = ${Math.round(totalFabric * 10)} : ${Math.round(oneSuit * 10)} = ${numSuits} (bộ).`
+                });
+            }
+
+            // --- CÂU 18: TÍNH VẬN TỐC CỦA Ô TÔ / XE ĐẠP (v = S : t) ---
+            {
+                const speed = randInt(42, 64); // km/giờ
+                const time = parseFloat(`${randInt(1, 2)}.5`); // 1,5 giờ hoặc 2,5 giờ
+                const dist = Math.round(speed * time); // Số tự nhiên km
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 3: Tình huống thực tế',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Một ô tô đi được quãng đường dài <strong>${dist} km</strong> hết <strong>${formatVN(time)} giờ</strong>. Hỏi trung bình mỗi giờ ô tô đó đi được bao nhiêu ki-lô-mét?`,
+                    unit: 'km',
+                    answer: speed,
+                    hint: `Lấy quãng đường chia cho thời gian: ${dist} : ${formatVN(time)} (cùng nhân 10 hai bên để thành ${dist * 10} : ${Math.round(time * 10)}).`,
+                    explanation: `Trung bình mỗi giờ ô tô đi được: ${dist} : ${formatVN(time)} = ${dist * 10} : ${Math.round(time * 10)} = ${speed} (km).`
+                });
+            }
+
+            // --- CÂU 19: TÌM CHIỀU DÀI HÌNH CHỮ NHẬT KHI BIẾT DIỆN TÍCH VÀ CHIỀU RỘNG (Dạng 4: STP : STP) ---
+            {
+                const widthB = parseFloat(`${randInt(3, 6)}.5`); // vd: 4,5 m
+                const lengthA = parseFloat(`${randInt(7, 12)}.${[2, 4, 6, 8][randInt(0, 3)]}`);
+                const S = Math.round(widthB * lengthA * 100) / 100;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 3: Vận dụng hình học',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Một mảnh vườn hình chữ nhật có <strong>Diện tích S = ${formatVN(S)} m²</strong> và <strong>chiều rộng b = ${formatVN(widthB)} m</strong>. Tính <strong>chiều dài (a)</strong> của mảnh vườn đó.`,
+                    unit: 'm',
+                    answer: lengthA,
+                    hint: `Áp dụng công thức a = S : b = ${formatVN(S)} : ${formatVN(widthB)} (cùng nhân 10 cả hai bên rồi chia!).`,
+                    explanation: `Chiều dài mảnh vườn hình chữ nhật là: a = ${formatVN(S)} : ${formatVN(widthB)} = ${formatVN(lengthA)} (m).`
+                });
+            }
+
+            // --- CÂU 20: BÀI TOÁN THỰC TẾ 2 BƯỚC GIẢI (Chia dầu vào can rồi tính số can) ---
+            {
+                const can1 = parseFloat(`${randInt(12, 18)}.5`);
+                const can2 = parseFloat(`${randInt(14, 21)}.5`);
+                const totalOil = Math.round(can1 + can2); // Số tự nhiên lít
+                const bottleSize = 0.5;
+                const totalBottles = totalOil * 2;
+
+                qList.push({
+                    type: 'fill_steps',
+                    level: 'Cấp độ 3: Giải toán có lời văn',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Cửa hàng có hai thùng dầu: thùng thứ nhất chứa <strong>${formatVN(can1)} lít</strong>, thùng thứ hai chứa <strong>${formatVN(can2)} lít</strong>. Người ta chia đều toàn bộ số dầu đó vào các chai, mỗi chai chứa <strong>0,5 lít</strong>. Hãy giải bài toán theo từng bước:`,
+                    steps: [
+                        { label: `Bước 1: Tổng số lít dầu ở cả hai thùng là ${formatVN(can1)} + ${formatVN(can2)} =`, answer: totalOil, unit: 'lít' },
+                        { label: `Bước 2: Số chai dầu chia được là ${totalOil} : 0,5 =`, answer: totalBottles, unit: 'chai' }
+                    ],
+                    explanation: `• Tổng số lít dầu ở cả hai thùng là: ${formatVN(can1)} + ${formatVN(can2)} = ${totalOil} (lít).\n• Số chai dầu chia được là: ${totalOil} : 0,5 = ${totalBottles} (chai).`
+                });
+            }
+
+            // =========================================================================
+            // CẤP ĐỘ 4: TÍNH THUẬN TIỆN, TÌM X & BÀI TOÁN TƯ DUY (CÂU 21 -> CÂU 25)
+            // =========================================================================
+
+            // --- CÂU 21: TÍNH THUẬN TIỆN (Chuyển chia 0,5; 0,25; 0,125 thành nhân 2; 4; 8) ---
+            {
+                const n = randInt(12, 34);
+                // n : 0,5 + n × 8 = n × 2 + n × 8 = n × 10
+                const ans = n * 10;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 4: Tính thuận tiện',
+                    levelColor: 'bg-rose-100 text-rose-700',
+                    title: `Tính bằng cách thuận tiện nhất:<br><span class="text-xl sm:text-2xl font-black text-rose-700">${n} : 0,5 + ${n} × 8 = ?</span>`,
+                    unit: '',
+                    answer: ans,
+                    hint: `Nhớ mẹo: ${n} : 0,5 = ${n} × 2! Sau đó đặt thừa số chung ${n} ra ngoài: ${n} × (2 + 8) = ${n} × 10!`,
+                    explanation: `Ta có: ${n} : 0,5 + ${n} × 8 = ${n} × 2 + ${n} × 8 = ${n} × (2 + 8) = ${n} × 10 = ${ans}.`
+                });
+            }
+
+            // --- CÂU 22: TÍNH THUẬN TIỆN (Tổng hai số bị chia cùng chia cho một số thập phân) ---
+            {
+                const a = parseFloat(`${randInt(11, 24)}.${randInt(2, 8)}`);
+                const b = Math.round((30 - a) * 10) / 10; // Tổng a + b = 30
+                const div = 0.25;
+                // (a + b) : 0,25 = 30 : 0,25 = 30 × 4 = 120
+                const ans = 120;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 4: Tính thuận tiện',
+                    levelColor: 'bg-rose-100 text-rose-700',
+                    title: `Tính nhẩm bằng cách thuận tiện nhất:<br><span class="text-xl sm:text-2xl font-black text-rose-700">${formatVN(a)} : 0,25 + ${formatVN(b)} : 0,25 = ?</span>`,
+                    unit: '',
+                    answer: ans,
+                    hint: `Gộp hai số bị chia lại trước: (${formatVN(a)} + ${formatVN(b)}) : 0,25 = 30 : 0,25 = 30 × 4!`,
+                    explanation: `Ta có: (${formatVN(a)} + ${formatVN(b)}) : 0,25 = 30 : 0,25 = 3000 : 25 = 120.`
+                });
+            }
+
+            // --- CÂU 23: TÌM X (Dạng x × số thập phân = số tự nhiên hoặc số thập phân) ---
+            {
+                const mult = parseFloat(`${randInt(1, 3)}.5`); // 1,5; 2,5; 3,5
+                const x = randInt(4, 14);
+                const prod = Math.round(mult * x);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 4: Tìm thành phần chưa biết',
+                    levelColor: 'bg-rose-100 text-rose-700',
+                    title: `Tìm <strong>x</strong>, biết:<br><span class="text-xl sm:text-2xl font-black text-rose-700">x × ${formatVN(mult)} = ${prod}</span>`,
+                    unit: '',
+                    answer: x,
+                    hint: `Muốn tìm thừa số chưa biết x, ta lấy tích chia cho thừa số đã biết: x = ${prod} : ${formatVN(mult)} (cùng nhân 10 hai bên!).`,
+                    explanation: `x = ${prod} : ${formatVN(mult)} = ${prod * 10} : ${Math.round(mult * 10)} = ${x}.`
+                });
+            }
+
+            // --- CÂU 24: TÌM X (Dạng số tự nhiên : x = số thập phân) ---
+            {
+                const x = parseFloat(`0.${[2, 4, 5][randInt(0, 2)]}`); // 0,2; 0,4; 0,5
+                const quot = randInt(15, 35);
+                const dividend = Math.round(x * quot);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 4: Tìm thành phần chưa biết',
+                    levelColor: 'bg-rose-100 text-rose-700',
+                    title: `Tìm <strong>x</strong>, biết:<br><span class="text-xl sm:text-2xl font-black text-rose-700">${dividend} : x = ${quot}</span>`,
+                    unit: '',
+                    answer: x,
+                    hint: `Muốn tìm số chia x, ta lấy số bị chia chia cho thương: x = ${dividend} : ${quot}.`,
+                    explanation: `x = ${dividend} : ${quot} = ${formatVN(x)}.`
+                });
+            }
+
+            // --- CÂU 25: BÀI TOÁN TƯ DUY ĐỔI ĐƠN VỊ & CHIA CHO SỐ THẬP PHÂN ---
+            {
+                const ton = parseFloat(`${randInt(2, 4)}.5`); // 2,5; 3,5; 4,5 tấn
+                const kg = Math.round(ton * 1000); // 2500; 3500; 4500 kg
+                const bagSize = 12.5; // kg / bao
+                const bags = Math.round(kg / bagSize);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 4: Chinh phục đỉnh cao',
+                    levelColor: 'bg-rose-100 text-rose-700',
+                    title: `Một xe tải chở <strong>${formatVN(ton)} tấn</strong> gạo. Người ta đóng toàn bộ số gạo đó vào các bao nhỏ, mỗi bao cân nặng <strong>12,5 kg</strong>. Hỏi đóng được tất cả bao nhiêu bao gạo?`,
+                    unit: 'bao',
+                    answer: bags,
+                    hint: `Bước 1: Đổi ${formatVN(ton)} tấn = ${kg} kg. Bước 2: Chia ${kg} : 12,5 (cùng nhân 10 hai bên thành ${kg * 10} : 125)!`,
+                    explanation: `• Đổi: ${formatVN(ton)} tấn = ${kg} kg.\n• Số bao gạo đóng được là: ${kg} : 12,5 = ${kg * 10} : 125 = ${bags} (bao).`
+                });
+            }
+
+            return qList;
+        }
+
+        /* =========================================================================
+           4. ĐIỀU KHIỂN LUỒNG TRÒ CHƠI & HIỂN THỊ GIAO DIỆN TƯƠNG TÁC
+           ========================================================================= */
+        function startNewGame() {
+            playSound('click');
+            questions = generateQuestionBank();
+            currentIdx = 0;
+            score = 0;
+            userHistory = [];
+
+            document.getElementById('section-theory').classList.add('hidden');
+            document.getElementById('section-practice').classList.remove('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            document.getElementById('result-container').classList.add('hidden');
+
+            document.getElementById('tab-practice').className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all bg-white text-teal-800 shadow-sm flex items-center gap-2';
+            document.getElementById('tab-theory').className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all text-teal-800 hover:text-teal-950 flex items-center gap-2';
+
+            updateHeaderStats();
+            renderCurrentQuestion();
+        }
+
+        function confirmRestart() {
+            playSound('click');
+            document.getElementById('modal-restart').classList.remove('hidden');
+        }
+
+        function closeRestartModal() {
+            document.getElementById('modal-restart').classList.add('hidden');
+        }
+
+        function updateHeaderStats() {
+            document.getElementById('q-current').innerText = currentIdx + 1;
+            document.getElementById('q-total').innerText = questions.length;
+            document.getElementById('score-display').innerText = score;
+            const pct = ((currentIdx + 1) / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+
+            const q = questions[currentIdx];
+            const badge = document.getElementById('badge-level');
+            badge.innerText = q.level;
+            badge.className = `px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide ${q.levelColor}`;
+        }
+
+        function renderCurrentQuestion() {
+            isAnswered = false;
+            const q = questions[currentIdx];
+            const container = document.getElementById('quiz-container');
+
+            let html = `
+                <div class="space-y-6">
+                    <!-- Tiêu đề câu hỏi -->
+                    <div class="text-lg sm:text-xl font-bold text-slate-800 leading-relaxed">
+                        ${q.title}
+                    </div>
+            `;
+
+            // Dạng 1: Trắc nghiệm nhiều lựa chọn (MCQ)
+            if (q.type === 'mcq') {
+                html += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 pt-2">`;
+                q.options.forEach((opt, idx) => {
+                    const letters = ['A', 'B', 'C', 'D'];
+                    html += `
+                        <button onclick="checkMCQ(this, '${opt.replace(/'/g, "\\'")}')" class="mcq-btn btn-game text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-teal-400 bg-slate-50 hover:bg-teal-50 font-bold text-slate-700 flex items-center gap-3 transition-all">
+                            <span class="w-8 h-8 rounded-xl bg-white border border-slate-300 text-teal-600 font-black flex items-center justify-center shrink-0">${letters[idx]}</span>
+                            <span class="text-base">${opt}</span>
+                        </button>
+                    `;
+                });
+                html += `</div>`;
+            }
+
+            // Dạng 2: Điền đáp số trực tiếp (Input)
+            if (q.type === 'input') {
+                html += `
+                    <div class="max-w-md mx-auto pt-2 space-y-4">
+                        <div class="flex items-center gap-3">
+                            <input type="text" inputmode="decimal" id="user-input-val" placeholder="Ví dụ: 6,75" onkeydown="if(event.key==='Enter') checkInput()" class="w-full text-center text-2xl font-black text-teal-900 bg-teal-50/50 border-2 border-teal-300 focus:border-teal-600 focus:outline-none rounded-2xl py-3 px-4">
+                            ${q.unit ? `<span class="text-base sm:text-lg font-extrabold text-slate-600 bg-slate-100 px-4 py-3.5 rounded-2xl border border-slate-200 whitespace-nowrap">${q.unit}</span>` : ''}
+                        </div>
+                        <div class="flex gap-3">
+                            <button onclick="toggleHint()" class="px-4 py-3 rounded-2xl font-bold text-sm bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition-colors">
+                                <i class="fa-solid fa-lightbulb mr-1"></i> Gợi ý
+                            </button>
+                            <button id="btn-submit-input" onclick="checkInput()" class="flex-grow btn-game bg-teal-600 hover:bg-teal-700 text-white font-black py-3 px-6 rounded-2xl text-base">
+                                Kiểm Tra Đáp Án
+                            </button>
+                        </div>
+                        <div id="hint-box" class="hidden bg-amber-50 border border-amber-200 p-3 rounded-xl text-sm text-amber-900">
+                            <strong><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Gợi ý:</strong> ${q.hint}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Dạng 3: Điền khuyết nhiều dòng (Fill Steps)
+            if (q.type === 'fill_steps') {
+                html += `<div class="space-y-3 bg-slate-50 p-5 rounded-2xl border border-slate-200 max-w-xl mx-auto">`;
+                q.steps.forEach((step, idx) => {
+                    html += `
+                        <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-slate-200">
+                            <span class="font-bold text-slate-700 text-sm sm:text-base">${step.label}</span>
+                            <div class="flex items-center gap-2">
+                                <input type="text" inputmode="decimal" id="step-input-${idx}" class="step-input w-28 text-center font-black text-xl text-teal-800 bg-teal-50 border-2 border-teal-300 rounded-xl py-1.5 px-2 focus:outline-none focus:border-teal-600" placeholder="?">
+                                ${step.unit ? `<span class="font-bold text-slate-500 text-sm w-10">${step.unit}</span>` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+                html += `
+                        <div class="pt-2 text-center">
+                            <button id="btn-submit-steps" onclick="checkFillSteps()" class="btn-game bg-teal-600 hover:bg-teal-700 text-white font-black py-3 px-8 rounded-2xl text-base">
+                                Kiểm Tra Tất Cả Bước
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Khu vực phản hồi Đúng/Sai & Giải thích chi tiết
+            html += `
+                <div id="feedback-area" class="hidden mt-6 p-5 rounded-2xl border-2 transition-all">
+                    <div class="flex items-start gap-3">
+                        <div id="feedback-icon" class="w-10 h-10 rounded-full flex items-center justify-center text-white text-xl shrink-0"></div>
+                        <div class="flex-grow space-y-1">
+                            <h4 id="feedback-title" class="font-black text-lg"></h4>
+                            <p id="feedback-explain" class="text-sm whitespace-pre-line leading-relaxed"></p>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-right">
+                        <button onclick="nextQuestion()" class="btn-game bg-slate-800 hover:bg-slate-900 text-white font-black px-6 py-3 rounded-xl inline-flex items-center gap-2">
+                            <span>${currentIdx < questions.length - 1 ? 'Câu Tiếp Theo' : 'Xem Bảng Tổng Kết'}</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>`;
+
+            container.innerHTML = html;
+
+            const inputEl = document.getElementById('user-input-val') || document.getElementById('step-input-0');
+            if (inputEl) inputEl.focus();
+        }
+
+        function toggleHint() {
+            playSound('click');
+            const box = document.getElementById('hint-box');
+            if (box) box.classList.toggle('hidden');
+        }
+
+        /* =========================================================================
+           5. KIỂM TRA ĐÁP ÁN CÁC DẠNG BÀI TẬP
+           ========================================================================= */
+        function checkMCQ(btnEl, selectedOpt) {
+            if (isAnswered) return;
+            isAnswered = true;
+            const q = questions[currentIdx];
+            const isCorrect = (selectedOpt === q.answer);
+
+            const allBtns = document.querySelectorAll('.mcq-btn');
+            allBtns.forEach(b => {
+                b.disabled = true;
+                const optText = b.querySelector('span:last-child').innerText;
+                if (optText === q.answer) {
+                    b.classList.remove('bg-slate-50', 'border-slate-200');
+                    b.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                }
+            });
+
+            if (!isCorrect) {
+                btnEl.classList.remove('bg-slate-50', 'border-slate-200');
+                btnEl.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900', 'animate-shake');
+            } else {
+                btnEl.classList.add('animate-pop');
+            }
+
+            showFeedback(isCorrect, q.explanation);
+        }
+
+        function checkInput() {
+            if (isAnswered) return;
+            const inputEl = document.getElementById('user-input-val');
+            const val = parseDecimalVN(inputEl.value);
+
+            if (isNaN(val)) {
+                inputEl.classList.add('animate-shake', 'border-rose-500');
+                setTimeout(() => inputEl.classList.remove('animate-shake', 'border-rose-500'), 400);
+                return;
+            }
+
+            isAnswered = true;
+            inputEl.disabled = true;
+            document.getElementById('btn-submit-input').disabled = true;
+
+            const q = questions[currentIdx];
+            const isCorrect = (Math.abs(val - q.answer) < 0.0001);
+
+            if (isCorrect) {
+                inputEl.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900', 'animate-pop');
+            } else {
+                inputEl.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900', 'animate-shake');
+            }
+
+            showFeedback(isCorrect, q.explanation);
+        }
+
+        function checkFillSteps() {
+            if (isAnswered) return;
+            const q = questions[currentIdx];
+            let allFilled = true;
+            let allCorrect = true;
+
+            q.steps.forEach((step, idx) => {
+                const inp = document.getElementById(`step-input-${idx}`);
+                const val = parseDecimalVN(inp.value);
+                if (isNaN(val)) allFilled = false;
+            });
+
+            if (!allFilled) {
+                document.getElementById('btn-submit-steps').classList.add('animate-shake');
+                setTimeout(() => document.getElementById('btn-submit-steps').classList.remove('animate-shake'), 400);
+                return;
+            }
+
+            isAnswered = true;
+            document.getElementById('btn-submit-steps').disabled = true;
+
+            q.steps.forEach((step, idx) => {
+                const inp = document.getElementById(`step-input-${idx}`);
+                inp.disabled = true;
+                const val = parseDecimalVN(inp.value);
+                if (Math.abs(val - step.answer) < 0.0001) {
+                    inp.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                } else {
+                    allCorrect = false;
+                    inp.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900');
+                }
+            });
+
+            showFeedback(allCorrect, q.explanation);
+        }
+
+        function showFeedback(isCorrect, explanation) {
+            const fbArea = document.getElementById('feedback-area');
+            const fbIcon = document.getElementById('feedback-icon');
+            const fbTitle = document.getElementById('feedback-title');
+            const fbExplain = document.getElementById('feedback-explain');
+
+            fbArea.classList.remove('hidden');
+
+            if (isCorrect) {
+                playSound('correct');
+                score += 10;
+                document.getElementById('score-display').innerText = score;
+                fbArea.className = 'mt-6 p-5 rounded-2xl border-2 bg-emerald-50 border-emerald-300 text-emerald-900 animate-pop';
+                fbIcon.className = 'w-10 h-10 rounded-full flex items-center justify-center text-white text-xl shrink-0 bg-emerald-500';
+                fbIcon.innerHTML = '<i class="fa-solid fa-check"></i>';
+                fbTitle.innerText = 'Chính xác! +10 điểm';
+            } else {
+                playSound('wrong');
+                fbArea.className = 'mt-6 p-5 rounded-2xl border-2 bg-rose-50 border-rose-300 text-rose-900';
+                fbIcon.className = 'w-10 h-10 rounded-full flex items-center justify-center text-white text-xl shrink-0 bg-rose-500';
+                fbIcon.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                fbTitle.innerText = 'Chưa chính xác rồi! Xem lời giải nhé:';
+            }
+
+            fbExplain.innerText = explanation;
+
+            userHistory.push({
+                index: currentIdx + 1,
+                level: questions[currentIdx].level,
+                isCorrect: isCorrect,
+                explain: explanation
+            });
+        }
+
+        function nextQuestion() {
+            playSound('click');
+            if (currentIdx < questions.length - 1) {
+                currentIdx++;
+                updateHeaderStats();
+                renderCurrentQuestion();
+            } else {
+                showFinalResults();
+            }
+        }
+
+        /* =========================================================================
+           6. BẢNG TỔNG KẾT & HIỆU ỨNG PHÁO HOA CHÚC MỪNG
+           ========================================================================= */
+        function showFinalResults() {
+            playSound('win');
+            document.getElementById('quiz-container').classList.add('hidden');
+            const resContainer = document.getElementById('result-container');
+            resContainer.classList.remove('hidden');
+
+            const correctCount = userHistory.filter(h => h.isCorrect).length;
+            document.getElementById('final-score').innerText = `${score} / ${questions.length * 10}`;
+            document.getElementById('final-correct').innerText = `${correctCount} / ${questions.length}`;
+
+            let title = '';
+            let subtitle = '';
+            let rank = '';
+
+            if (correctCount >= 22) {
+                title = 'Siêu Đẳng! Bậc Thầy Phép Chia!';
+                subtitle = 'Em đã làm chủ hoàn toàn cả 4 dạng phép chia với số thập phân!';
+                rank = 'Bậc Thầy';
+                confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 } });
+            } else if (correctCount >= 17) {
+                title = 'Rất Tốt! Cố Gắng Thêm Chút Nữa!';
+                subtitle = 'Em đã vận dụng rất tốt bí kíp nhân cả hai bên để biến số chia thành số tự nhiên.';
+                rank = 'Chuyên Gia';
+                confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+            } else {
+                title = 'Hoàn Thành 25 Thử Thách!';
+                subtitle = 'Hãy quay lại Phòng Thí Nghiệm biến đổi số chia và chơi lại với bộ số liệu mới để đạt điểm cao hơn nhé!';
+                rank = 'Tập Sự';
+            }
+
+            document.getElementById('result-title').innerText = title;
+            document.getElementById('result-subtitle').innerText = subtitle;
+            document.getElementById('final-rank').innerText = rank;
+
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = userHistory.map(item => `
+                <div class="p-3 rounded-xl bg-white border ${item.isCorrect ? 'border-emerald-200' : 'border-rose-200'} flex items-start gap-3">
+                    <span class="w-6 h-6 rounded-full ${item.isCorrect ? 'bg-emerald-500' : 'bg-rose-500'} text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                        ${item.isCorrect ? '<i class="fa-solid fa-check"></i>' : '<i class="fa-solid fa-xmark"></i>'}
+                    </span>
+                    <div>
+                        <div class="font-bold text-slate-800">Câu ${item.index} <span class="text-xs font-normal text-slate-500">(${item.level})</span></div>
+                        <div class="text-xs text-slate-600 mt-0.5">${item.explain}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.onload = function() {
+            renderDivLab();
+        };
+    </script>
+</body>
+</html>
