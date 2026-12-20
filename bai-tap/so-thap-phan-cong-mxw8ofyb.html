@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cộng Số Thập Phân & Số Tự Nhiên - Đặt Tính Chuẩn Xác</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Font Google: Nunito -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tải Confetti hiệu ứng chúc mừng -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Tải Font Awesome cho biểu tượng -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 50%, #bfdbfe 100%);
+            min-height: 100vh;
+            user-select: none;
+        }
+
+        /* Hiệu ứng thẻ nổi */
+        .card-3d {
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.15), 0 8px 10px -6px rgba(37, 99, 235, 0.1);
+        }
+        .card-3d:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(37, 99, 235, 0.25), 0 8px 10px -6px rgba(37, 99, 235, 0.15);
+        }
+
+        /* Nút bấm kiểu trò chơi */
+        .btn-game {
+            transition: all 0.15s ease;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+        }
+        .btn-game:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.15);
+        }
+
+        /* Hoạt ảnh lắc khi sai */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Hoạt ảnh nảy khi đúng */
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop {
+            animation: pop 0.3s ease-out;
+        }
+
+        /* Ô đặt tính thẳng cột */
+        .calc-cell {
+            width: 36px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.4rem;
+            border-radius: 8px;
+        }
+        @media (min-width: 640px) {
+            .calc-cell {
+                width: 44px;
+                height: 50px;
+                font-size: 1.65rem;
+            }
+        }
+
+        .calc-input {
+            width: 36px;
+            height: 44px;
+            text-align: center;
+            font-weight: 900;
+            font-size: 1.35rem;
+            border-radius: 10px;
+            border: 2px solid #93c5fd;
+            background-color: #eff6ff;
+            color: #1e3a8a;
+            outline: none;
+            transition: all 0.15s;
+        }
+        @media (min-width: 640px) {
+            .calc-input {
+                width: 44px;
+                height: 50px;
+                font-size: 1.6rem;
+            }
+        }
+        .calc-input:focus {
+            border-color: #2563eb;
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+        }
+
+        /* Thẻ chọn cách đặt tính đúng/sai */
+        .align-card {
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .align-card:hover {
+            transform: translateY(-3px);
+        }
+
+        /* Tùy chỉnh thanh cuộn */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col justify-between">
+
+    <!-- Thanh điều hướng trên cùng -->
+    <header class="bg-white/90 backdrop-blur-md sticky top-0 z-50 border-b border-blue-100 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('theory')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white font-black text-xl shadow-md">
+                    <i class="fa-solid fa-plus"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg sm:text-xl text-blue-950 leading-tight">Phép Cộng Số Thập Phân & Số Tự Nhiên</h1>
+                    <p class="text-xs text-blue-700 font-semibold">Bí Kíp Đặt Tính Thẳng Cột Dấu Phẩy & Luyện Tập</p>
+                </div>
+            </div>
+
+            <!-- Bộ chuyển đổi chế độ -->
+            <nav class="flex bg-blue-100/80 p-1 rounded-xl">
+                <button id="tab-theory" onclick="switchTab('theory')" class="px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all bg-white text-blue-800 shadow-sm flex items-center gap-2">
+                    <i class="fa-solid fa-ruler-vertical"></i> <span class="hidden sm:inline">Bí Kíp</span> Đặt Tính
+                </button>
+                <button id="tab-practice" onclick="switchTab('practice')" class="px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all text-blue-800 hover:text-blue-950 flex items-center gap-2">
+                    <i class="fa-solid fa-gamepad"></i> 25 Thử Thách <span class="hidden sm:inline">Đặt Tính & Tính</span>
+                </button>
+            </nav>
+
+            <!-- Nút bật/tắt âm thanh -->
+            <button id="btn-sound" onclick="toggleSound()" class="w-9 h-9 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 flex items-center justify-center transition-colors border border-blue-200" title="Bật/Tắt âm thanh">
+                <i id="icon-sound" class="fa-solid fa-volume-high"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Nội dung chính -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ==================== PHẦN 1: QUY TẮC ĐẶT TÍNH & PHÒNG THÍ NGHIỆM ==================== -->
+        <section id="section-theory" class="space-y-8 animate-fade-in">
+            
+            <!-- Banner giới thiệu -->
+            <div class="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+                <div class="relative z-10 max-w-2xl">
+                    <span class="inline-block px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-xs font-bold uppercase tracking-wider mb-3">
+                        <i class="fa-solid fa-triangle-exclamation text-yellow-300 mr-1"></i> Bí quyết không bao giờ sai
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-black mb-2">Nguyên Tắc Vàng Khi Đặt Tính Cộng Số Thập Phân</h2>
+                    <p class="text-blue-50 text-sm sm:text-base leading-relaxed">
+                        Dù cộng <strong>hai số thập phân</strong> hay cộng <strong>số thập phân với số tự nhiên</strong>, chìa khóa quan trọng nhất là: <strong>Các chữ số ở cùng một hàng phải đặt thẳng cột với nhau và các dấu phẩy phải thẳng cột!</strong>
+                    </p>
+                </div>
+                <!-- Hình minh họa đặt tính trang trí -->
+                <div class="hidden md:flex absolute right-10 top-1/2 -translate-y-1/2 flex-col items-end opacity-35 font-black text-3xl leading-snug">
+                    <div>14<span class="text-yellow-300">,</span>5</div>
+                    <div>+ &nbsp;8<span class="text-yellow-300">,</span>0</div>
+                    <div class="border-t-2 border-white pt-1">22<span class="text-yellow-300">,</span>5</div>
+                </div>
+            </div>
+
+            <!-- 1. BA DẠNG ĐẶT TÍNH CẦN NHỚ -->
+            <div class="bg-white rounded-3xl p-6 shadow-md border border-blue-100">
+                <h3 class="text-lg font-extrabold text-slate-800 mb-4 flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-layer-group"></i></span>
+                    1. Hướng dẫn đặt tính chuẩn xác cho cả 3 dạng bài
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <!-- Dạng 1: Số thập phân + Số thập phân -->
+                    <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 card-3d flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full text-xs font-black bg-sky-100 text-sky-800 mb-2">Dạng 1: STP + STP</span>
+                            <h4 class="font-extrabold text-slate-800 text-base mb-2">Số thập phân + Số thập phân</h4>
+                            <div class="bg-white p-3 rounded-xl border border-slate-200 font-mono text-xl font-black text-center my-2 leading-tight">
+                                <div class="inline-block text-right">
+                                    <div>12<span class="text-rose-500">,</span>45</div>
+                                    <div class="border-b-2 border-slate-800 pb-1"><span class="text-slate-400 mr-2">+</span> 3<span class="text-rose-500">,</span>8<span class="text-amber-500">0</span></div>
+                                    <div class="pt-1 text-sky-700">16<span class="text-rose-500">,</span>25</div>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-600 mt-2">
+                            • Đặt <strong>hai dấu phẩy thẳng cột</strong>.<br>
+                            • Phần thập phân thiếu chữ số thì <strong>coi như có chữ số 0</strong> ở tận cùng (3,8 = 3,80).
+                        </p>
+                    </div>
+
+                    <!-- Dạng 2: Số thập phân + Số tự nhiên -->
+                    <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 card-3d flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full text-xs font-black bg-indigo-100 text-indigo-800 mb-2">Dạng 2: STP + STN</span>
+                            <h4 class="font-extrabold text-slate-800 text-base mb-2">Số thập phân + Số tự nhiên</h4>
+                            <div class="bg-white p-3 rounded-xl border border-slate-200 font-mono text-xl font-black text-center my-2 leading-tight">
+                                <div class="inline-block text-right">
+                                    <div>24<span class="text-rose-500">,</span>75</div>
+                                    <div class="border-b-2 border-slate-800 pb-1"><span class="text-slate-400 mr-2">+</span> 15<span class="text-amber-500">,00</span></div>
+                                    <div class="pt-1 text-indigo-700">39<span class="text-rose-500">,</span>75</div>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-600 mt-2">
+                            • Mọi số tự nhiên đều có <strong>dấu phẩy ẩn ở ngay sau hàng đơn vị</strong> (15 = 15,00).<br>
+                            • Đặt <strong>15 thẳng cột với phần nguyên 24</strong> (hàng đơn vị thẳng hàng đơn vị)!
+                        </p>
+                    </div>
+
+                    <!-- Dạng 3: Số tự nhiên + Số thập phân -->
+                    <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 card-3d flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 mb-2">Dạng 3: STN + STP</span>
+                            <h4 class="font-extrabold text-slate-800 text-base mb-2">Số tự nhiên + Số thập phân</h4>
+                            <div class="bg-white p-3 rounded-xl border border-slate-200 font-mono text-xl font-black text-center my-2 leading-tight">
+                                <div class="inline-block text-right">
+                                    <div>&nbsp;9<span class="text-amber-500">,0</span></div>
+                                    <div class="border-b-2 border-slate-800 pb-1"><span class="text-slate-400 mr-2">+</span>14<span class="text-rose-500">,</span>6</div>
+                                    <div class="pt-1 text-emerald-700">23<span class="text-rose-500">,</span>6</div>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-600 mt-2">
+                            • Số tự nhiên <strong>9</strong> là hàng đơn vị nên phải đặt thẳng cột với chữ số <strong>4</strong> (hàng đơn vị của 14,6), <strong>tuyệt đối không đặt thẳng với chữ số 6</strong>!
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. PHÒNG THÍ NGHIỆM ĐẶT TÍNH TRỰC QUAN (TỰ TAY DỊCH CHUYỂN SỐ HẠNG THỨ HAI CHO THẲNG CỘT!) -->
+            <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-blue-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                    <h3 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-arrows-left-right-to-line"></i></span>
+                        2. Phòng thí nghiệm: Kéo Dịch Chuyển Số Hạng Để Đặt Tính Thẳng Cột!
+                    </h3>
+                    <span class="text-xs font-extrabold px-3 py-1 bg-blue-100 text-blue-800 rounded-full">Tương tác trực quan</span>
+                </div>
+                <p class="text-sm text-slate-600 mb-4">
+                    Rất nhiều bạn hay đặt tính sai khi cộng số tự nhiên với số thập phân (xếp thẳng lề phải như cộng hai số tự nhiên). Hãy chọn một phép tính mẫu và bấm nút <strong>Dịch sang trái ◄</strong> hoặc <strong>Dịch sang phải ►</strong> để đưa số hạng thứ hai về đúng cột nhé!
+                </p>
+
+                <div class="bg-slate-50 rounded-2xl border-2 border-dashed border-slate-300 p-5 flex flex-col items-center space-y-5">
+                    <!-- Chọn ví dụ mẫu -->
+                    <div class="flex flex-wrap justify-center gap-2">
+                        <button onclick="setLabPreset(0)" class="lab-preset-btn px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-blue-600 text-white shadow-xs">1) 24,75 + 15 (STP + STN)</button>
+                        <button onclick="setLabPreset(1)" class="lab-preset-btn px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-white text-slate-700 border border-slate-300 hover:border-blue-500">2) 18 + 6,45 (STN + STP)</button>
+                        <button onclick="setLabPreset(2)" class="lab-preset-btn px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-white text-slate-700 border border-slate-300 hover:border-blue-500">3) 12,8 + 4,35 (STP + STP)</button>
+                    </div>
+
+                    <!-- Bảng cột hàng trực quan -->
+                    <div id="lab-align-board" class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-inner overflow-x-auto max-w-full">
+                        <!-- Render bằng JS -->
+                    </div>
+
+                    <!-- Nút điều khiển dịch chuyển hàng dưới -->
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <button onclick="shiftLabRow(-1)" class="btn-game px-4 py-2.5 rounded-xl font-black text-sm bg-indigo-600 hover:bg-indigo-700 text-white flex items-center gap-2">
+                            <i class="fa-solid fa-arrow-left"></i> Dịch số dưới sang TRÁI
+                        </button>
+                        <button onclick="shiftLabRow(1)" class="btn-game px-4 py-2.5 rounded-xl font-black text-sm bg-indigo-600 hover:bg-indigo-700 text-white flex items-center gap-2">
+                            Dịch số dưới sang PHẢI <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+
+                    <div id="lab-align-feedback" class="text-sm font-bold px-4 py-3 rounded-xl border text-center max-w-xl">
+                        <!-- Thông báo đúng/sai vị trí đặt tính -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. CẢNH BÁO LỖI SAI KINH ĐIỂN KHI ĐẶT TÍNH -->
+            <div class="bg-white rounded-3xl p-6 shadow-md border-t-4 border-rose-500">
+                <h3 class="text-lg font-extrabold text-slate-800 mb-3 flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-ban"></i></span>
+                    3. Cảnh Báo Lỗi Sai Thường Gặp Nhất Khi Đặt Tính!
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                    <div class="bg-rose-50/80 border border-rose-200 rounded-2xl p-4 flex items-center justify-between gap-4">
+                        <div>
+                            <span class="inline-block px-2.5 py-0.5 bg-rose-600 text-white text-xs font-black rounded-full mb-1">SAI LẦM THƯỜNG GẶP</span>
+                            <p class="text-slate-700 text-xs sm:text-sm">Xếp thẳng lề bên phải khiến số tự nhiên <strong>7</strong> cộng nhầm vào hàng phần mười <strong>5</strong>!</p>
+                        </div>
+                        <div class="bg-white px-4 py-2 rounded-xl border border-rose-300 font-mono text-lg font-black text-right shrink-0">
+                            <div>12,5</div>
+                            <div class="border-b-2 border-slate-800">+ &nbsp;7</div>
+                            <div class="text-rose-600">13,2 <i class="fa-solid fa-xmark"></i></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 flex items-center justify-between gap-4">
+                        <div>
+                            <span class="inline-block px-2.5 py-0.5 bg-emerald-600 text-white text-xs font-black rounded-full mb-1">CÁCH ĐẶT TÍNH ĐÚNG</span>
+                            <p class="text-slate-700 text-xs sm:text-sm">Hiểu <strong>7 = 7,0</strong>, đặt số <strong>7</strong> thẳng cột với hàng đơn vị <strong>2</strong>!</p>
+                        </div>
+                        <div class="bg-white px-4 py-2 rounded-xl border border-emerald-300 font-mono text-lg font-black text-right shrink-0">
+                            <div>12,<span class="text-sky-600">5</span></div>
+                            <div class="border-b-2 border-slate-800">+ &nbsp;7,<span class="text-amber-500">0</span></div>
+                            <div class="text-emerald-600">19,5 <i class="fa-solid fa-check"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nút bắt đầu luyện tập -->
+            <div class="text-center pt-4">
+                <button onclick="startNewGame()" class="btn-game bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-black text-lg px-8 py-4 rounded-2xl inline-flex items-center gap-3 shadow-lg">
+                    <span>Sẵn Sàng! Chinh Phục 25 Thử Thách Đặt Tính & Tính</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== PHẦN 2: LUYỆN TẬP TƯƠNG TÁC (25 CÂU HỎI) ==================== -->
+        <section id="section-practice" class="hidden space-y-6">
+            
+            <!-- Thanh trạng thái trò chơi -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-blue-100 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <span id="badge-level" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-blue-100 text-blue-800">
+                        Cấp độ 1: Nhận diện đặt tính
+                    </span>
+                    <span class="text-sm font-bold text-slate-500">
+                        Câu <span id="q-current" class="text-slate-800 font-black">1</span> / <span id="q-total">25</span>
+                    </span>
+                </div>
+
+                <!-- Thanh tiến trình -->
+                <div class="flex-grow max-w-xs bg-slate-100 h-3 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="bg-gradient-to-r from-blue-500 to-indigo-500 h-full transition-all duration-500 rounded-full" style="width: 4%"></div>
+                </div>
+
+                <!-- Điểm số & Nút tạo đề mới -->
+                <div class="flex items-center gap-3">
+                    <div class="bg-amber-50 border border-amber-200 px-3 py-1 rounded-xl flex items-center gap-1.5">
+                        <i class="fa-solid fa-star text-amber-500"></i>
+                        <span id="score-display" class="font-black text-amber-700">0</span>
+                    </div>
+                    <button onclick="confirmRestart()" class="text-xs font-bold text-slate-500 hover:text-blue-700 bg-slate-100 hover:bg-blue-50 px-3 py-1.5 rounded-xl transition-colors flex items-center gap-1" title="Tạo bộ đề mới với số liệu khác">
+                        <i class="fa-solid fa-rotate"></i> Đề mới
+                    </button>
+                </div>
+            </div>
+
+            <!-- Khu vực hiển thị câu hỏi chính -->
+            <div id="quiz-container" class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-blue-100 relative overflow-hidden">
+                <!-- Nội dung câu hỏi sẽ được render động bằng JavaScript -->
+            </div>
+
+            <!-- Khu vực Bảng Tổng Kết Kết Quả (Ẩn cho đến khi hoàn thành) -->
+            <div id="result-container" class="hidden bg-white rounded-3xl p-6 sm:p-10 shadow-xl border border-blue-100 text-center space-y-6">
+                <div class="w-24 h-24 mx-auto rounded-full bg-gradient-to-tr from-amber-400 to-yellow-500 text-white flex items-center justify-center text-5xl shadow-lg animate-bounce">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <div>
+                    <h2 id="result-title" class="text-2xl sm:text-3xl font-black text-slate-800">Chúc Mừng Hoàn Thành!</h2>
+                    <p id="result-subtitle" class="text-slate-500 mt-1">Em đã hoàn thành xuất sắc 25 thử thách Đặt tính và Tính cộng số thập phân!</p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-4 max-w-md mx-auto">
+                    <div class="bg-blue-50 p-4 rounded-2xl border border-blue-100">
+                        <div class="text-xs font-bold text-blue-700 uppercase">Tổng điểm</div>
+                        <div id="final-score" class="text-2xl font-black text-blue-950 mt-1">250/250</div>
+                    </div>
+                    <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-100">
+                        <div class="text-xs font-bold text-emerald-600 uppercase">Số câu đúng</div>
+                        <div id="final-correct" class="text-2xl font-black text-emerald-900 mt-1">25/25</div>
+                    </div>
+                    <div class="bg-amber-50 p-4 rounded-2xl border border-amber-100">
+                        <div class="text-xs font-bold text-amber-600 uppercase">Danh hiệu</div>
+                        <div id="final-rank" class="text-base font-black text-amber-700 mt-2">Bậc Thầy Đặt Tính</div>
+                    </div>
+                </div>
+
+                <!-- Xem lại chi tiết từng câu -->
+                <div class="text-left max-w-2xl mx-auto bg-slate-50 rounded-2xl p-4 border border-slate-200 max-h-72 overflow-y-auto space-y-2" id="review-list">
+                    <!-- Danh sách xem lại -->
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-4 pt-2">
+                    <button onclick="switchTab('theory')" class="btn-game bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-6 py-3 rounded-2xl">
+                        <i class="fa-solid fa-ruler-vertical mr-2"></i> Xem Lại Cách Đặt Tính
+                    </button>
+                    <button onclick="startNewGame()" class="btn-game bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-black px-8 py-3 rounded-2xl shadow-md">
+                        <i class="fa-solid fa-rotate-right mr-2"></i> Chơi Lại Với Số Liệu Mới
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Hộp thoại xác nhận làm lại -->
+    <div id="modal-restart" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl text-center space-y-4 animate-pop">
+            <div class="w-14 h-14 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mx-auto">
+                <i class="fa-solid fa-rotate"></i>
+            </div>
+            <h3 class="font-black text-xl text-slate-800">Tạo Bộ Đề Mới?</h3>
+            <p class="text-sm text-slate-600">Toàn bộ các con số trong 25 bài tập đặt tính và giải toán sẽ được thay đổi ngẫu nhiên hoàn toàn mới và điểm số hiện tại sẽ đặt lại từ đầu.</p>
+            <div class="flex gap-3 pt-2">
+                <button onclick="closeRestartModal()" class="flex-1 py-2.5 rounded-xl font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Hủy</button>
+                <button onclick="closeRestartModal(); startNewGame();" class="flex-1 py-2.5 rounded-xl font-black bg-blue-600 text-white hover:bg-blue-700">Đồng Ý</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chân trang -->
+    <footer class="text-center py-4 text-xs text-blue-950/60 font-semibold">
+        Ứng dụng Học Toán Tiểu Học Tương Tác • Chủ đề: Cộng Số Thập Phân & Số Tự Nhiên (Đặt Tính & Tính)
+    </footer>
+
+    <!-- ==================== MÃ JAVASCRIPT ĐIỀU KHIỂN TOÀN BỘ ỨNG DỤNG ==================== -->
+    <script>
+        /* =========================================================================
+           1. HỆ THỐNG ÂM THANH TỔNG HỢP (WEB AUDIO API)
+           ========================================================================= */
+        let soundEnabled = true;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                    osc.start(now);
+                    osc.stop(now + 0.4);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(150, now + 0.25);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'click') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(600, now);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                    osc.start(now);
+                    osc.stop(now + 0.06);
+                } else if (type === 'win') {
+                    osc.type = 'sine';
+                    [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+                    });
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+                    osc.start(now);
+                    osc.stop(now + 0.6);
+                }
+            } catch (e) {
+                console.warn("Audio error:", e);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('icon-sound');
+            if (soundEnabled) {
+                icon.className = 'fa-solid fa-volume-high';
+                playSound('click');
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-slate-400';
+            }
+        }
+
+        function formatVN(num) {
+            const clean = Math.round(num * 100000) / 100000;
+            return clean.toFixed(5).replace(/\.?0+$/, '').replace('.', ',');
+        }
+
+        function parseDecimalVN(str) {
+            if (!str) return NaN;
+            const cleaned = str.toString().trim().replace(/\s+/g, '').replace(',', '.');
+            return parseFloat(cleaned);
+        }
+
+        /* =========================================================================
+           2. ĐIỀU HƯỚNG TAB & PHÒNG THÍ NGHIỆM DỊCH CHUYỂN ĐẶT TÍNH THẲNG CỘT
+           ========================================================================= */
+        function switchTab(tabName) {
+            playSound('click');
+            const secTheory = document.getElementById('section-theory');
+            const secPractice = document.getElementById('section-practice');
+            const btnTheory = document.getElementById('tab-theory');
+            const btnPractice = document.getElementById('tab-practice');
+
+            if (tabName === 'theory') {
+                secTheory.classList.remove('hidden');
+                secPractice.classList.add('hidden');
+                btnTheory.className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all bg-white text-blue-800 shadow-sm flex items-center gap-2';
+                btnPractice.className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all text-blue-800 hover:text-blue-950 flex items-center gap-2';
+            } else {
+                secTheory.classList.add('hidden');
+                secPractice.classList.remove('hidden');
+                btnPractice.className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all bg-white text-blue-800 shadow-sm flex items-center gap-2';
+                btnTheory.className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all text-blue-800 hover:text-blue-950 flex items-center gap-2';
+                if (questions.length === 0) startNewGame();
+            }
+        }
+
+        // Các cột hàng: [0: Chục, 1: Đơn vị, 2: Dấu phẩy, 3: Phần mười, 4: Phần trăm]
+        const labPresets = [
+            {
+                title: '24,75 + 15',
+                row1: ['2', '4', ',', '7', '5'],
+                row2Tokens: ['1', '5'], // 2 ký tự
+                correctStartCol: 0, // Bắt đầu ở cột Chục (0: '1', 1: '5')
+                currentStartCol: 3, // Ban đầu cố tình đặt lệch sang phải cho học sinh sửa!
+                sumRow: ['3', '9', ',', '7', '5'],
+                explainGood: 'Chính xác! Số tự nhiên 15 có chữ số 1 ở hàng chục, chữ số 5 ở hàng đơn vị nên đặt thẳng cột với 24 (tức là 15,00). Kết quả = 39,75!'
+            },
+            {
+                title: '18 + 6,45',
+                row1: ['1', '8', '', '', ''],
+                row2Tokens: ['6', ',', '4', '5'], // 4 ký tự
+                correctStartCol: 1, // Bắt đầu ở cột Đơn vị (1: '6', 2: ',', 3: '4', 4: '5')
+                currentStartCol: 0, // Ban đầu đặt lệch sang trái
+                sumRow: ['2', '4', ',', '4', '5'],
+                explainGood: 'Tuyệt vời! Chữ số 6 ở hàng đơn vị của 6,45 đã thẳng cột với chữ số 8 của số tự nhiên 18 (18 = 18,00). Kết quả = 24,45!'
+            },
+            {
+                title: '12,8 + 4,35',
+                row1: ['1', '2', ',', '8', ''],
+                row2Tokens: ['4', ',', '3', '5'], // 4 ký tự
+                correctStartCol: 1, // Bắt đầu ở cột Đơn vị (1: '4', 2: ',', 3: '3', 4: '5')
+                currentStartCol: 0, // Ban đầu đặt lệch
+                sumRow: ['1', '7', ',', '1', '5'],
+                explainGood: 'Chuẩn xác! Hai dấu phẩy thẳng cột nhau ở cột dấu phẩy. Kết quả = 17,15!'
+            }
+        ];
+
+        let activeLabIdx = 0;
+
+        function setLabPreset(idx) {
+            playSound('click');
+            activeLabIdx = idx;
+            document.querySelectorAll('.lab-preset-btn').forEach((btn, i) => {
+                if (i === idx) {
+                    btn.className = 'lab-preset-btn px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-blue-600 text-white shadow-xs';
+                } else {
+                    btn.className = 'lab-preset-btn px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-white text-slate-700 border border-slate-300 hover:border-blue-500';
+                }
+            });
+            renderAlignLab();
+        }
+
+        function shiftLabRow(delta) {
+            const p = labPresets[activeLabIdx];
+            const maxCol = 5 - p.row2Tokens.length;
+            const nextCol = p.currentStartCol + delta;
+            if (nextCol < 0 || nextCol > maxCol) return;
+            playSound('click');
+            p.currentStartCol = nextCol;
+            renderAlignLab();
+        }
+
+        function renderAlignLab() {
+            const p = labPresets[activeLabIdx];
+            const board = document.getElementById('lab-align-board');
+            const feedback = document.getElementById('lab-align-feedback');
+            const isAligned = (p.currentStartCol === p.correctStartCol);
+
+            const colHeaders = ['Chục', 'Đơn vị', 'Dấu ,', 'Phần 10', 'Phần 100'];
+            let row2Cells = ['', '', '', '', ''];
+            p.row2Tokens.forEach((tok, idx) => {
+                row2Cells[p.currentStartCol + idx] = tok;
+            });
+
+            let html = `
+                <table class="border-collapse mx-auto text-center">
+                    <thead>
+                        <tr class="text-[11px] font-extrabold text-slate-400">
+                            <th class="w-8"></th>
+                            ${colHeaders.map((h, i) => `<th class="px-1.5 pb-2 ${i === 2 ? 'text-rose-500' : ''}">${h}</th>`).join('')}
+                        </tr>
+                    </thead>
+                    <tbody class="font-mono text-2xl font-black">
+                        <!-- Số hạng 1 -->
+                        <tr>
+                            <td></td>
+                            ${p.row1.map((val, i) => `
+                                <td class="p-1">
+                                    <div class="w-11 h-12 rounded-xl flex items-center justify-center border-2 ${i === 2 ? 'bg-rose-50 border-rose-200 text-rose-600' : 'bg-blue-50 border-blue-200 text-blue-950'}">
+                                        ${val || (i === 2 && !p.row1[2] ? '<span class="text-xs text-slate-300">,</span>' : '')}
+                                    </div>
+                                </td>
+                            `).join('')}
+                        </tr>
+                        <!-- Số hạng 2 (di chuyển được) -->
+                        <tr class="border-b-4 border-slate-800">
+                            <td class="pr-2 text-slate-500">+</td>
+                            ${row2Cells.map((val, i) => `
+                                <td class="p-1 pb-2">
+                                    <div class="w-11 h-12 rounded-xl flex items-center justify-center border-2 transition-all
+                                        ${val ? (isAligned ? 'bg-emerald-100 border-emerald-500 text-emerald-950' : 'bg-amber-100 border-amber-400 text-amber-900') : 'bg-slate-50 border-dashed border-slate-200'}">
+                                        ${val}
+                                    </div>
+                                </td>
+                            `).join('')}
+                        </tr>
+                        <!-- Hàng kết quả (Chỉ hiện khi đặt thẳng cột!) -->
+                        <tr>
+                            <td></td>
+                            ${p.sumRow.map((val, i) => `
+                                <td class="p-1 pt-2">
+                                    <div class="w-11 h-12 rounded-xl flex items-center justify-center border-2 ${isAligned ? 'bg-emerald-500 border-emerald-600 text-white animate-pop' : 'bg-slate-100 border-slate-200 text-slate-300'}">
+                                        ${isAligned ? val : '?'}
+                                    </div>
+                                </td>
+                            `).join('')}
+                        </tr>
+                    </tbody>
+                </table>
+            `;
+
+            board.innerHTML = html;
+
+            if (isAligned) {
+                feedback.className = 'text-sm font-bold px-4 py-3 rounded-xl border bg-emerald-50 border-emerald-300 text-emerald-900 text-center max-w-xl animate-pop';
+                feedback.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> ${p.explainGood}`;
+            } else {
+                feedback.className = 'text-sm font-bold px-4 py-3 rounded-xl border bg-amber-50 border-amber-300 text-amber-900 text-center max-w-xl';
+                feedback.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-600 mr-1"></i> Các hàng đang bị <strong>đặt lệch cột</strong>! Hãy bấm nút dịch chuyển sang trái hoặc phải sao cho hàng đơn vị và dấu phẩy thẳng cột nhau nhé!`;
+            }
+        }
+
+        /* =========================================================================
+           3. NGÂN HÀNG 25 CÂU HỎI ĐA DẠNG (STP + STP; STP + STN; STN + STP)
+           ========================================================================= */
+        let questions = [];
+        let currentIdx = 0;
+        let score = 0;
+        let userHistory = [];
+        let isAnswered = false;
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Tạo HTML hiển thị phép đặt tính mẫu đúng/sai để học sinh nhận xét
+        function renderVerticalCalcBox(topStr, botStr, resStr, isWrongAlign = false) {
+            return `
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 inline-block font-mono text-2xl font-black text-right leading-snug mx-auto">
+                    <div>${topStr}</div>
+                    <div class="border-b-2 border-slate-800 pb-1"><span class="text-slate-400 mr-3">+</span>${botStr}</div>
+                    <div class="pt-1 text-blue-700">${resStr}</div>
+                </div>
+            `;
+        }
+
+        function generateQuestionBank() {
+            const qList = [];
+
+            // =========================================================================
+            // CẤP ĐỘ 1: NHẬN BIẾT CÁCH ĐẶT TÍNH ĐÚNG / SAI (CÂU 1 -> CÂU 6)
+            // =========================================================================
+
+            // --- CÂU 1: TRẮC NGHIỆM QUY TẮC ĐẶT TÍNH CỘNG SỐ THẬP PHÂN ---
+            {
+                qList.push({
+                    type: 'mcq',
+                    level: 'Cấp độ 1: Ghi nhớ cách đặt tính',
+                    levelColor: 'bg-blue-100 text-blue-800',
+                    title: "Khi đặt tính cộng <strong>một số thập phân với một số tự nhiên</strong> (hoặc ngược lại), điều quan trọng nhất cần nhớ là gì?",
+                    options: shuffle([
+                        "Đặt số tự nhiên thẳng cột với phần nguyên (hàng đơn vị thẳng hàng đơn vị)",
+                        "Đặt chữ số tận cùng của số tự nhiên thẳng cột với chữ số tận cùng của phần thập phân",
+                        "Viết thêm dấu phẩy vào bên trái số tự nhiên",
+                        "Bỏ dấu phẩy của số thập phân rồi cộng như hai số tự nhiên"
+                    ]),
+                    answer: "Đặt số tự nhiên thẳng cột với phần nguyên (hàng đơn vị thẳng hàng đơn vị)",
+                    explanation: "Mọi số tự nhiên đều là phần nguyên (có dấu phẩy ẩn ở sau hàng đơn vị). Vì vậy khi đặt tính phải xếp số tự nhiên thẳng cột với phần nguyên của số thập phân!"
+                });
+            }
+
+            // --- CÂU 2: TƯƠNG TÁC CHỌN CÁCH ĐẶT TÍNH ĐÚNG (STP + STN) ---
+            {
+                const intPart = randInt(12, 35);
+                const decPart = randInt(1, 9);
+                const natNum = randInt(4, 9);
+                const rightSum = `${intPart + natNum},${decPart}`;
+                const wrongSum = formatVN(parseFloat(`${intPart}.${decPart}`) + natNum / 10);
+
+                const options = shuffle([
+                    {
+                        id: 'opt_right',
+                        label: 'Cách đặt tính đúng',
+                        top: `${intPart},${decPart}`,
+                        bot: `&nbsp;${natNum}`,
+                        res: `${rightSum}`,
+                        isCorrect: true
+                    },
+                    {
+                        id: 'opt_wrong1',
+                        label: 'Đặt lệch sang phải',
+                        top: `${intPart},${decPart}`,
+                        bot: `&nbsp;&nbsp;${natNum}`,
+                        res: `${wrongSum}`,
+                        isCorrect: false
+                    },
+                    {
+                        id: 'opt_wrong2',
+                        label: 'Đặt lệch sang trái',
+                        top: `&nbsp;${intPart},${decPart}`,
+                        bot: `${natNum}&nbsp;&nbsp;&nbsp;`,
+                        res: `${intPart + natNum * 10},${decPart}`,
+                        isCorrect: false
+                    }
+                ]);
+
+                qList.push({
+                    type: 'choose_alignment',
+                    level: 'Cấp độ 1: Nhận biết đặt tính đúng',
+                    levelColor: 'bg-blue-100 text-blue-800',
+                    title: `Em hãy <strong>nhấn chọn</strong> khung đặt tính nào dưới đây là <strong>ĐÚNG</strong> cho phép tính: <strong>${intPart},${decPart} + ${natNum}</strong>?`,
+                    cards: options,
+                    explanation: `Số tự nhiên ${natNum} là hàng đơn vị nên phải đặt thẳng cột với chữ số ${intPart % 10} (hàng đơn vị của ${intPart},${decPart}). Kết quả đúng là ${rightSum}.`
+                });
+            }
+
+            // --- CÂU 3: TƯƠNG TÁC CHỌN CÁCH ĐẶT TÍNH ĐÚNG (STN + STP) ---
+            {
+                const natNum = randInt(14, 28);
+                const intPart = randInt(3, 9);
+                const decPart = randInt(15, 85);
+                const rightSum = `${natNum + intPart},${decPart}`;
+
+                const options = shuffle([
+                    {
+                        id: 'opt_right',
+                        label: 'Cách đặt tính đúng',
+                        top: `${natNum}&nbsp;&nbsp;&nbsp;`,
+                        bot: `&nbsp;${intPart},${decPart}`,
+                        res: `${rightSum}`,
+                        isCorrect: true
+                    },
+                    {
+                        id: 'opt_wrong1',
+                        label: 'Đặt thẳng lề phải',
+                        top: `&nbsp;&nbsp;&nbsp;${natNum}`,
+                        bot: `${intPart},${decPart}`,
+                        res: `${intPart},${decPart + natNum}`,
+                        isCorrect: false
+                    },
+                    {
+                        id: 'opt_wrong2',
+                        label: 'Đặt lệch hàng chục',
+                        top: `&nbsp;${natNum}&nbsp;&nbsp;`,
+                        bot: `${intPart},${decPart}`,
+                        res: `${natNum * 10 + intPart},${decPart}`,
+                        isCorrect: false
+                    }
+                ]);
+
+                qList.push({
+                    type: 'choose_alignment',
+                    level: 'Cấp độ 1: Nhận biết đặt tính đúng',
+                    levelColor: 'bg-blue-100 text-blue-800',
+                    title: `Em hãy <strong>nhấn chọn</strong> khung đặt tính nào dưới đây là <strong>ĐÚNG</strong> cho phép tính: <strong>${natNum} + ${intPart},${decPart}</strong>?`,
+                    cards: options,
+                    explanation: `Số tự nhiên ${natNum} (tức ${natNum},00) phải thẳng cột với phần nguyên ${intPart} của số thập phân ${intPart},${decPart}. Kết quả đúng là ${rightSum}.`
+                });
+            }
+
+            // --- CÂU 4: TƯƠNG TÁC CHỌN CÁCH ĐẶT TÍNH ĐÚNG (STP + STP khác số chữ số phần thập phân) ---
+            {
+                const a1 = randInt(12, 24);
+                const d1 = randInt(2, 8); // 1 chữ số thập phân: a1,d1
+                const a2 = randInt(3, 9);
+                const d2 = randInt(12, 48); // 2 chữ số thập phân: a2,d2
+                const sumVal = Math.round((parseFloat(`${a1}.${d1}`) + parseFloat(`${a2}.${d2}`)) * 100) / 100;
+
+                const options = shuffle([
+                    {
+                        id: 'opt_right',
+                        label: 'Dấu phẩy thẳng cột',
+                        top: `${a1},${d1}&nbsp;`,
+                        bot: `&nbsp;${a2},${d2}`,
+                        res: `${formatVN(sumVal)}`,
+                        isCorrect: true
+                    },
+                    {
+                        id: 'opt_wrong1',
+                        label: 'Dấu phẩy bị lệch',
+                        top: `&nbsp;${a1},${d1}`,
+                        bot: `${a2},${d2}`,
+                        res: `...`,
+                        isCorrect: false
+                    },
+                    {
+                        id: 'opt_wrong2',
+                        label: 'Thiếu dấu phẩy ở tổng',
+                        top: `${a1},${d1}&nbsp;`,
+                        bot: `&nbsp;${a2},${d2}`,
+                        res: `${Math.round(sumVal * 100)}`,
+                        isCorrect: false
+                    }
+                ]);
+
+                qList.push({
+                    type: 'choose_alignment',
+                    level: 'Cấp độ 1: Nhận biết đặt tính đúng',
+                    levelColor: 'bg-blue-100 text-blue-800',
+                    title: `Em hãy <strong>nhấn chọn</strong> khung đặt tính nào là <strong>ĐÚNG</strong> cho phép cộng hai số thập phân: <strong>${a1},${d1} + ${a2},${d2}</strong>?`,
+                    cards: options,
+                    explanation: `Hai dấu phẩy phải đặt thẳng cột với nhau (coi ${a1},${d1} là ${a1},${d1}0) và viết dấu phẩy ở tổng thẳng cột với các dấu phẩy của hai số hạng.`
+                });
+            }
+
+            // --- CÂU 5: TÍNH NHANH STP + STN (Tư duy cộng phần nguyên) ---
+            {
+                const intPart = randInt(15, 45);
+                const decPart = randInt(12, 89);
+                const nat = randInt(5, 25);
+                const ans = parseFloat(`${intPart + nat}.${decPart}`);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 1: Tính nhẩm thông minh',
+                    levelColor: 'bg-blue-100 text-blue-800',
+                    title: `Đặt tính rồi tính (hoặc nhẩm nhanh phần nguyên):<br><span class="text-2xl font-black text-blue-700">${intPart},${decPart} + ${nat} = ?</span>`,
+                    unit: '',
+                    answer: ans,
+                    hint: `Đặt ${nat} thẳng cột với phần nguyên ${intPart}, giữ nguyên phần thập phân ,${decPart}!`,
+                    explanation: `Cộng phần nguyên: ${intPart} + ${nat} = ${intPart + nat}, giữ nguyên phần thập phân ta được ${formatVN(ans)}.`
+                });
+            }
+
+            // --- CÂU 6: TÍNH NHANH STN + STP ---
+            {
+                const nat = randInt(12, 38);
+                const intPart = randInt(4, 19);
+                const decPart = randInt(5, 95);
+                const decStr = decPart < 10 ? `0${decPart}` : `${decPart}`;
+                const ans = parseFloat(`${nat + intPart}.${decStr}`);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 1: Tính nhẩm thông minh',
+                    levelColor: 'bg-blue-100 text-blue-800',
+                    title: `Đặt tính rồi tính:<br><span class="text-2xl font-black text-blue-700">${nat} + ${intPart},${decStr} = ?</span>`,
+                    unit: '',
+                    answer: ans,
+                    hint: `Nhớ đặt số tự nhiên ${nat} thẳng cột với phần nguyên ${intPart} nhé!`,
+                    explanation: `Đặt ${nat} thẳng cột với ${intPart}: ${nat} + ${intPart},${decStr} = ${formatVN(ans)}.`
+                });
+            }
+
+            // =========================================================================
+            // CẤP ĐỘ 2: TƯƠNG TÁC ĐIỀN TỪNG CHỮ SỐ VÀO BẢNG ĐẶT TÍNH (CÂU 7 -> CÂU 12)
+            // =========================================================================
+
+            // --- CÂU 7: BẢNG ĐẶT TÍNH TƯƠNG TÁC (Dạng 1: STP + STP có nhớ) ---
+            {
+                // Tạo 2 số dạng ab,cd + ef,gh có nhớ
+                const n1 = parseFloat(`${randInt(14, 38)}.${randInt(4, 8)}${randInt(5, 9)}`);
+                const n2 = parseFloat(`${randInt(12, 29)}.${randInt(3, 7)}${randInt(4, 8)}`);
+                const sum = Math.round((n1 + n2) * 100) / 100;
+
+                qList.push({
+                    type: 'vertical_calc',
+                    level: 'Cấp độ 2: Thực hành đặt tính dọc',
+                    levelColor: 'bg-indigo-100 text-indigo-800',
+                    title: `Em hãy <strong>đặt tính rồi tính</strong> bằng cách điền từng chữ số (và dấu phẩy) vào các ô trống bên dưới:<br><span class="text-xl font-black text-indigo-700">${formatVN(n1)} + ${formatVN(n2)}</span>`,
+                    topStr: formatVN(n1),
+                    botStr: formatVN(n2),
+                    ansStr: formatVN(sum),
+                    hint: `Cộng từ phải sang trái như cộng các số tự nhiên, nhớ viết dấu phẩy ở tổng thẳng cột với các dấu phẩy ở trên!`,
+                    explanation: `Đặt tính thẳng cột dấu phẩy: ${formatVN(n1)} + ${formatVN(n2)} = ${formatVN(sum)}.`
+                });
+            }
+
+            // --- CÂU 8: BẢNG ĐẶT TÍNH TƯƠNG TÁC (Dạng 2: STP + STN) ---
+            {
+                const int1 = randInt(23, 56);
+                const dec1 = randInt(15, 89);
+                const n1Str = `${int1},${dec1}`;
+                const nat2 = randInt(14, 35);
+                const sumStr = `${int1 + nat2},${dec1}`;
+
+                qList.push({
+                    type: 'vertical_calc',
+                    level: 'Cấp độ 2: Thực hành đặt tính dọc',
+                    levelColor: 'bg-indigo-100 text-indigo-800',
+                    title: `Chú ý cột hàng đơn vị và dấu phẩy! Hãy điền kết quả vào bảng đặt tính sau:<br><span class="text-xl font-black text-indigo-700">${n1Str} + ${nat2}</span>`,
+                    topStr: n1Str,
+                    botStr: `${nat2}`,
+                    ansStr: sumStr,
+                    hint: `Số tự nhiên ${nat2} đã được đặt thẳng cột với phần nguyên ${int1}. Hạ phần thập phân ,${dec1} xuống và cộng phần nguyên!`,
+                    explanation: `Đặt ${nat2} thẳng cột với phần nguyên ${int1}: ${n1Str} + ${nat2} = ${sumStr}.`
+                });
+            }
+
+            // --- CÂU 9: BẢNG ĐẶT TÍNH TƯƠNG TÁC (Dạng 3: STN + STP) ---
+            {
+                const nat1 = randInt(15, 42);
+                const int2 = randInt(12, 36);
+                const dec2 = randInt(24, 78);
+                const n2Str = `${int2},${dec2}`;
+                const sumStr = `${nat1 + int2},${dec2}`;
+
+                qList.push({
+                    type: 'vertical_calc',
+                    level: 'Cấp độ 2: Thực hành đặt tính dọc',
+                    levelColor: 'bg-indigo-100 text-indigo-800',
+                    title: `Hãy thực hiện phép cộng <strong>Số tự nhiên + Số thập phân</strong> trên bảng đặt tính thẳng cột dưới đây:<br><span class="text-xl font-black text-indigo-700">${nat1} + ${n2Str}</span>`,
+                    topStr: `${nat1}`,
+                    botStr: n2Str,
+                    ansStr: sumStr,
+                    hint: `Coi ${nat1} là ${nat1},00 rồi cộng thẳng cột từ phải sang trái!`,
+                    explanation: `Đặt ${nat1} thẳng cột với phần nguyên ${int2}: ${nat1} + ${n2Str} = ${sumStr}.`
+                });
+            }
+
+            // --- CÂU 10: BẢNG ĐẶT TÍNH TƯƠNG TÁC (STP 1 chữ số thập phân + STP 2 chữ số thập phân) ---
+            {
+                const a1 = randInt(14, 35);
+                const d1 = randInt(4, 9);
+                const a2 = randInt(5, 18);
+                const d2 = randInt(15, 68);
+                const n1 = parseFloat(`${a1}.${d1}`);
+                const n2 = parseFloat(`${a2}.${d2}`);
+                const sum = Math.round((n1 + n2) * 100) / 100;
+
+                qList.push({
+                    type: 'vertical_calc',
+                    level: 'Cấp độ 2: Thực hành đặt tính dọc',
+                    levelColor: 'bg-indigo-100 text-indigo-800',
+                    title: `Cẩn thận cột hàng phần trăm bị khuyết nhé! Hãy hoàn thành phép đặt tính sau:<br><span class="text-xl font-black text-indigo-700">${formatVN(n1)} + ${formatVN(n2)}</span>`,
+                    topStr: formatVN(n1),
+                    botStr: formatVN(n2),
+                    ansStr: formatVN(sum),
+                    hint: `Coi ${formatVN(n1)} là ${formatVN(n1)}0 để cộng thẳng cột hàng phần trăm nhé!`,
+                    explanation: `${formatVN(n1)} + ${formatVN(n2)} = ${formatVN(sum)}.`
+                });
+            }
+
+            // --- CÂU 11: BẪY TẬN CÙNG LÀ CHỮ SỐ 0 Ở PHẦN THẬP PHÂN (Ví dụ: 4,6 + 3,4 = 8) ---
+            {
+                const a1 = randInt(4, 15);
+                const d1 = randInt(2, 8);
+                const a2 = randInt(3, 12);
+                const d2 = 10 - d1;
+                const sum = a1 + a2 + 1;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 2: Rút gọn số thập phân',
+                    levelColor: 'bg-indigo-100 text-indigo-800',
+                    title: `Đặt tính rồi tính (viết kết quả gọn nhất):<br><span class="text-2xl font-black text-indigo-700">${a1},${d1} + ${a2},${d2} = ?</span>`,
+                    unit: '',
+                    answer: sum,
+                    hint: `Khi cộng ra ${sum},0 thì ta bỏ chữ số 0 ở tận cùng phần thập phân để viết thành số tự nhiên ${sum}!`,
+                    explanation: `${a1},${d1} + ${a2},${d2} = ${sum},0 = ${sum}.`
+                });
+            }
+
+            // --- CÂU 12: TÌM LỖI SAI TRONG PHÉP ĐẶT TÍNH CỦA BẠN ---
+            {
+                const a = randInt(12, 25);
+                const d = randInt(3, 8);
+                const nat = randInt(4, 9);
+                const rightAns = `${a + nat},${d}`;
+                const wrongAns = formatVN(parseFloat(`${a}.${d}`) + nat / 10);
+
+                qList.push({
+                    type: 'mcq',
+                    level: 'Cấp độ 2: Bắt lỗi đặt tính sai',
+                    levelColor: 'bg-indigo-100 text-indigo-800',
+                    title: `Bạn Tí đặt tính phép cộng <strong>${a},${d} + ${nat}</strong> như hình dưới đây và ra kết quả <strong>${wrongAns}</strong>. Theo em bạn Tí làm Đúng hay Sai?`,
+                    customHTML: renderVerticalCalcBox(`${a},${d}`, `&nbsp;&nbsp;${nat}`, `${wrongAns}`),
+                    options: shuffle([
+                        `Sai! Vì số ${nat} phải đặt thẳng cột với chữ số ${a % 10} (kết quả đúng là ${rightAns})`,
+                        `Đúng! Vì hai chữ số tận cùng bên phải đã thẳng cột nhau`,
+                        `Sai! Vì kết quả phải là ${a + nat}${d}`,
+                        `Đúng! Vì số tự nhiên luôn cộng vào hàng phần mười`
+                    ]),
+                    answer: `Sai! Vì số ${nat} phải đặt thẳng cột với chữ số ${a % 10} (kết quả đúng là ${rightAns})`,
+                    explanation: `Bạn Tí đã xếp sai cột! Số tự nhiên ${nat} là hàng đơn vị nên phải đặt thẳng cột với chữ số ${a % 10}. Kết quả đúng là ${a},${d} + ${nat} = ${rightAns}.`
+                });
+            }
+
+            // =========================================================================
+            // CẤP ĐỘ 3: VẬN DỤNG TÌNH HUỐNG THỰC TẾ (CÂU 13 -> CÂU 19)
+            // =========================================================================
+
+            // --- CÂU 13: MUA SẮM ĐỒ DÙNG (Số thập phân + Số tự nhiên) ---
+            {
+                const penPrice = parseFloat(`${randInt(4, 9)}.${randInt(1, 9)}5`); // vd: 6,25 nghìn đồng
+                const notebookPrice = randInt(10, 18); // số tự nhiên: 12 nghìn đồng
+                const total = Math.round((penPrice + notebookPrice) * 100) / 100;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 3: Tình huống thực tế',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Bạn Lan mua một chiếc bút máy giá <strong>${formatVN(penPrice)} nghìn đồng</strong> và một quyển sổ tay giá <strong>${notebookPrice} nghìn đồng</strong>. Hỏi Lan phải trả cô bán hàng tất cả bao nhiêu nghìn đồng?`,
+                    unit: 'nghìn đồng',
+                    answer: total,
+                    hint: `Đặt tính cộng: ${formatVN(penPrice)} + ${notebookPrice} (nhớ đặt ${notebookPrice} thẳng cột với phần nguyên ${Math.floor(penPrice)}!).`,
+                    explanation: `Tổng số tiền Lan phải trả là: ${formatVN(penPrice)} + ${notebookPrice} = ${formatVN(total)} (nghìn đồng).`
+                });
+            }
+
+            // --- CÂU 14: CÂN NẶNG HAI TÚI HOA QUẢ (Số tự nhiên + Số thập phân) ---
+            {
+                const watermelon = randInt(3, 6); // kg (số tự nhiên)
+                const apples = parseFloat(`${randInt(1, 3)}.${randInt(25, 85)}`); // kg (số thập phân)
+                const totalKg = Math.round((watermelon + apples) * 100) / 100;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 3: Tình huống thực tế',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Mẹ đi chợ mua một quả dưa hấu nặng <strong>${watermelon} kg</strong> và một túi táo nặng <strong>${formatVN(apples)} kg</strong>. Hỏi cả hai thứ mẹ mua nặng tất cả bao nhiêu ki-lô-gam?`,
+                    unit: 'kg',
+                    answer: totalKg,
+                    hint: `Đặt tính cộng: ${watermelon} + ${formatVN(apples)} (đặt ${watermelon} thẳng cột với phần nguyên ${Math.floor(apples)}).`,
+                    explanation: `Tổng cân nặng hai thứ mẹ mua là: ${watermelon} + ${formatVN(apples)} = ${formatVN(totalKg)} (kg).`
+                });
+            }
+
+            // --- CÂU 15: NỐI HAI ĐOẠN DÂY THÉP / RỦY-BĂNG (STP + STP) ---
+            {
+                const len1 = parseFloat(`${randInt(2, 6)}.${randInt(3, 8)}`);
+                const len2 = parseFloat(`${randInt(1, 5)}.${randInt(15, 75)}`);
+                const totalM = Math.round((len1 + len2) * 100) / 100;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 3: Tình huống thực tế',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Bác thợ điện nối hai đoạn dây cáp với nhau: đoạn thứ nhất dài <strong>${formatVN(len1)} m</strong>, đoạn thứ hai dài <strong>${formatVN(len2)} m</strong>. Hỏi sợi dây cáp nối được dài bao nhiêu mét (mối nối không đáng kể)?`,
+                    unit: 'm',
+                    answer: totalM,
+                    hint: `Đặt tính cộng thẳng cột dấu phẩy: ${formatVN(len1)} + ${formatVN(len2)}.`,
+                    explanation: `Chiều dài sợi dây cáp nối được là: ${formatVN(len1)} + ${formatVN(len2)} = ${formatVN(totalM)} (m).`
+                });
+            }
+
+            // --- CÂU 16: QUÃNG ĐƯỜNG ĐI TRONG 2 GIỜ (Giờ đầu đi STN, giờ sau đi STP) ---
+            {
+                const h1 = randInt(28, 42); // km (số tự nhiên)
+                const h2 = parseFloat(`${randInt(31, 45)}.${randInt(4, 9)}`); // km (số thập phân)
+                const totalKm = Math.round((h1 + h2) * 10) / 10;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 3: Tình huống thực tế',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Một người đi xe máy giờ thứ nhất đi được <strong>${h1} km</strong>, giờ thứ hai đi được <strong>${formatVN(h2)} km</strong>. Hỏi trong cả hai giờ người đó đi được bao nhiêu ki-lô-mét?`,
+                    unit: 'km',
+                    answer: totalKm,
+                    hint: `Đặt tính cộng: ${h1} + ${formatVN(h2)} (đặt ${h1} thẳng cột với phần nguyên ${Math.floor(h2)}).`,
+                    explanation: `Quãng đường người đó đi được trong cả hai giờ là: ${h1} + ${formatVN(h2)} = ${formatVN(totalKm)} (km).`
+                });
+            }
+
+            // --- CÂU 17: ĐIỀN CÁC BƯỚC GIẢI BÀI TOÁN THỰC TẾ 2 LỜI GIẢI (Chu vi / Tổng 3 ngày) ---
+            {
+                const d1 = parseFloat(`${randInt(12, 22)}.${randInt(2, 8)}`); // Ngày 1
+                const more = randInt(3, 8); // Ngày 2 nhiều hơn ngày 1 số tự nhiên
+                const d2 = Math.round((d1 + more) * 10) / 10;
+                const total = Math.round((d1 + d2) * 10) / 10;
+
+                qList.push({
+                    type: 'fill_steps',
+                    level: 'Cấp độ 3: Giải toán có lời văn',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Một cửa hàng ngày thứ nhất bán được <strong>${formatVN(d1)} tạ gạo</strong>, ngày thứ hai bán được <strong>nhiều hơn ngày thứ nhất ${more} tạ gạo</strong>. Em hãy tính lượng gạo bán được theo từng bước sau:`,
+                    steps: [
+                        { label: `Bước 1: Ngày thứ hai bán được là ${formatVN(d1)} + ${more} =`, answer: d2, unit: 'tạ' },
+                        { label: `Bước 2: Cả hai ngày bán được là ${formatVN(d1)} + ${formatVN(d2)} =`, answer: total, unit: 'tạ' }
+                    ],
+                    explanation: `• Ngày thứ hai cửa hàng bán được: ${formatVN(d1)} + ${more} = ${formatVN(d2)} (tạ).\n• Cả hai ngày bán được: ${formatVN(d1)} + ${formatVN(d2)} = ${formatVN(total)} (tạ).`
+                });
+            }
+
+            // --- CÂU 18: CHU VI TAM GIÁC CÓ CẠNH LÀ SỐ TỰ NHIÊN VÀ SỐ THẬP PHÂN ---
+            {
+                const c1 = randInt(6, 12); // số tự nhiên
+                const c2 = parseFloat(`${randInt(5, 11)}.${randInt(2, 8)}`);
+                const c3 = parseFloat(`${randInt(7, 13)}.${randInt(1, 9)}`);
+                const P = Math.round((c1 + c2 + c3) * 10) / 10;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 3: Vận dụng hình học',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Một mảnh vườn hình tam giác có độ dài 3 cạnh lần lượt là <strong>${c1} m</strong>; <strong>${formatVN(c2)} m</strong> và <strong>${formatVN(c3)} m</strong>. Tính <strong>Chu vi (P)</strong> của mảnh vườn hình tam giác đó.`,
+                    unit: 'm',
+                    answer: P,
+                    hint: `Chu vi hình tam giác bằng tổng độ dài 3 cạnh: ${c1} + ${formatVN(c2)} + ${formatVN(c3)}.`,
+                    explanation: `Chu vi mảnh vườn hình tam giác là: ${c1} + ${formatVN(c2)} + ${formatVN(c3)} = ${formatVN(P)} (m).`
+                });
+            }
+
+            // --- CÂU 19: ĐỔI ĐƠN VỊ ĐO SANG SỐ THẬP PHÂN RỒI CỘNG ---
+            {
+                const m1 = randInt(4, 9);
+                const cm1 = randInt(25, 75); // m1 m cm1 cm = m1,cm1 m
+                const addM = randInt(3, 8); // số tự nhiên mét
+                const decM1 = parseFloat(`${m1}.${cm1}`);
+                const ans = Math.round((decM1 + addM) * 100) / 100;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 3: Đổi đơn vị & Cộng',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Viết số đo độ dài dưới dạng số thập phân rồi tính:<br><span class="text-xl sm:text-2xl font-black text-amber-800">${m1} m ${cm1} cm + ${addM} m = ? m</span>`,
+                    unit: 'm',
+                    answer: ans,
+                    hint: `Đổi ${m1} m ${cm1} cm = ${formatVN(decM1)} m, sau đó cộng với số tự nhiên ${addM} m!`,
+                    explanation: `• Đổi: ${m1} m ${cm1} cm = ${formatVN(decM1)} m.\n• Tổng độ dài là: ${formatVN(decM1)} + ${addM} = ${formatVN(ans)} (m).`
+                });
+            }
+
+            // =========================================================================
+            // CẤP ĐỘ 4: TÍNH BẰNG CÁCH THUẬN TIỆN NHẤT & TÌM X (CÂU 20 -> CÂU 25)
+            // =========================================================================
+
+            // --- CÂU 20: TÍNH BẰNG CÁCH THUẬN TIỆN NHẤT (Ghép 2 số thập phân thành số tự nhiên) ---
+            {
+                const aInt = randInt(3, 9);
+                const aDec = randInt(15, 85);
+                const bInt = randInt(2, 8);
+                const bDec = 100 - aDec; // Tổng a + b là số tự nhiên!
+                const bDecStr = bDec < 10 ? `0${bDec}` : `${bDec}`;
+                const n1 = parseFloat(`${aInt}.${aDec}`);
+                const n2 = parseFloat(`${bInt}.${bDecStr}`);
+                const midNat = randInt(11, 29);
+                const total = Math.round(n1 + n2) + midNat;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 4: Tính thuận tiện',
+                    levelColor: 'bg-rose-100 text-rose-700',
+                    title: `Tính bằng cách thuận tiện nhất:<br><span class="text-xl sm:text-2xl font-black text-rose-700">${formatVN(n1)} + ${midNat} + ${formatVN(n2)} = ?</span>`,
+                    unit: '',
+                    answer: total,
+                    hint: `Nhóm hai số thập phân (${formatVN(n1)} + ${formatVN(n2)}) để tạo thành một số tự nhiên tròn trịa trước nhé!`,
+                    explanation: `Ta nhóm: (${formatVN(n1)} + ${formatVN(n2)}) + ${midNat} = ${Math.round(n1 + n2)} + ${midNat} = ${total}.`
+                });
+            }
+
+            // --- CÂU 21: TÍNH THUẬN TIỆN 4 SỐ HẠNG (2 cặp tròn chục / tròn đơn vị) ---
+            {
+                const a = parseFloat(`${randInt(2, 6)}.${randInt(2, 8)}`);
+                const d = Math.round((10 - a) * 10) / 10; // a + d = 10
+                const b = parseFloat(`${randInt(3, 7)}.${randInt(1, 9)}`);
+                const c = Math.round((10 - b) * 10) / 10; // b + c = 10
+                const ans = 20;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 4: Tính thuận tiện',
+                    levelColor: 'bg-rose-100 text-rose-700',
+                    title: `Tính nhẩm bằng cách thuận tiện nhất:<br><span class="text-xl sm:text-2xl font-black text-rose-700">${formatVN(a)} + ${formatVN(b)} + ${formatVN(c)} + ${formatVN(d)} = ?</span>`,
+                    unit: '',
+                    answer: ans,
+                    hint: `Ghép cặp (${formatVN(a)} + ${formatVN(d)}) = 10 và (${formatVN(b)} + ${formatVN(c)}) = 10!`,
+                    explanation: `Ta nhóm: (${formatVN(a)} + ${formatVN(d)}) + (${formatVN(b)} + ${formatVN(c)}) = 10 + 10 = 20.`
+                });
+            }
+
+            // --- CÂU 22: TÌM X (Dạng x - số tự nhiên = số thập phân) ---
+            {
+                const nat = randInt(12, 35);
+                const dec = parseFloat(`${randInt(6, 24)}.${randInt(15, 85)}`);
+                const x = Math.round((dec + nat) * 100) / 100;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 4: Tìm thành phần chưa biết',
+                    levelColor: 'bg-rose-100 text-rose-700',
+                    title: `Tìm <strong>x</strong>, biết:<br><span class="text-xl sm:text-2xl font-black text-rose-700">x - ${nat} = ${formatVN(dec)}</span>`,
+                    unit: '',
+                    answer: x,
+                    hint: `Muốn tìm số bị trừ x, ta lấy hiệu cộng với số trừ: x = ${formatVN(dec)} + ${nat} (nhớ đặt thẳng cột phần nguyên!).`,
+                    explanation: `x = ${formatVN(dec)} + ${nat} = ${formatVN(x)}.`
+                });
+            }
+
+            // --- CÂU 23: TÌM X (Dạng x - số thập phân = số tự nhiên) ---
+            {
+                const dec = parseFloat(`${randInt(8, 25)}.${randInt(12, 88)}`);
+                const nat = randInt(15, 40);
+                const x = Math.round((nat + dec) * 100) / 100;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 4: Tìm thành phần chưa biết',
+                    levelColor: 'bg-rose-100 text-rose-700',
+                    title: `Tìm <strong>x</strong>, biết:<br><span class="text-xl sm:text-2xl font-black text-rose-700">x - ${formatVN(dec)} = ${nat}</span>`,
+                    unit: '',
+                    answer: x,
+                    hint: `Muốn tìm số bị trừ x, ta lấy hiệu cộng với số trừ: x = ${nat} + ${formatVN(dec)}.`,
+                    explanation: `x = ${nat} + ${formatVN(dec)} = ${formatVN(x)}.`
+                });
+            }
+
+            // --- CÂU 24: SO SÁNH BIỂU THỨC (>, <, =) ---
+            {
+                const nat = randInt(14, 32);
+                const intP = randInt(5, 12);
+                const decP = randInt(2, 8);
+                // So sánh: nat + intP,decP  và  (nat + intP) + 1
+                qList.push({
+                    type: 'mcq',
+                    level: 'Cấp độ 4: So sánh biểu thức',
+                    levelColor: 'bg-rose-100 text-rose-700',
+                    title: `Không cần tính toán nhiều, hãy điền dấu thích hợp (<strong>&gt; , &lt; , =</strong>) vào chỗ chấm:<br><span class="text-xl sm:text-2xl font-black text-rose-700">${nat} + ${intP},${decP} &nbsp;......&nbsp; ${nat + intP + 1}</span>`,
+                    options: ['<', '>', '='],
+                    answer: '<',
+                    explanation: `Ta có ${nat} + ${intP},${decP} = ${nat + intP},${decP}. Vì ${nat + intP},${decP} < ${nat + intP + 1} nên điền dấu <.`
+                });
+            }
+
+            // --- CÂU 25: BÀI TOÁN TƯ DUY ĐẶT TÍNH NHẦM LỆCH CỘT ---
+            {
+                const a = randInt(12, 24);
+                const d = randInt(2, 8); // Số thập phân: a,d
+                const nat = randInt(3, 9); // Số tự nhiên 1 chữ số
+                // Đặt nhầm lề phải: cộng nat vào phần mười -> a,d + 0,nat
+                const wrongRes = Math.round((parseFloat(`${a}.${d}`) + nat / 10) * 10) / 10;
+                const rightRes = Math.round((parseFloat(`${a}.${d}`) + nat) * 10) / 10;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 4: Chinh phục đỉnh cao',
+                    levelColor: 'bg-rose-100 text-rose-700',
+                    title: `Khi cộng số thập phân <strong>${a},${d}</strong> với một <strong>số tự nhiên có 1 chữ số</strong>, do sơ ý đặt tính thẳng lề bên phải nên bạn Hùng tính ra kết quả sai là <strong>${formatVN(wrongRes)}</strong>. Em hãy tìm <strong>kết quả ĐÚNG</strong> của phép cộng đó!`,
+                    unit: '',
+                    answer: rightRes,
+                    hint: `Lấy kết quả sai ${formatVN(wrongRes)} trừ đi ${a},${d} sẽ thấy bạn Hùng đã cộng nhầm chữ số ${nat} vào hàng phần mười. Vậy số tự nhiên đó chính là ${nat}!`,
+                    explanation: `• Vì đặt thẳng lề phải nên bạn Hùng đã cộng nhầm số tự nhiên ${nat} thành 0,${nat}.\n• Kết quả đúng của phép tính là: ${a},${d} + ${nat} = ${formatVN(rightRes)}.`
+                });
+            }
+
+            return qList;
+        }
+
+        /* =========================================================================
+           4. ĐIỀU KHIỂN LUỒNG TRÒ CHƠI & HIỂN THỊ GIAO DIỆN TƯƠNG TÁC
+           ========================================================================= */
+        function startNewGame() {
+            playSound('click');
+            questions = generateQuestionBank();
+            currentIdx = 0;
+            score = 0;
+            userHistory = [];
+
+            document.getElementById('section-theory').classList.add('hidden');
+            document.getElementById('section-practice').classList.remove('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            document.getElementById('result-container').classList.add('hidden');
+
+            document.getElementById('tab-practice').className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all bg-white text-blue-800 shadow-sm flex items-center gap-2';
+            document.getElementById('tab-theory').className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all text-blue-800 hover:text-blue-950 flex items-center gap-2';
+
+            updateHeaderStats();
+            renderCurrentQuestion();
+        }
+
+        function confirmRestart() {
+            playSound('click');
+            document.getElementById('modal-restart').classList.remove('hidden');
+        }
+
+        function closeRestartModal() {
+            document.getElementById('modal-restart').classList.add('hidden');
+        }
+
+        function updateHeaderStats() {
+            document.getElementById('q-current').innerText = currentIdx + 1;
+            document.getElementById('q-total').innerText = questions.length;
+            document.getElementById('score-display').innerText = score;
+            const pct = ((currentIdx + 1) / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+
+            const q = questions[currentIdx];
+            const badge = document.getElementById('badge-level');
+            badge.innerText = q.level;
+            badge.className = `px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide ${q.levelColor}`;
+        }
+
+        function renderCurrentQuestion() {
+            isAnswered = false;
+            const q = questions[currentIdx];
+            const container = document.getElementById('quiz-container');
+
+            let html = `
+                <div class="space-y-6">
+                    <!-- Tiêu đề câu hỏi -->
+                    <div class="text-lg sm:text-xl font-bold text-slate-800 leading-relaxed">
+                        ${q.title}
+                    </div>
+            `;
+
+            if (q.customHTML) {
+                html += `<div class="text-center py-2">${q.customHTML}</div>`;
+            }
+
+            // Dạng đặc biệt 1: Chọn khung đặt tính đúng (Choose Alignment)
+            if (q.type === 'choose_alignment') {
+                html += `<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">`;
+                q.cards.forEach((c, idx) => {
+                    const letters = ['A', 'B', 'C'];
+                    html += `
+                        <button id="align-card-${c.id}" onclick="checkChooseAlignment(this, ${c.isCorrect})" class="align-card btn-game p-4 rounded-2xl border-2 border-slate-200 hover:border-blue-400 bg-slate-50 hover:bg-blue-50 flex flex-col items-center justify-between space-y-3">
+                            <span class="px-3 py-0.5 rounded-full bg-white border border-slate-300 text-blue-700 font-black text-xs">Cách ${letters[idx]}</span>
+                            <div class="font-mono text-2xl font-black text-right leading-snug bg-white px-5 py-3 rounded-xl border border-slate-200 shadow-2xs">
+                                <div>${c.top}</div>
+                                <div class="border-b-2 border-slate-800 pb-1"><span class="text-slate-400 mr-2">+</span>${c.bot}</div>
+                                <div class="pt-1 text-blue-700">${c.res}</div>
+                            </div>
+                        </button>
+                    `;
+                });
+                html += `</div>`;
+            }
+
+            // Dạng đặc biệt 2: Bảng đặt tính dọc điền từng ký tự (Vertical Calc)
+            if (q.type === 'vertical_calc') {
+                html += renderVerticalCalcInteractive(q);
+            }
+
+            // Dạng 3: Trắc nghiệm nhiều lựa chọn (MCQ)
+            if (q.type === 'mcq') {
+                html += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 pt-2">`;
+                q.options.forEach((opt, idx) => {
+                    const letters = ['A', 'B', 'C', 'D'];
+                    html += `
+                        <button onclick="checkMCQ(this, '${opt.replace(/'/g, "\\'")}')" class="mcq-btn btn-game text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-blue-400 bg-slate-50 hover:bg-blue-50 font-bold text-slate-700 flex items-center gap-3 transition-all">
+                            <span class="w-8 h-8 rounded-xl bg-white border border-slate-300 text-blue-600 font-black flex items-center justify-center shrink-0">${letters[idx]}</span>
+                            <span class="text-base">${opt}</span>
+                        </button>
+                    `;
+                });
+                html += `</div>`;
+            }
+
+            // Dạng 4: Điền đáp số trực tiếp (Input)
+            if (q.type === 'input') {
+                html += `
+                    <div class="max-w-md mx-auto pt-2 space-y-4">
+                        <div class="flex items-center gap-3">
+                            <input type="text" inputmode="decimal" id="user-input-val" placeholder="Ví dụ: 24,5" onkeydown="if(event.key==='Enter') checkInput()" class="w-full text-center text-2xl font-black text-blue-900 bg-blue-50/50 border-2 border-blue-300 focus:border-blue-600 focus:outline-none rounded-2xl py-3 px-4">
+                            ${q.unit ? `<span class="text-base sm:text-lg font-extrabold text-slate-600 bg-slate-100 px-4 py-3.5 rounded-2xl border border-slate-200 whitespace-nowrap">${q.unit}</span>` : ''}
+                        </div>
+                        <div class="flex gap-3">
+                            <button onclick="toggleHint()" class="px-4 py-3 rounded-2xl font-bold text-sm bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition-colors">
+                                <i class="fa-solid fa-lightbulb mr-1"></i> Gợi ý
+                            </button>
+                            <button id="btn-submit-input" onclick="checkInput()" class="flex-grow btn-game bg-blue-600 hover:bg-blue-700 text-white font-black py-3 px-6 rounded-2xl text-base">
+                                Kiểm Tra Đáp Án
+                            </button>
+                        </div>
+                        <div id="hint-box" class="hidden bg-amber-50 border border-amber-200 p-3 rounded-xl text-sm text-amber-900">
+                            <strong><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Gợi ý:</strong> ${q.hint}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Dạng 5: Điền khuyết nhiều dòng (Fill Steps)
+            if (q.type === 'fill_steps') {
+                html += `<div class="space-y-3 bg-slate-50 p-5 rounded-2xl border border-slate-200 max-w-xl mx-auto">`;
+                q.steps.forEach((step, idx) => {
+                    html += `
+                        <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-slate-200">
+                            <span class="font-bold text-slate-700 text-sm sm:text-base">${step.label}</span>
+                            <div class="flex items-center gap-2">
+                                <input type="text" inputmode="decimal" id="step-input-${idx}" class="step-input w-28 text-center font-black text-xl text-blue-800 bg-blue-50 border-2 border-blue-300 rounded-xl py-1.5 px-2 focus:outline-none focus:border-blue-600" placeholder="?">
+                                <span class="font-bold text-slate-500 text-sm w-10">${step.unit}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += `
+                        <div class="pt-2 text-center">
+                            <button id="btn-submit-steps" onclick="checkFillSteps()" class="btn-game bg-blue-600 hover:bg-blue-700 text-white font-black py-3 px-8 rounded-2xl text-base">
+                                Kiểm Tra Tất Cả Bước
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Khu vực phản hồi Đúng/Sai & Giải thích chi tiết
+            html += `
+                <div id="feedback-area" class="hidden mt-6 p-5 rounded-2xl border-2 transition-all">
+                    <div class="flex items-start gap-3">
+                        <div id="feedback-icon" class="w-10 h-10 rounded-full flex items-center justify-center text-white text-xl shrink-0"></div>
+                        <div class="flex-grow space-y-1">
+                            <h4 id="feedback-title" class="font-black text-lg"></h4>
+                            <p id="feedback-explain" class="text-sm whitespace-pre-line leading-relaxed"></p>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-right">
+                        <button onclick="nextQuestion()" class="btn-game bg-slate-800 hover:bg-slate-900 text-white font-black px-6 py-3 rounded-xl inline-flex items-center gap-2">
+                            <span>${currentIdx < questions.length - 1 ? 'Câu Tiếp Theo' : 'Xem Bảng Tổng Kết'}</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>`;
+
+            container.innerHTML = html;
+
+            const inputEl = document.getElementById('user-input-val') || document.getElementById('vcalc-inp-0');
+            if (inputEl) inputEl.focus();
+        }
+
+        // Dựng bảng đặt tính dọc thẳng cột cho học sinh tự điền từng ô
+        function renderVerticalCalcInteractive(q) {
+            // Tách mỗi số thành [phần nguyên, phần thập phân]
+            function splitParts(str) {
+                const p = str.split(',');
+                return { int: p[0], dec: p[1] || '' };
+            }
+            const pTop = splitParts(q.topStr);
+            const pBot = splitParts(q.botStr);
+            const pAns = splitParts(q.ansStr);
+
+            const maxIntLen = Math.max(pTop.int.length, pBot.int.length, pAns.int.length);
+            const maxDecLen = Math.max(pTop.dec.length, pBot.dec.length, pAns.dec.length);
+
+            function padRow(parts) {
+                const intArr = parts.int.padStart(maxIntLen, ' ').split('');
+                const comma = parts.dec.length > 0 ? ',' : '';
+                const decArr = parts.dec.padEnd(maxDecLen, ' ').split('');
+                return [...intArr, comma, ...decArr];
+            }
+
+            const rowTopCells = padRow(pTop);
+            const rowBotCells = padRow(pBot);
+            const rowAnsCells = padRow(pAns);
+
+            let tableHtml = `
+                <div class="flex flex-col items-center space-y-4">
+                    <div class="bg-slate-50 p-4 sm:p-5 rounded-2xl border-2 border-slate-200 inline-block">
+                        <table class="border-collapse mx-auto font-mono">
+                            <tbody>
+                                <!-- Số hạng 1 -->
+                                <tr>
+                                    <td class="w-8"></td>
+                                    ${rowTopCells.map((ch, idx) => `
+                                        <td class="p-0.5">
+                                            <div class="calc-cell ${idx === maxIntLen ? 'text-rose-500' : 'text-slate-800'}">
+                                                ${ch === ' ' ? '' : ch}
+                                            </div>
+                                        </td>
+                                    `).join('')}
+                                </tr>
+                                <!-- Số hạng 2 -->
+                                <tr class="border-b-4 border-slate-800">
+                                    <td class="pr-2 font-black text-2xl text-slate-500">+</td>
+                                    ${rowBotCells.map((ch, idx) => `
+                                        <td class="p-0.5 pb-2">
+                                            <div class="calc-cell ${idx === maxIntLen ? 'text-rose-500' : 'text-slate-800'}">
+                                                ${ch === ' ' ? '' : ch}
+                                            </div>
+                                        </td>
+                                    `).join('')}
+                                </tr>
+                                <!-- Hàng ô trống để học sinh nhập từng ký tự kết quả -->
+                                <tr>
+                                    <td></td>
+                                    ${rowAnsCells.map((ch, idx) => {
+                                        const isCommaCol = (idx === maxIntLen);
+                                        return `
+                                            <td class="p-0.5 pt-2">
+                                                <input type="text" maxlength="1" id="vcalc-inp-${idx}" data-expected="${ch}" 
+                                                    oninput="autoAdvanceVCalc(${idx}, ${rowAnsCells.length})"
+                                                    onkeydown="if(event.key==='Enter') checkVerticalCalc()"
+                                                    class="calc-input ${isCommaCol ? 'border-rose-300 bg-rose-50/60 text-rose-600' : ''}" 
+                                                    placeholder="${isCommaCol ? ',' : '·'}">
+                                            </td>
+                                        `;
+                                    }).join('')}
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="flex gap-3">
+                        <button onclick="toggleHint()" class="px-4 py-3 rounded-2xl font-bold text-sm bg-amber-50 text-amber-800 border border-amber-200">
+                            <i class="fa-solid fa-lightbulb mr-1"></i> Gợi ý
+                        </button>
+                        <button id="btn-submit-vcalc" onclick="checkVerticalCalc()" class="btn-game bg-blue-600 hover:bg-blue-700 text-white font-black py-3 px-8 rounded-2xl text-base">
+                            Kiểm Tra Đặt Tính
+                        </button>
+                    </div>
+                    <div id="hint-box" class="hidden bg-amber-50 border border-amber-200 p-3 rounded-xl text-sm text-amber-900 max-w-lg text-center">
+                        ${q.hint}
+                    </div>
+                </div>
+            `;
+            return tableHtml;
+        }
+
+        function autoAdvanceVCalc(idx, total) {
+            const cur = document.getElementById(`vcalc-inp-${idx}`);
+            if (cur && cur.value.length === 1 && idx + 1 < total) {
+                const nxt = document.getElementById(`vcalc-inp-${idx + 1}`);
+                if (nxt) nxt.focus();
+            }
+        }
+
+        function toggleHint() {
+            playSound('click');
+            const box = document.getElementById('hint-box');
+            if (box) box.classList.toggle('hidden');
+        }
+
+        /* =========================================================================
+           5. KIỂM TRA ĐÁP ÁN CÁC DẠNG BÀI TẬP
+           ========================================================================= */
+        function checkChooseAlignment(btnEl, isCorrect) {
+            if (isAnswered) return;
+            isAnswered = true;
+            const q = questions[currentIdx];
+
+            q.cards.forEach(c => {
+                const el = document.getElementById(`align-card-${c.id}`);
+                el.disabled = true;
+                if (c.isCorrect) {
+                    el.classList.remove('bg-slate-50', 'border-slate-200');
+                    el.classList.add('bg-emerald-100', 'border-emerald-500');
+                }
+            });
+
+            if (!isCorrect) {
+                btnEl.classList.remove('bg-slate-50', 'border-slate-200');
+                btnEl.classList.add('bg-rose-100', 'border-rose-500', 'animate-shake');
+            } else {
+                btnEl.classList.add('animate-pop');
+            }
+
+            showFeedback(isCorrect, q.explanation);
+        }
+
+        function checkVerticalCalc() {
+            if (isAnswered) return;
+            const q = questions[currentIdx];
+            const inputs = document.querySelectorAll('[id^="vcalc-inp-"]');
+            
+            // Ghép toàn bộ các ký tự học sinh nhập vào thành chuỗi số
+            let userStr = '';
+            inputs.forEach(inp => {
+                userStr += inp.value.trim();
+            });
+
+            if (!userStr) {
+                document.getElementById('btn-submit-vcalc').classList.add('animate-shake');
+                setTimeout(() => document.getElementById('btn-submit-vcalc').classList.remove('animate-shake'), 400);
+                return;
+            }
+
+            isAnswered = true;
+            document.getElementById('btn-submit-vcalc').disabled = true;
+
+            const userVal = parseDecimalVN(userStr);
+            const expectedVal = parseDecimalVN(q.ansStr);
+            const isCorrect = (!isNaN(userVal) && Math.abs(userVal - expectedVal) < 0.0001 && userStr.includes(','));
+
+            inputs.forEach(inp => {
+                inp.disabled = true;
+                const exp = inp.getAttribute('data-expected');
+                const val = inp.value.trim();
+                if (isCorrect || (val === exp && exp !== ' ')) {
+                    inp.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                } else {
+                    inp.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900');
+                }
+            });
+
+            showFeedback(isCorrect, q.explanation);
+        }
+
+        function checkMCQ(btnEl, selectedOpt) {
+            if (isAnswered) return;
+            isAnswered = true;
+            const q = questions[currentIdx];
+            const isCorrect = (selectedOpt === q.answer);
+
+            const allBtns = document.querySelectorAll('.mcq-btn');
+            allBtns.forEach(b => {
+                b.disabled = true;
+                const optText = b.querySelector('span:last-child').innerText;
+                if (optText === q.answer) {
+                    b.classList.remove('bg-slate-50', 'border-slate-200');
+                    b.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                }
+            });
+
+            if (!isCorrect) {
+                btnEl.classList.remove('bg-slate-50', 'border-slate-200');
+                btnEl.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900', 'animate-shake');
+            } else {
+                btnEl.classList.add('animate-pop');
+            }
+
+            showFeedback(isCorrect, q.explanation);
+        }
+
+        function checkInput() {
+            if (isAnswered) return;
+            const inputEl = document.getElementById('user-input-val');
+            const val = parseDecimalVN(inputEl.value);
+
+            if (isNaN(val)) {
+                inputEl.classList.add('animate-shake', 'border-rose-500');
+                setTimeout(() => inputEl.classList.remove('animate-shake', 'border-rose-500'), 400);
+                return;
+            }
+
+            isAnswered = true;
+            inputEl.disabled = true;
+            document.getElementById('btn-submit-input').disabled = true;
+
+            const q = questions[currentIdx];
+            const isCorrect = (Math.abs(val - q.answer) < 0.0001);
+
+            if (isCorrect) {
+                inputEl.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900', 'animate-pop');
+            } else {
+                inputEl.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900', 'animate-shake');
+            }
+
+            showFeedback(isCorrect, q.explanation);
+        }
+
+        function checkFillSteps() {
+            if (isAnswered) return;
+            const q = questions[currentIdx];
+            let allFilled = true;
+            let allCorrect = true;
+
+            q.steps.forEach((step, idx) => {
+                const inp = document.getElementById(`step-input-${idx}`);
+                const val = parseDecimalVN(inp.value);
+                if (isNaN(val)) allFilled = false;
+            });
+
+            if (!allFilled) {
+                document.getElementById('btn-submit-steps').classList.add('animate-shake');
+                setTimeout(() => document.getElementById('btn-submit-steps').classList.remove('animate-shake'), 400);
+                return;
+            }
+
+            isAnswered = true;
+            document.getElementById('btn-submit-steps').disabled = true;
+
+            q.steps.forEach((step, idx) => {
+                const inp = document.getElementById(`step-input-${idx}`);
+                inp.disabled = true;
+                const val = parseDecimalVN(inp.value);
+                if (Math.abs(val - step.answer) < 0.0001) {
+                    inp.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                } else {
+                    allCorrect = false;
+                    inp.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900');
+                }
+            });
+
+            showFeedback(allCorrect, q.explanation);
+        }
+
+        function showFeedback(isCorrect, explanation) {
+            const fbArea = document.getElementById('feedback-area');
+            const fbIcon = document.getElementById('feedback-icon');
+            const fbTitle = document.getElementById('feedback-title');
+            const fbExplain = document.getElementById('feedback-explain');
+
+            fbArea.classList.remove('hidden');
+
+            if (isCorrect) {
+                playSound('correct');
+                score += 10;
+                document.getElementById('score-display').innerText = score;
+                fbArea.className = 'mt-6 p-5 rounded-2xl border-2 bg-emerald-50 border-emerald-300 text-emerald-900 animate-pop';
+                fbIcon.className = 'w-10 h-10 rounded-full flex items-center justify-center text-white text-xl shrink-0 bg-emerald-500';
+                fbIcon.innerHTML = '<i class="fa-solid fa-check"></i>';
+                fbTitle.innerText = 'Chính xác! +10 điểm';
+            } else {
+                playSound('wrong');
+                fbArea.className = 'mt-6 p-5 rounded-2xl border-2 bg-rose-50 border-rose-300 text-rose-900';
+                fbIcon.className = 'w-10 h-10 rounded-full flex items-center justify-center text-white text-xl shrink-0 bg-rose-500';
+                fbIcon.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                fbTitle.innerText = 'Chưa chính xác rồi! Xem lời giải nhé:';
+            }
+
+            fbExplain.innerText = explanation;
+
+            userHistory.push({
+                index: currentIdx + 1,
+                level: questions[currentIdx].level,
+                isCorrect: isCorrect,
+                explain: explanation
+            });
+        }
+
+        function nextQuestion() {
+            playSound('click');
+            if (currentIdx < questions.length - 1) {
+                currentIdx++;
+                updateHeaderStats();
+                renderCurrentQuestion();
+            } else {
+                showFinalResults();
+            }
+        }
+
+        /* =========================================================================
+           6. BẢNG TỔNG KẾT & HIỆU ỨNG PHÁO HOA CHÚC MỪNG
+           ========================================================================= */
+        function showFinalResults() {
+            playSound('win');
+            document.getElementById('quiz-container').classList.add('hidden');
+            const resContainer = document.getElementById('result-container');
+            resContainer.classList.remove('hidden');
+
+            const correctCount = userHistory.filter(h => h.isCorrect).length;
+            document.getElementById('final-score').innerText = `${score} / ${questions.length * 10}`;
+            document.getElementById('final-correct').innerText = `${correctCount} / ${questions.length}`;
+
+            let title = '';
+            let subtitle = '';
+            let rank = '';
+
+            if (correctCount >= 22) {
+                title = 'Siêu Đẳng! Bậc Thầy Đặt Tính!';
+                subtitle = 'Em đã làm chủ hoàn toàn kỹ năng đặt tính thẳng cột dấu phẩy và cộng số thập phân!';
+                rank = 'Bậc Thầy';
+                confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 } });
+            } else if (correctCount >= 17) {
+                title = 'Rất Tốt! Cố Gắng Thêm Chút Nữa!';
+                subtitle = 'Em đã đặt tính rất cẩn thận và vận dụng tốt vào giải toán thực tế.';
+                rank = 'Chuyên Gia';
+                confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+            } else {
+                title = 'Hoàn Thành 25 Thử Thách!';
+                subtitle = 'Hãy quay lại Phòng Thí Nghiệm đặt tính và chơi lại với bộ số liệu mới để đạt điểm cao hơn nhé!';
+                rank = 'Tập Sự';
+            }
+
+            document.getElementById('result-title').innerText = title;
+            document.getElementById('result-subtitle').innerText = subtitle;
+            document.getElementById('final-rank').innerText = rank;
+
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = userHistory.map(item => `
+                <div class="p-3 rounded-xl bg-white border ${item.isCorrect ? 'border-emerald-200' : 'border-rose-200'} flex items-start gap-3">
+                    <span class="w-6 h-6 rounded-full ${item.isCorrect ? 'bg-emerald-500' : 'bg-rose-500'} text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                        ${item.isCorrect ? '<i class="fa-solid fa-check"></i>' : '<i class="fa-solid fa-xmark"></i>'}
+                    </span>
+                    <div>
+                        <div class="font-bold text-slate-800">Câu ${item.index} <span class="text-xs font-normal text-slate-500">(${item.level})</span></div>
+                        <div class="text-xs text-slate-600 mt-0.5">${item.explain}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.onload = function() {
+            renderAlignLab();
+        };
+    </script>
+</body>
+</html>
