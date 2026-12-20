@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chinh Phục Hình Chữ Nhật - Toán Học Tương Tác</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Font Google: Nunito & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tải Confetti hiệu ứng chúc mừng -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Tải Font Awesome cho biểu tượng -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #bae6fd 100%);
+            min-height: 100vh;
+            user-select: none;
+        }
+
+        /* Hiệu ứng thẻ nổi */
+        .card-3d {
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 10px 25px -5px rgba(14, 165, 233, 0.15), 0 8px 10px -6px rgba(14, 165, 233, 0.1);
+        }
+        .card-3d:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(14, 165, 233, 0.25), 0 8px 10px -6px rgba(14, 165, 233, 0.15);
+        }
+
+        /* Nút bấm kiểu trò chơi */
+        .btn-game {
+            transition: all 0.15s ease;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+        }
+        .btn-game:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.15);
+        }
+
+        /* Hoạt ảnh lắc khi sai */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Hoạt ảnh nảy khi đúng */
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop {
+            animation: pop 0.3s ease-out;
+        }
+
+        /* Lưới ô vuông cho phần vẽ hình */
+        .grid-cell {
+            transition: background-color 0.1s ease;
+            cursor: pointer;
+        }
+        .grid-cell:hover {
+            filter: brightness(0.95);
+        }
+        .grid-cell.selected {
+            background-color: #38bdf8 !important;
+            border-color: #0284c7 !important;
+        }
+        .grid-cell.in-range {
+            background-color: #bae6fd;
+        }
+
+        /* Tùy chỉnh thanh cuộn */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col justify-between">
+
+    <!-- Thanh điều hướng trên cùng -->
+    <header class="bg-white/90 backdrop-blur-md sticky top-0 z-50 border-b border-sky-100 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('theory')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white font-black text-xl shadow-md">
+                    <i class="fa-solid fa-vector-square"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg sm:text-xl text-sky-900 leading-tight">Hình Chữ Nhật</h1>
+                    <p class="text-xs text-sky-600 font-semibold">Ôn tập toàn diện & Tương tác</p>
+                </div>
+            </div>
+
+            <!-- Bộ chuyển đổi chế độ -->
+            <nav class="flex bg-sky-100/80 p-1 rounded-xl">
+                <button id="tab-theory" onclick="switchTab('theory')" class="px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all bg-white text-sky-700 shadow-sm flex items-center gap-2">
+                    <i class="fa-solid fa-book-open"></i> <span class="hidden sm:inline">Ghi Nhớ</span> Công Thức
+                </button>
+                <button id="tab-practice" onclick="switchTab('practice')" class="px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all text-sky-600 hover:text-sky-800 flex items-center gap-2">
+                    <i class="fa-solid fa-gamepad"></i> Luyện Tập <span class="hidden sm:inline">Tương Tác</span>
+                </button>
+            </nav>
+
+            <!-- Nút bật/tắt âm thanh -->
+            <button id="btn-sound" onclick="toggleSound()" class="w-9 h-9 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-600 flex items-center justify-center transition-colors border border-sky-200" title="Bật/Tắt âm thanh">
+                <i id="icon-sound" class="fa-solid fa-volume-high"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Nội dung chính -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ==================== PHẦN 1: ÔN TẬP CÔNG THỨC & LÝ THUYẾT ==================== -->
+        <section id="section-theory" class="space-y-8 animate-fade-in">
+            
+            <!-- Banner giới thiệu -->
+            <div class="bg-gradient-to-r from-sky-600 to-indigo-600 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+                <div class="relative z-10 max-w-2xl">
+                    <span class="inline-block px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-xs font-bold uppercase tracking-wider mb-3">
+                        <i class="fa-solid fa-star text-yellow-300 mr-1"></i> Kiến thức trọng tâm
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-black mb-2">Bí Kíp Chinh Phục Hình Chữ Nhật</h2>
+                    <p class="text-sky-100 text-sm sm:text-base leading-relaxed">
+                        Hãy nắm vững tên gọi các đại lượng và công thức biến đổi dưới đây trước khi bước vào thử thách nhé!
+                    </p>
+                </div>
+                <!-- Hình trang trí nền -->
+                <div class="hidden md:flex absolute right-8 top-1/2 -translate-y-1/2 items-center justify-center opacity-20">
+                    <div class="w-48 h-28 border-4 border-white rounded-lg relative">
+                        <span class="absolute -top-6 left-1/2 -translate-x-1/2 font-bold text-xl">a</span>
+                        <span class="absolute -right-6 top-1/2 -translate-y-1/2 font-bold text-xl">b</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quy ước ký hiệu đại lượng -->
+            <div class="bg-white rounded-3xl p-6 shadow-md border border-sky-100">
+                <h3 class="text-lg font-extrabold text-slate-800 mb-4 flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-tags"></i></span>
+                    1. Quy ước tên các đại lượng
+                </h3>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 text-center">
+                        <div class="text-3xl font-black text-sky-600 mb-1">a</div>
+                        <div class="font-bold text-slate-700">Chiều dài</div>
+                        <div class="text-xs text-slate-500 mt-1">(Cạnh dài hơn)</div>
+                    </div>
+                    <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-4 text-center">
+                        <div class="text-3xl font-black text-indigo-600 mb-1">b</div>
+                        <div class="font-bold text-slate-700">Chiều rộng</div>
+                        <div class="text-xs text-slate-500 mt-1">(Cạnh ngắn hơn)</div>
+                    </div>
+                    <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 text-center">
+                        <div class="text-3xl font-black text-emerald-600 mb-1">P</div>
+                        <div class="font-bold text-slate-700">Chu vi</div>
+                        <div class="text-xs text-slate-500 mt-1">(Độ dài đường bao)</div>
+                    </div>
+                    <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-4 text-center">
+                        <div class="text-3xl font-black text-rose-600 mb-1">S</div>
+                        <div class="font-bold text-slate-700">Diện tích</div>
+                        <div class="text-xs text-slate-500 mt-1">(Bề mặt bên trong)</div>
+                    </div>
+                </div>
+                <div class="mt-4 bg-amber-50 border-l-4 border-amber-400 p-3 rounded-r-xl text-sm text-amber-900 flex items-start gap-2">
+                    <i class="fa-solid fa-triangle-exclamation text-amber-500 mt-0.5"></i>
+                    <span><strong>Lưu ý cực kỳ quan trọng:</strong> Chiều dài (<strong>a</strong>) và chiều rộng (<strong>b</strong>) phải luôn <strong>cùng đơn vị đo</strong> trước khi tính toán!</span>
+                </div>
+            </div>
+
+            <!-- Phòng thí nghiệm trực quan tương tác -->
+            <div class="bg-white rounded-3xl p-6 shadow-md border border-sky-100">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <h3 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center"><i class="fa-solid fa-flask"></i></span>
+                        2. Phòng thí nghiệm trực quan (Kéo thanh trượt để thử nghiệm!)
+                    </h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                    <!-- Khu vực hiển thị hình vẽ -->
+                    <div class="md:col-span-7 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-300 p-6 flex flex-col items-center justify-center min-h-[260px] relative">
+                        <div id="lab-rect" class="bg-sky-400/30 border-4 border-sky-600 rounded-md transition-all duration-200 relative flex items-center justify-center shadow-inner" style="width: 180px; height: 100px;">
+                            <!-- Nhãn chiều dài a -->
+                            <span id="lab-label-a" class="absolute -top-7 left-1/2 -translate-x-1/2 bg-sky-600 text-white text-xs font-bold px-2 py-0.5 rounded-full whitespace-nowrap">a = 6 cm</span>
+                            <!-- Nhãn chiều rộng b -->
+                            <span id="lab-label-b" class="absolute -right-16 top-1/2 -translate-y-1/2 bg-indigo-600 text-white text-xs font-bold px-2 py-0.5 rounded-full whitespace-nowrap">b = 4 cm</span>
+                            <!-- Diện tích bên trong -->
+                            <span id="lab-label-s" class="text-sky-900 font-extrabold text-sm bg-white/80 px-2 py-1 rounded-lg backdrop-blur-xs">S = 24 cm²</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-8"><i class="fa-solid fa-up-right-and-down-left-from-center mr-1"></i>Hình ảnh tự động co giãn theo tỷ lệ kích thước</p>
+                    </div>
+
+                    <!-- Bảng điều khiển & Kết quả -->
+                    <div class="md:col-span-5 space-y-5">
+                        <div>
+                            <div class="flex justify-between text-sm font-bold mb-1">
+                                <span class="text-sky-700">Chiều dài (a):</span>
+                                <span id="val-a-display" class="text-sky-600 font-black">6 cm</span>
+                            </div>
+                            <input type="range" id="slider-a" min="2" max="12" value="6" oninput="updateLab()" class="w-full accent-sky-600 cursor-pointer h-2 bg-sky-100 rounded-lg">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-sm font-bold mb-1">
+                                <span class="text-indigo-700">Chiều rộng (b):</span>
+                                <span id="val-b-display" class="text-indigo-600 font-black">4 cm</span>
+                            </div>
+                            <input type="range" id="slider-b" min="1" max="10" value="4" oninput="updateLab()" class="w-full accent-indigo-600 cursor-pointer h-2 bg-indigo-100 rounded-lg">
+                        </div>
+
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2 text-sm">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-slate-600">Nửa chu vi (P : 2):</span>
+                                <span id="lab-half-p" class="font-extrabold text-slate-800">6 + 4 = 10 cm</span>
+                            </div>
+                            <div class="flex justify-between items-center pt-1 border-t border-slate-200">
+                                <span class="font-bold text-emerald-700">Chu vi (P):</span>
+                                <span id="lab-p" class="font-black text-emerald-600 text-base">(6 + 4) × 2 = 20 cm</span>
+                            </div>
+                            <div class="flex justify-between items-center pt-1 border-t border-slate-200">
+                                <span class="font-bold text-rose-700">Diện tích (S):</span>
+                                <span id="lab-s" class="font-black text-rose-600 text-base">6 × 4 = 24 cm²</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hệ thống công thức đầy đủ (Cơ bản & Nâng cao) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Nhóm công thức Chu vi -->
+                <div class="bg-white rounded-3xl p-6 shadow-md border-t-4 border-emerald-500 card-3d">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl font-black">P</div>
+                        <div>
+                            <h4 class="font-extrabold text-lg text-slate-800">Nhóm Công Thức Chu Vi</h4>
+                            <p class="text-xs text-slate-500">Đơn vị độ dài: mm, cm, dm, m, km...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div class="bg-emerald-50/70 p-3.5 rounded-2xl border border-emerald-100">
+                            <div class="text-xs font-bold text-emerald-700 uppercase mb-1">1. Tính Chu vi (P)</div>
+                            <div class="text-lg font-black text-slate-800">P = (a + b) × 2</div>
+                            <p class="text-xs text-slate-600 mt-1">Muốn tính chu vi hình chữ nhật, ta lấy chiều dài cộng chiều rộng (cùng đơn vị đo) rồi nhân với 2.</p>
+                        </div>
+
+                        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                            <div class="text-xs font-bold text-slate-600 uppercase mb-1">2. Tính Nửa chu vi (P : 2)</div>
+                            <div class="text-base font-extrabold text-slate-800">Nửa chu vi = P : 2 = a + b</div>
+                            <p class="text-xs text-slate-500 mt-1">Chính là tổng của chiều dài và chiều rộng.</p>
+                        </div>
+
+                        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                            <div class="text-xs font-bold text-slate-600 uppercase mb-1">3. Tìm cạnh khi biết Chu vi (P)</div>
+                            <div class="text-sm font-extrabold text-slate-800 space-y-1">
+                                <div>• Chiều dài: <span class="text-sky-600">a = (P : 2) - b</span></div>
+                                <div>• Chiều rộng: <span class="text-indigo-600">b = (P : 2) - a</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nhóm công thức Diện tích -->
+                <div class="bg-white rounded-3xl p-6 shadow-md border-t-4 border-rose-500 card-3d">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl font-black">S</div>
+                        <div>
+                            <h4 class="font-extrabold text-lg text-slate-800">Nhóm Công Thức Diện Tích</h4>
+                            <p class="text-xs text-slate-500">Đơn vị diện tích: mm², cm², dm², m², km²...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div class="bg-rose-50/70 p-3.5 rounded-2xl border border-rose-100">
+                            <div class="text-xs font-bold text-rose-700 uppercase mb-1">1. Tính Diện tích (S)</div>
+                            <div class="text-lg font-black text-slate-800">S = a × b</div>
+                            <p class="text-xs text-slate-600 mt-1">Muốn tính diện tích hình chữ nhật, ta lấy chiều dài nhân với chiều rộng (cùng đơn vị đo).</p>
+                        </div>
+
+                        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                            <div class="text-xs font-bold text-slate-600 uppercase mb-1">2. Tìm cạnh khi biết Diện tích (S)</div>
+                            <div class="text-sm font-extrabold text-slate-800 space-y-1">
+                                <div>• Chiều dài: <span class="text-sky-600">a = S : b</span></div>
+                                <div>• Chiều rộng: <span class="text-indigo-600">b = S : a</span></div>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">Lấy diện tích chia cho cạnh đã biết để tìm cạnh còn lại.</p>
+                        </div>
+
+                        <div class="bg-amber-50/80 p-3.5 rounded-2xl border border-amber-200">
+                            <div class="text-xs font-bold text-amber-700 uppercase mb-1"><i class="fa-solid fa-lightbulb mr-1"></i> Mẹo giải toán nâng cao</div>
+                            <p class="text-xs text-slate-700">Nếu đề bài cho <strong>Chu vi (P)</strong> và một cạnh, muốn tìm <strong>Diện tích (S)</strong> thì bước 1 phải tính <strong>Nửa chu vi (P : 2)</strong> để tìm cạnh còn lại trước!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nút bắt đầu luyện tập -->
+            <div class="text-center pt-4">
+                <button onclick="startNewGame()" class="btn-game bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black text-lg px-8 py-4 rounded-2xl inline-flex items-center gap-3 shadow-lg">
+                    <span>Sẵn Sàng! Bắt Đầu Luyện Tập Ngay</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== PHẦN 2: LUYỆN TẬP TƯƠNG TÁC ==================== -->
+        <section id="section-practice" class="hidden space-y-6">
+            
+            <!-- Thanh trạng thái trò chơi -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-100 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <span id="badge-level" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-sky-100 text-sky-700">
+                        Cấp độ 1: Khởi động
+                    </span>
+                    <span class="text-sm font-bold text-slate-500">
+                        Câu <span id="q-current" class="text-slate-800 font-black">1</span> / <span id="q-total">20</span>
+                    </span>
+                </div>
+
+                <!-- Thanh tiến trình -->
+                <div class="flex-grow max-w-xs bg-slate-100 h-3 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="bg-gradient-to-r from-sky-500 to-indigo-500 h-full transition-all duration-500 rounded-full" style="width: 5%"></div>
+                </div>
+
+                <!-- Thanh tiến trình -->
+                <div class="flex-grow max-w-xs bg-slate-100 h-3 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="bg-gradient-to-r from-sky-500 to-indigo-500 h-full transition-all duration-500 rounded-full" style="width: 10%"></div>
+                </div>
+
+                <!-- Điểm số & Nút tạo đề mới -->
+                <div class="flex items-center gap-3">
+                    <div class="bg-amber-50 border border-amber-200 px-3 py-1 rounded-xl flex items-center gap-1.5">
+                        <i class="fa-solid fa-star text-amber-500"></i>
+                        <span id="score-display" class="font-black text-amber-700">0</span>
+                    </div>
+                    <button onclick="confirmRestart()" class="text-xs font-bold text-slate-500 hover:text-sky-600 bg-slate-100 hover:bg-sky-50 px-3 py-1.5 rounded-xl transition-colors flex items-center gap-1" title="Tạo bộ đề mới với số liệu khác">
+                        <i class="fa-solid fa-rotate"></i> Đề mới
+                    </button>
+                </div>
+            </div>
+
+            <!-- Khu vực hiển thị câu hỏi chính -->
+            <div id="quiz-container" class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-sky-100 relative overflow-hidden">
+                <!-- Nội dung câu hỏi sẽ được render động bằng JavaScript -->
+            </div>
+
+            <!-- Khu vực Bảng Tổng Kết Kết Quả (Ẩn cho đến khi hoàn thành) -->
+            <div id="result-container" class="hidden bg-white rounded-3xl p-6 sm:p-10 shadow-xl border border-sky-100 text-center space-y-6">
+                <div class="w-24 h-24 mx-auto rounded-full bg-gradient-to-tr from-amber-400 to-yellow-500 text-white flex items-center justify-center text-5xl shadow-lg animate-bounce">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <div>
+                    <h2 id="result-title" class="text-2xl sm:text-3xl font-black text-slate-800">Chúc Mừng Hoàn Thành!</h2>
+                    <p id="result-subtitle" class="text-slate-500 mt-1">Bạn đã hoàn thành xuất sắc 20 thử thách về Hình chữ nhật.</p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-4 max-w-md mx-auto">
+                    <div class="bg-sky-50 p-4 rounded-2xl border border-sky-100">
+                        <div class="text-xs font-bold text-sky-600 uppercase">Tổng điểm</div>
+                        <div id="final-score" class="text-2xl font-black text-sky-900 mt-1">200/200</div>
+                    </div>
+                    <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-100">
+                        <div class="text-xs font-bold text-emerald-600 uppercase">Số câu đúng</div>
+                        <div id="final-correct" class="text-2xl font-black text-emerald-900 mt-1">20/20</div>
+                    </div>
+                    <div class="bg-amber-50 p-4 rounded-2xl border border-amber-100">
+                        <div class="text-xs font-bold text-amber-600 uppercase">Danh hiệu</div>
+                        <div id="final-rank" class="text-base font-black text-amber-700 mt-2">Bậc Thầy</div>
+                    </div>
+                </div>
+
+                <!-- Xem lại chi tiết từng câu -->
+                <div class="text-left max-w-2xl mx-auto bg-slate-50 rounded-2xl p-4 border border-slate-200 max-h-72 overflow-y-auto space-y-2" id="review-list">
+                    <!-- Danh sách xem lại -->
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-4 pt-2">
+                    <button onclick="switchTab('theory')" class="btn-game bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-6 py-3 rounded-2xl">
+                        <i class="fa-solid fa-book-open mr-2"></i> Xem Lại Công Thức
+                    </button>
+                    <button onclick="startNewGame()" class="btn-game bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 text-white font-black px-8 py-3 rounded-2xl shadow-md">
+                        <i class="fa-solid fa-rotate-right mr-2"></i> Chơi Lại Với Số Liệu Mới
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Hộp thoại xác nhận làm lại (Thay thế confirm() mặc định) -->
+    <div id="modal-restart" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl text-center space-y-4 animate-pop">
+            <div class="w-14 h-14 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mx-auto">
+                <i class="fa-solid fa-rotate"></i>
+            </div>
+            <h3 class="font-black text-xl text-slate-800">Tạo Bộ Đề Mới?</h3>
+            <p class="text-sm text-slate-600">Toàn bộ các con số trong 20 bài tập sẽ được thay đổi ngẫu nhiên hoàn toàn mới và điểm số hiện tại sẽ đặt lại từ đầu.</p>
+            <div class="flex gap-3 pt-2">
+                <button onclick="closeRestartModal()" class="flex-1 py-2.5 rounded-xl font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Hủy</button>
+                <button onclick="closeRestartModal(); startNewGame();" class="flex-1 py-2.5 rounded-xl font-black bg-sky-600 text-white hover:bg-sky-700">Đồng Ý</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chân trang -->
+    <footer class="text-center py-4 text-xs text-sky-800/60 font-semibold">
+        Ứng dụng Học Toán Tương Tác • Chủ đề: Hình Chữ Nhật (a, b, P, S)
+    </footer>
+
+    <!-- ==================== MÃ JAVASCRIPT ĐIỀU KHIỂN TOÀN BỘ ỨNG DỤNG ==================== -->
+    <script>
+        /* =========================================================================
+           1. HỆ THỐNG ÂM THANH TỔNG HỢP (WEB AUDIO API - KHÔNG CẦN FILE NGOÀI)
+           ========================================================================= */
+        let soundEnabled = true;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                    osc.start(now);
+                    osc.stop(now + 0.4);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(150, now + 0.25);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'click') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(600, now);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                    osc.start(now);
+                    osc.stop(now + 0.06);
+                } else if (type === 'win') {
+                    osc.type = 'sine';
+                    [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+                    });
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+                    osc.start(now);
+                    osc.stop(now + 0.6);
+                }
+            } catch (e) {
+                console.warn("Audio error:", e);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('icon-sound');
+            if (soundEnabled) {
+                icon.className = 'fa-solid fa-volume-high';
+                playSound('click');
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-slate-400';
+            }
+        }
+
+        /* =========================================================================
+           2. ĐIỀU HƯỚNG TAB & PHÒNG THÍ NGHIỆM TRỰC QUAN
+           ========================================================================= */
+        function switchTab(tabName) {
+            playSound('click');
+            const secTheory = document.getElementById('section-theory');
+            const secPractice = document.getElementById('section-practice');
+            const btnTheory = document.getElementById('tab-theory');
+            const btnPractice = document.getElementById('tab-practice');
+
+            if (tabName === 'theory') {
+                secTheory.classList.remove('hidden');
+                secPractice.classList.add('hidden');
+                btnTheory.className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all bg-white text-sky-700 shadow-sm flex items-center gap-2';
+                btnPractice.className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all text-sky-600 hover:text-sky-800 flex items-center gap-2';
+            } else {
+                secTheory.classList.add('hidden');
+                secPractice.classList.remove('hidden');
+                btnPractice.className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all bg-white text-sky-700 shadow-sm flex items-center gap-2';
+                btnTheory.className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all text-sky-600 hover:text-sky-800 flex items-center gap-2';
+                if (questions.length === 0) startNewGame();
+            }
+        }
+
+        // Cập nhật phòng thí nghiệm trực quan
+        function updateLab() {
+            let a = parseInt(document.getElementById('slider-a').value);
+            let b = parseInt(document.getElementById('slider-b').value);
+
+            // Đảm bảo chiều dài a luôn >= chiều rộng b cho đúng trực quan
+            if (b > a) {
+                b = a;
+                document.getElementById('slider-b').value = b;
+            }
+
+            const halfP = a + b;
+            const P = halfP * 2;
+            const S = a * b;
+
+            document.getElementById('val-a-display').innerText = `${a} cm`;
+            document.getElementById('val-b-display').innerText = `${b} cm`;
+
+            const rect = document.getElementById('lab-rect');
+            rect.style.width = `${a * 22}px`;
+            rect.style.height = `${b * 18}px`;
+
+            document.getElementById('lab-label-a').innerText = `a = ${a} cm`;
+            document.getElementById('lab-label-b').innerText = `b = ${b} cm`;
+            document.getElementById('lab-label-s').innerText = `S = ${S} cm²`;
+
+            document.getElementById('lab-half-p').innerText = `${a} + ${b} = ${halfP} cm`;
+            document.getElementById('lab-p').innerText = `(${a} + ${b}) × 2 = ${P} cm`;
+            document.getElementById('lab-s').innerText = `${a} × ${b} = ${S} cm²`;
+        }
+
+        /* =========================================================================
+           3. TRÌNH SINH CÂU HỎI NGẪU NHIÊN ĐA DẠNG (20 CÂU TỪ DỄ ĐẾN KHÓ)
+           ========================================================================= */
+        let questions = [];
+        let currentIdx = 0;
+        let score = 0;
+        let userHistory = [];
+        let isAnswered = false;
+
+        // Hàm hỗ trợ sinh số nguyên ngẫu nhiên trong khoảng [min, max]
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        // Hàm xáo trộn mảng
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Tạo toàn bộ 20 câu hỏi từ dễ đến khó gắn liền với tình huống thực tế
+        function generateQuestionBank() {
+            const qList = [];
+
+            // =========================================================================
+            // CẤP ĐỘ 1: KHỞI ĐỘNG (CÂU 1 -> CÂU 5) - Công thức & Tính toán cơ bản
+            // =========================================================================
+
+            // --- CÂU 1: TRẮC NGHIỆM CÔNG THỨC ---
+            const formulaQuestions = [
+                {
+                    q: "Trong toán học, công thức nào dùng để tính <strong>Chu vi (P)</strong> của hình chữ nhật có chiều dài <strong>a</strong> và chiều rộng <strong>b</strong> (cùng đơn vị đo)?",
+                    options: ["P = (a + b) × 2", "P = a × b", "P = a + b × 2", "P = (a - b) × 2"],
+                    correct: "P = (a + b) × 2",
+                    explain: "Chu vi hình chữ nhật bằng chiều dài cộng chiều rộng (cùng đơn vị đo) rồi nhân với 2: P = (a + b) × 2."
+                },
+                {
+                    q: "Để tính <strong>Diện tích (S)</strong> của hình chữ nhật có chiều dài <strong>a</strong> và chiều rộng <strong>b</strong> (cùng đơn vị đo), ta dùng công thức nào?",
+                    options: ["S = a × b", "S = (a + b) × 2", "S = a + b", "S = (a × b) : 2"],
+                    correct: "S = a × b",
+                    explain: "Diện tích hình chữ nhật bằng chiều dài nhân với chiều rộng (cùng đơn vị đo): S = a × b."
+                },
+                {
+                    q: "Khi biết <strong>Chu vi (P)</strong> và <strong>chiều rộng (b)</strong>, công thức nào giúp ta tìm đúng <strong>chiều dài (a)</strong>?",
+                    options: ["a = (P : 2) - b", "a = P - b", "a = (P - b) : 2", "a = P : b"],
+                    correct: "a = (P : 2) - b",
+                    explain: "Trước tiên ta tìm nửa chu vi (P : 2), sau đó trừ đi chiều rộng (b) sẽ ra chiều dài (a)."
+                }
+            ];
+            const chosenFormula = formulaQuestions[randInt(0, formulaQuestions.length - 1)];
+            qList.push({
+                type: 'mcq',
+                level: 'Cấp độ 1: Khởi động',
+                levelColor: 'bg-sky-100 text-sky-700',
+                title: chosenFormula.q,
+                options: shuffle([...chosenFormula.options]),
+                answer: chosenFormula.correct,
+                explanation: chosenFormula.explain
+            });
+
+            // --- CÂU 2: TÍNH CHU VI VIỀN KHUNG TRANH / BẢNG LỚP ---
+            {
+                const a = randInt(12, 24);
+                const b = randInt(6, a - 3);
+                const P = (a + b) * 2;
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 1: Khởi động',
+                    levelColor: 'bg-sky-100 text-sky-700',
+                    title: `Lớp em muốn dán dây kim tuyến trang trí xung quanh mép một chiếc bảng tin hình chữ nhật có chiều dài <strong>a = ${a} dm</strong> và chiều rộng <strong>b = ${b} dm</strong>. Hỏi cần đoạn dây dài tối thiểu bao nhiêu đề-xi-mét (tính <strong>Chu vi P</strong>)?`,
+                    visual: { a: `${a} dm`, b: `${b} dm`, center: 'P = ? dm' },
+                    unit: 'dm',
+                    answer: P,
+                    hint: `Độ dài dây trang trí xung quanh chính là Chu vi hình chữ nhật: P = (a + b) × 2.`,
+                    explanation: `Độ dài dây kim tuyến (Chu vi bảng tin) là: P = (${a} + ${b}) × 2 = ${a + b} × 2 = ${P} (dm).`
+                });
+            }
+
+            // --- CÂU 3: TÍNH DIỆN TÍCH MẶT BÀN / QUYỂN VỞ ---
+            {
+                const a = randInt(18, 28);
+                const b = randInt(12, a - 4);
+                const S = a * b;
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 1: Khởi động',
+                    levelColor: 'bg-sky-100 text-sky-700',
+                    title: `Bìa một quyển sách Toán hình chữ nhật có chiều dài <strong>a = ${a} cm</strong> và chiều rộng <strong>b = ${b} cm</strong>. Tính <strong>Diện tích (S)</strong> của bìa sách đó.`,
+                    visual: { a: `${a} cm`, b: `${b} cm`, center: 'S = ? cm²' },
+                    unit: 'cm²',
+                    answer: S,
+                    hint: `Áp dụng công thức tính diện tích: S = a × b`,
+                    explanation: `Diện tích bìa sách là: S = ${a} × ${b} = ${S} (cm²).`
+                });
+            }
+
+            // --- CÂU 4: TÍNH CHU VI SÂN BÓNG MINI ---
+            {
+                const a = randInt(30, 50);
+                const b = randInt(15, 25);
+                const P = (a + b) * 2;
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 1: Khởi động',
+                    levelColor: 'bg-sky-100 text-sky-700',
+                    title: `Một sân bóng đá mini hình chữ nhật có chiều dài <strong>a = ${a} m</strong> và chiều rộng <strong>b = ${b} m</strong>. Bạn Minh chạy bộ đúng <strong>1 vòng</strong> quanh đường biên của sân. Hỏi Minh đã chạy được quãng đường dài bao nhiêu mét?`,
+                    visual: { a: `${a} m`, b: `${b} m`, center: '1 vòng = P = ? m' },
+                    unit: 'm',
+                    answer: P,
+                    hint: `Chạy 1 vòng quanh sân chính là tính Chu vi (P) của sân bóng hình chữ nhật.`,
+                    explanation: `Quãng đường Minh chạy 1 vòng quanh sân (Chu vi P) là: P = (${a} + ${b}) × 2 = ${P} (m).`
+                });
+            }
+
+            // --- CÂU 5: TÍNH DIỆN TÍCH TẤM THẢM / LÁ CỜ ---
+            {
+                const a = randInt(12, 20);
+                const b = randInt(8, a - 2);
+                const S = a * b;
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 1: Khởi động',
+                    levelColor: 'bg-sky-100 text-sky-700',
+                    title: `Mẹ mua một tấm thảm chùi chân hình chữ nhật có chiều dài <strong>a = ${a} dm</strong> và chiều rộng <strong>b = ${b} dm</strong>. Tính <strong>Diện tích (S)</strong> của tấm thảm đó.`,
+                    visual: { a: `${a} dm`, b: `${b} dm`, center: 'S = ? dm²' },
+                    unit: 'dm²',
+                    answer: S,
+                    hint: `Áp dụng công thức: S = a × b`,
+                    explanation: `Diện tích tấm thảm là: S = ${a} × ${b} = ${S} (dm²).`
+                });
+            }
+
+            // =========================================================================
+            // CẤP ĐỘ 2: THÔNG HIỂU & THỰC HÀNH TRỰC QUAN (CÂU 6 -> CÂU 10)
+            // =========================================================================
+
+            // --- CÂU 6: TƯƠNG TÁC VẼ BỒN HOA TRÊN LƯỚI Ô VUÔNG ---
+            {
+                const targetA = randInt(4, 7);
+                const targetB = randInt(2, 4);
+                const isPerimeter = randInt(0, 1) === 0;
+                const targetVal = isPerimeter ? (targetA + targetB) * 2 : targetA * targetB;
+                
+                qList.push({
+                    type: 'grid_draw',
+                    level: 'Cấp độ 2: Thực hành trực quan',
+                    levelColor: 'bg-emerald-100 text-emerald-700',
+                    title: isPerimeter 
+                        ? `Bác bảo vệ muốn thiết kế một <strong>bồn hoa hình chữ nhật</strong> (chiều dài <strong>a</strong> > chiều rộng <strong>b</strong>) trên sân trường có <strong>Chu vi P = ${targetVal} m</strong>. Em hãy kéo chuột (hoặc chạm lướt) trên lưới ô vuông (mỗi cạnh ô = 1 m) để vẽ giúp bác nhé!`
+                        : `Bác bảo vệ muốn thiết kế một <strong>bồn hoa hình chữ nhật</strong> (chiều dài <strong>a</strong> > chiều rộng <strong>b</strong>) trên sân trường có <strong>Diện tích S = ${targetVal} m²</strong>. Em hãy kéo chuột (hoặc chạm lướt) trên lưới ô vuông (mỗi ô = 1 m²) để vẽ giúp bác nhé!`,
+                    mode: isPerimeter ? 'P' : 'S',
+                    targetVal: targetVal,
+                    hint: isPerimeter 
+                        ? `Nửa chu vi là ${targetVal / 2} m. Hãy chọn a và b sao cho a + b = ${targetVal / 2} và a > b.`
+                        : `Hãy chọn số ô ngang (a) và số ô dọc (b) sao cho a × b = ${targetVal} và a > b.`,
+                    explanation: `Một thiết kế bồn hoa hợp lệ có thể là chiều dài a = ${targetA} m, chiều rộng b = ${targetB} m (P = ${(targetA+targetB)*2} m, S = ${targetA*targetB} m²).`
+                });
+            }
+
+            // --- CÂU 7: BẪY ĐỔI ĐƠN VỊ ĐO TRONG THỰC TẾ (dm và cm) ---
+            {
+                const b = randInt(5, 9); // cm
+                const a_dm = randInt(1, 3); // dm -> 10, 20, 30 cm
+                const a_cm = a_dm * 10;
+                const askArea = randInt(0, 1) === 0;
+                const ans = askArea ? (a_cm * b) : ((a_cm + b) * 2);
+                const wrongNoConvert = askArea ? (a_dm * b) : ((a_dm + b) * 2);
+
+                const options = shuffle([
+                    `${ans} ${askArea ? 'cm²' : 'cm'}`,
+                    `${wrongNoConvert} ${askArea ? 'cm²' : 'cm'}`,
+                    `${ans + 20} ${askArea ? 'cm²' : 'cm'}`,
+                    `${a_cm + b} ${askArea ? 'cm²' : 'cm'}`
+                ]);
+
+                qList.push({
+                    type: 'mcq',
+                    level: 'Cấp độ 2: Thông hiểu',
+                    levelColor: 'bg-emerald-100 text-emerald-700',
+                    title: `Một chiếc thước kẻ hình chữ nhật có chiều dài <strong>a = ${a_dm} dm</strong> và chiều rộng <strong>b = ${b} cm</strong>. Hỏi <strong>${askArea ? 'Diện tích (S)' : 'Chu vi (P)'}</strong> của chiếc thước kẻ đó là bao nhiêu?`,
+                    options: options,
+                    answer: `${ans} ${askArea ? 'cm²' : 'cm'}`,
+                    explanation: `Hai kích thước chưa cùng đơn vị đo! Ta đổi a = ${a_dm} dm = ${a_cm} cm. Sau đó tính ${askArea ? `S = ${a_cm} × ${b} = ${ans} cm²` : `P = (${a_cm} + ${b}) × 2 = ${ans} cm`}.`
+                });
+            }
+
+            // --- CÂU 8: BẪY ĐỔI ĐƠN VỊ ĐO (m và dm) ---
+            {
+                const a_m = randInt(2, 4); // m -> 20, 30, 40 dm
+                const a_dm = a_m * 10;
+                const b_dm = randInt(8, 15); // dm
+                const P = (a_dm + b_dm) * 2;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 2: Thông hiểu',
+                    levelColor: 'bg-emerald-100 text-emerald-700',
+                    title: `Một khung cửa sổ hình chữ nhật có chiều cao (chiều dài) <strong>a = ${a_m} m</strong> và chiều rộng <strong>b = ${b_dm} dm</strong>. Tính <strong>Chu vi (P)</strong> của khung cửa sổ đó theo đơn vị <strong>đề-xi-mét (dm)</strong>.`,
+                    visual: { a: `${a_m} m = ? dm`, b: `${b_dm} dm`, center: 'P = ? dm' },
+                    unit: 'dm',
+                    answer: P,
+                    hint: `Đổi chiều dài a = ${a_m} m = ${a_dm} dm rồi mới tính chu vi P = (a + b) × 2.`,
+                    explanation: `Đổi: a = ${a_m} m = ${a_dm} dm.\nChu vi khung cửa sổ là: P = (${a_dm} + ${b_dm}) × 2 = ${P} (dm).`
+                });
+            }
+
+            // --- CÂU 9: TÌM CẠNH KHI BIẾT CHU VI P (Hàng rào khu vườn) ---
+            {
+                const a = randInt(15, 28);
+                const b = randInt(7, a - 4);
+                const P = (a + b) * 2;
+                const findLength = randInt(0, 1) === 0;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 2: Thông hiểu',
+                    levelColor: 'bg-emerald-100 text-emerald-700',
+                    title: findLength
+                        ? `Một vườn rau hình chữ nhật có <strong>Chu vi P = ${P} m</strong> và <strong>chiều rộng b = ${b} m</strong>. Tính <strong>chiều dài (a)</strong> của vườn rau đó.`
+                        : `Một sân khấu hình chữ nhật có <strong>Chu vi P = ${P} m</strong> và <strong>chiều dài a = ${a} m</strong>. Tính <strong>chiều rộng (b)</strong> của sân khấu đó.`,
+                    visual: { 
+                        a: findLength ? 'a = ? m' : `${a} m`, 
+                        b: findLength ? `${b} m` : 'b = ? m', 
+                        center: `P = ${P} m` 
+                    },
+                    unit: 'm',
+                    answer: findLength ? a : b,
+                    hint: `Bước 1: Tìm nửa chu vi (P : 2 = ${P/2} m). Bước 2: Lấy nửa chu vi trừ đi cạnh đã biết.`,
+                    explanation: `Nửa chu vi hình chữ nhật là: ${P} : 2 = ${P/2} (m). ${findLength ? `Chiều dài a = ${P/2} - ${b} = ${a} (m).` : `Chiều rộng b = ${P/2} - ${a} = ${b} (m).`}`
+                });
+            }
+
+            // --- CÂU 10: TÌM CẠNH KHI BIẾT DIỆN TÍCH S (Căn phòng / Bức tường) ---
+            {
+                const b = randInt(4, 9);
+                const a = randInt(b + 3, 18);
+                const S = a * b;
+                const findWidth = randInt(0, 1) === 0;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 2: Thông hiểu',
+                    levelColor: 'bg-emerald-100 text-emerald-700',
+                    title: findWidth
+                        ? `Nền một phòng học hình chữ nhật có <strong>Diện tích S = ${S} m²</strong> và <strong>chiều dài a = ${a} m</strong>. Tính <strong>chiều rộng (b)</strong> của phòng học.`
+                        : `Một tấm pano quảng cáo hình chữ nhật có <strong>Diện tích S = ${S} m²</strong> và <strong>chiều rộng b = ${b} m</strong>. Tính <strong>chiều dài (a)</strong> của tấm pano.`,
+                    visual: {
+                        a: findWidth ? `${a} m` : 'a = ? m',
+                        b: findWidth ? 'b = ? m' : `${b} m`,
+                        center: `S = ${S} m²`
+                    },
+                    unit: 'm',
+                    answer: findWidth ? b : a,
+                    hint: findWidth ? `Áp dụng công thức: b = S : a` : `Áp dụng công thức: a = S : b`,
+                    explanation: findWidth 
+                        ? `Chiều rộng phòng học là: b = S : a = ${S} : ${a} = ${b} (m).`
+                        : `Chiều dài tấm pano là: a = S : b = ${S} : ${b} = ${a} (m).`
+                });
+            }
+
+            // =========================================================================
+            // CẤP ĐỘ 3: VẬN DỤNG TÌNH HUỐNG THỰC TẾ (CÂU 11 -> CÂU 15)
+            // =========================================================================
+
+            // --- CÂU 11: ĐIỀN CÁC BƯỚC GIẢI (Mảnh đất có chiều dài hơn chiều rộng) ---
+            {
+                const b = randInt(8, 15);
+                const diff = randInt(4, 10);
+                const a = b + diff;
+                const P = (a + b) * 2;
+                const S = a * b;
+
+                qList.push({
+                    type: 'fill_steps',
+                    level: 'Cấp độ 3: Vận dụng thực tế',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Bác Ba có một mảnh vườn trồng hoa hình chữ nhật có <strong>chiều rộng b = ${b} m</strong>, <strong>chiều dài (a)</strong> hơn chiều rộng <strong>${diff} m</strong>. Em hãy giúp bác tính toán theo các bước sau:`,
+                    steps: [
+                        { label: `Bước 1: Chiều dài mảnh vườn là a = ${b} + ${diff} =`, answer: a, unit: 'm' },
+                        { label: `Bước 2: Chu vi mảnh vườn là P = (${a} + ${b}) × 2 =`, answer: P, unit: 'm' },
+                        { label: `Bước 3: Diện tích mảnh vườn là S = ${a} × ${b} =`, answer: S, unit: 'm²' }
+                    ],
+                    explanation: `Chiều dài a = ${b} + ${diff} = ${a} (m). Chu vi P = (${a} + ${b}) × 2 = ${P} (m). Diện tích S = ${a} × ${b} = ${S} (m²).`
+                });
+            }
+
+            // --- CÂU 12: BÀI TOÁN GẤP KÉM SỐ LẦN (Chiều dài gấp mấy lần chiều rộng) ---
+            {
+                const b = randInt(5, 9);
+                const times = randInt(2, 4);
+                const a = b * times;
+                const askArea = randInt(0, 1) === 0;
+                const ans = askArea ? (a * b) : ((a + b) * 2);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 3: Vận dụng thực tế',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Một hồ bơi hình chữ nhật có <strong>chiều rộng b = ${b} m</strong>, <strong>chiều dài (a) gấp ${times} lần chiều rộng</strong>. Tính <strong>${askArea ? 'Diện tích (S)' : 'Chu vi (P)'}</strong> của hồ bơi đó.`,
+                    visual: { a: `a = ${b} × ${times} = ? m`, b: `${b} m`, center: askArea ? 'S = ? m²' : 'P = ? m' },
+                    unit: askArea ? 'm²' : 'm',
+                    answer: ans,
+                    hint: `Bước 1: Tìm chiều dài a = ${b} × ${times} = ${a} (m). Bước 2: Tính ${askArea ? 'Diện tích S = a × b' : 'Chu vi P = (a + b) × 2'}.`,
+                    explanation: `• Chiều dài hồ bơi là: a = ${b} × ${times} = ${a} (m).\n• ${askArea ? `Diện tích hồ bơi là: S = ${a} × ${b} = ${ans} (m²).` : `Chu vi hồ bơi là: P = (${a} + ${b}) × 2 = ${ans} (m).`}`
+                });
+            }
+
+            // --- CÂU 13: THỰC TẾ CHẠY NHIỀU VÒNG SÂN TRƯỜNG ---
+            {
+                const a = randInt(25, 45);
+                const b = randInt(15, 22);
+                const P = (a + b) * 2;
+                const rounds = randInt(3, 5);
+                const totalDist = P * rounds;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 3: Vận dụng thực tế',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Trong giờ Thể dục, thầy giáo yêu cầu học sinh chạy <strong>${rounds} vòng</strong> quanh sân trường hình chữ nhật có chiều dài <strong>a = ${a} m</strong> và chiều rộng <strong>b = ${b} m</strong>. Hỏi mỗi học sinh đã chạy tổng cộng bao nhiêu mét?`,
+                    visual: { a: `${a} m`, b: `${b} m`, center: `Chạy ${rounds} vòng = ? m` },
+                    unit: 'm',
+                    answer: totalDist,
+                    hint: `Bước 1: Tính độ dài 1 vòng sân (Chu vi P). Bước 2: Nhân với ${rounds} vòng.`,
+                    explanation: `• Chu vi sân trường (1 vòng) là: P = (${a} + ${b}) × 2 = ${P} (m).\n• Quãng đường chạy ${rounds} vòng là: ${P} × ${rounds} = ${totalDist} (m).`
+                });
+            }
+
+            // --- CÂU 14: THỰC TẾ TÍNH TIỀN MUA KÍNH / GẠCH LÁT NỀN ---
+            {
+                const a = randInt(4, 8);
+                const b = randInt(3, a - 1);
+                const S = a * b;
+                const pricePerSqm = randInt(50, 90); // nghìn đồng
+                const totalCost = S * pricePerSqm;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 3: Vận dụng thực tế',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Bố muốn lát gạch men cho một phòng kho hình chữ nhật có chiều dài <strong>a = ${a} m</strong> và chiều rộng <strong>b = ${b} m</strong>. Biết giá mỗi mét vuông gạch là <strong>${pricePerSqm} nghìn đồng</strong>. Hỏi bố cần trả hết bao nhiêu nghìn đồng tiền gạch?`,
+                    visual: { a: `${a} m`, b: `${b} m`, center: `1 m² = ${pricePerSqm} nghìn đồng` },
+                    unit: 'nghìn đồng',
+                    answer: totalCost,
+                    hint: `Bước 1: Tính diện tích nền phòng S = a × b. Bước 2: Nhân diện tích với giá tiền 1 m² (${pricePerSqm} nghìn đồng).`,
+                    explanation: `• Diện tích nền phòng kho là: S = ${a} × ${b} = ${S} (m²).\n• Tổng số tiền mua gạch là: ${S} × ${pricePerSqm} = ${totalCost} (nghìn đồng).`
+                });
+            }
+
+            // --- CÂU 15: TƯƠNG TÁC VẼ PHÒNG HỌC TRÊN LƯỚI Ô VUÔNG (Nâng cao hơn) ---
+            {
+                const targetA = randInt(5, 8);
+                const targetB = randInt(3, 5);
+                // Đảm bảo a > b
+                const realA = Math.max(targetA, targetB);
+                const realB = Math.min(targetA, targetB);
+                const targetS = realA * realB;
+
+                qList.push({
+                    type: 'grid_draw',
+                    level: 'Cấp độ 3: Thực hành trực quan',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Kiến trúc sư cần thiết kế một <strong>sàn nhà hình chữ nhật</strong> (chiều dài <strong>a</strong> > chiều rộng <strong>b</strong>) có <strong>Diện tích S = ${targetS} m²</strong>. Em hãy kéo chuột trên bản vẽ lưới bên dưới (mỗi ô = 1 m²) để tạo sàn nhà đúng yêu cầu!`,
+                    mode: 'S',
+                    targetVal: targetS,
+                    hint: `Tìm hai số tự nhiên a và b khác nhau (a > b) sao cho a × b = ${targetS}.`,
+                    explanation: `Kích thước sàn nhà hợp lệ là chiều dài a = ${realA} m, chiều rộng b = ${realB} m (Diện tích S = ${realA} × ${realB} = ${targetS} m²).`
+                });
+            }
+
+            // =========================================================================
+            // CẤP ĐỘ 4: THỬ THÁCH NÂNG CAO & TƯ DUY TỔNG HỢP (CÂU 16 -> CÂU 20)
+            // =========================================================================
+
+            // --- CÂU 16: BIẾT CHU VI P & 1 CẠNH -> TÍNH DIỆN TÍCH S ---
+            {
+                const b = randInt(6, 12);
+                const a = randInt(b + 3, 18);
+                const P = (a + b) * 2;
+                const S = a * b;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 4: Thử thách nâng cao',
+                    levelColor: 'bg-rose-100 text-rose-700',
+                    title: `Một thửa ruộng trồng lúa hình chữ nhật có <strong>Chu vi P = ${P} m</strong> và <strong>chiều rộng b = ${b} m</strong>. Hãy tính <strong>Diện tích (S)</strong> của thửa ruộng đó.`,
+                    visual: { a: 'a = ? m', b: `${b} m`, center: `P = ${P} m → S = ? m²` },
+                    unit: 'm²',
+                    answer: S,
+                    hint: `Bước 1: Tìm nửa chu vi (P : 2). Bước 2: Tìm chiều dài a = (P : 2) - b. Bước 3: Tính diện tích S = a × b.`,
+                    explanation: `• Nửa chu vi thửa ruộng là: ${P} : 2 = ${P/2} (m).\n• Chiều dài thửa ruộng là: a = ${P/2} - ${b} = ${a} (m).\n• Diện tích thửa ruộng là: S = ${a} × ${b} = ${S} (m²).`
+                });
+            }
+
+            // --- CÂU 17: BIẾT DIỆN TÍCH S & 1 CẠNH -> TÍNH CHU VI P ---
+            {
+                const b = randInt(5, 10);
+                const a = randInt(b + 4, 16);
+                const S = a * b;
+                const P = (a + b) * 2;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 4: Thử thách nâng cao',
+                    levelColor: 'bg-rose-100 text-rose-700',
+                    title: `Một tấm biển hiệu cửa hàng hình chữ nhật có <strong>Diện tích S = ${S} dm²</strong> và <strong>chiều rộng b = ${b} dm</strong>. Người ta muốn nẹp nhôm xung quanh mép tấm biển đó. Tính độ dài thanh nhôm cần dùng (<strong>Chu vi P</strong>).`,
+                    visual: { a: 'a = ? dm', b: `${b} dm`, center: `S = ${S} dm² → P = ? dm` },
+                    unit: 'dm',
+                    answer: P,
+                    hint: `Bước 1: Tìm chiều dài a = S : b. Bước 2: Tính chu vi P = (a + b) × 2.`,
+                    explanation: `• Chiều dài tấm biển hiệu là: a = ${S} : ${b} = ${a} (dm).\n• Độ dài thanh nhôm (Chu vi P) là: P = (${a} + ${b}) × 2 = ${P} (dm).`
+                });
+            }
+
+            // --- CÂU 18: THU HOẠCH NÔNG SẢN TRÊN THỬA RUỘNG (Diện tích -> Sản lượng) ---
+            {
+                const b = randInt(6, 10);
+                const a = randInt(10, 15);
+                const S = a * b;
+                const yieldPerSqm = randInt(3, 6); // kg rau trên 1 m²
+                const totalKg = S * yieldPerSqm;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 4: Thử thách nâng cao',
+                    levelColor: 'bg-rose-100 text-rose-700',
+                    title: `Cô Lan trồng rau sạch trên một mảnh đất hình chữ nhật có chiều dài <strong>a = ${a} m</strong> và chiều rộng <strong>b = ${b} m</strong>. Trung bình cứ mỗi <strong>1 m²</strong> đất thu hoạch được <strong>${yieldPerSqm} kg rau</strong>. Hỏi cô Lan thu hoạch được tất cả bao nhiêu ki-lô-gam rau?`,
+                    visual: { a: `${a} m`, b: `${b} m`, center: `1 m² thu ${yieldPerSqm} kg` },
+                    unit: 'kg',
+                    answer: totalKg,
+                    hint: `Bước 1: Tính diện tích mảnh đất S = a × b. Bước 2: Nhân diện tích với số kg rau thu được trên 1 m².`,
+                    explanation: `• Diện tích mảnh đất là: S = ${a} × ${b} = ${S} (m²).\n• Tổng số ki-lô-gam rau thu hoạch được là: ${S} × ${yieldPerSqm} = ${totalKg} (kg).`
+                });
+            }
+
+            // --- CÂU 19: RÀO LƯỚI KHU VƯỜN CÓ CHỪA LỐI ĐI (Cổng) ---
+            {
+                const b = randInt(5, 9);
+                const a = randInt(b + 4, 16);
+                const S = a * b;
+                const P = (a + b) * 2;
+                const gate = randInt(2, 4);
+                const fenceLength = P - gate;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 4: Chinh phục đỉnh cao',
+                    levelColor: 'bg-rose-100 text-rose-700',
+                    title: `Bác Nam có một khu vườn hình chữ nhật có <strong>Diện tích S = ${S} m²</strong> và <strong>chiều rộng b = ${b} m</strong>. Bác muốn rào lưới B40 xung quanh khu vườn đó và để lại một cổng ra vào rộng <strong>${gate} m</strong>. Hỏi bác Nam cần mua bao nhiêu mét lưới?`,
+                    visual: { a: 'a = ? m', b: `${b} m`, center: `S = ${S} m² (Cổng ${gate} m)` },
+                    unit: 'm',
+                    answer: fenceLength,
+                    hint: `Bước 1: Tìm chiều dài a = S : b. Bước 2: Tính chu vi khu vườn P = (a + b) × 2. Bước 3: Lấy chu vi P trừ đi độ rộng cổng (${gate} m).`,
+                    explanation: `• Chiều dài khu vườn là: a = ${S} : ${b} = ${a} (m).\n• Chu vi khu vườn là: P = (${a} + ${b}) × 2 = ${P} (m).\n• Số mét lưới cần mua là: ${P} - ${gate} = ${fenceLength} (m).`
+                });
+            }
+
+            // --- CÂU 20: GHÉP HAI HÌNH VUÔNG THÀNH HÌNH CHỮ NHẬT (Tư duy không gian thực tế) ---
+            {
+                const side = randInt(4, 9); // Cạnh mỗi viên gạch hình vuông
+                const a = side * 2;
+                const b = side;
+                const askPerimeter = randInt(0, 1) === 0;
+                const ans = askPerimeter ? ((a + b) * 2) : (a * b);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 4: Chinh phục đỉnh cao',
+                    levelColor: 'bg-rose-100 text-rose-700',
+                    title: `Người ta ghép sát <strong>2 viên gạch hoa hình vuông</strong> có cạnh <strong>${side} dm</strong> lại với nhau để tạo thành một mảng trang trí <strong>hình chữ nhật</strong>. Tính <strong>${askPerimeter ? 'Chu vi (P)' : 'Diện tích (S)'}</strong> của mảng trang trí hình chữ nhật đó.`,
+                    visual: { a: `a = ${side} + ${side} = ? dm`, b: `b = ${side} dm`, center: askPerimeter ? 'P = ? dm' : 'S = ? dm²' },
+                    unit: askPerimeter ? 'dm' : 'dm²',
+                    answer: ans,
+                    hint: `Khi ghép 2 hình vuông cạnh ${side} dm, hình chữ nhật mới có chiều dài a = ${side} × 2 = ${a} dm và chiều rộng b = ${side} dm.`,
+                    explanation: `• Chiều dài hình chữ nhật ghép được là: a = ${side} × 2 = ${a} (dm), chiều rộng b = ${side} (dm).\n• ${askPerimeter ? `Chu vi hình chữ nhật là: P = (${a} + ${b}) × 2 = ${ans} (dm).` : `Diện tích hình chữ nhật là: S = ${a} × ${b} = ${ans} (dm²).`}`
+                });
+            }
+
+            return qList;
+        }
+
+        /* =========================================================================
+           4. ĐIỀU KHIỂN LUỒNG TRÒ CHƠI & HIỂN THỊ GIAO DIỆN TƯƠNG TÁC
+           ========================================================================= */
+        function startNewGame() {
+            playSound('click');
+            questions = generateQuestionBank();
+            currentIdx = 0;
+            score = 0;
+            userHistory = [];
+
+            document.getElementById('section-theory').classList.add('hidden');
+            document.getElementById('section-practice').classList.remove('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            document.getElementById('result-container').classList.add('hidden');
+
+            // Cập nhật trạng thái nút tab
+            document.getElementById('tab-practice').className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all bg-white text-sky-700 shadow-sm flex items-center gap-2';
+            document.getElementById('tab-theory').className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all text-sky-600 hover:text-sky-800 flex items-center gap-2';
+
+            updateHeaderStats();
+            renderCurrentQuestion();
+        }
+
+        function confirmRestart() {
+            playSound('click');
+            document.getElementById('modal-restart').classList.remove('hidden');
+        }
+
+        function closeRestartModal() {
+            document.getElementById('modal-restart').classList.add('hidden');
+        }
+
+        function updateHeaderStats() {
+            document.getElementById('q-current').innerText = currentIdx + 1;
+            document.getElementById('q-total').innerText = questions.length;
+            document.getElementById('score-display').innerText = score;
+            const pct = ((currentIdx + 1) / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+
+            const q = questions[currentIdx];
+            const badge = document.getElementById('badge-level');
+            badge.innerText = q.level;
+            badge.className = `px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide ${q.levelColor}`;
+        }
+
+        // Hiển thị câu hỏi hiện tại tùy theo dạng bài
+        function renderCurrentQuestion() {
+            isAnswered = false;
+            const q = questions[currentIdx];
+            const container = document.getElementById('quiz-container');
+
+            let html = `
+                <div class="space-y-6">
+                    <!-- Tiêu đề câu hỏi -->
+                    <div class="text-lg sm:text-xl font-bold text-slate-800 leading-relaxed">
+                        ${q.title}
+                    </div>
+            `;
+
+            // Nếu có hình minh họa hình chữ nhật đi kèm
+            if (q.visual) {
+                html += `
+                    <div class="flex justify-center py-4">
+                        <div class="w-64 sm:w-72 h-32 sm:h-36 bg-sky-50 border-4 border-sky-500 rounded-xl relative flex items-center justify-center shadow-inner">
+                            <span class="absolute -top-4 left-1/2 -translate-x-1/2 bg-sky-600 text-white text-xs font-extrabold px-3 py-0.5 rounded-full shadow-xs">${q.visual.a}</span>
+                            <span class="absolute -right-8 top-1/2 -translate-y-1/2 bg-indigo-600 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full shadow-xs">${q.visual.b}</span>
+                            <span class="font-black text-sky-900 text-sm sm:text-base bg-white/90 px-3 py-1.5 rounded-xl border border-sky-200 shadow-xs">${q.visual.center}</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Dạng 1: Trắc nghiệm nhiều lựa chọn (MCQ)
+            if (q.type === 'mcq') {
+                html += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 pt-2">`;
+                q.options.forEach((opt, idx) => {
+                    const letters = ['A', 'B', 'C', 'D'];
+                    html += `
+                        <button onclick="checkMCQ(this, '${opt.replace(/'/g, "\\'")}')" class="mcq-btn btn-game text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-sky-400 bg-slate-50 hover:bg-sky-50 font-bold text-slate-700 flex items-center gap-3 transition-all">
+                            <span class="w-8 h-8 rounded-xl bg-white border border-slate-300 text-sky-600 font-black flex items-center justify-center shrink-0">${letters[idx]}</span>
+                            <span class="text-base">${opt}</span>
+                        </button>
+                    `;
+                });
+                html += `</div>`;
+            }
+
+            // Dạng 2: Điền đáp số trực tiếp (Input)
+            if (q.type === 'input') {
+                html += `
+                    <div class="max-w-md mx-auto pt-2 space-y-4">
+                        <div class="flex items-center gap-3">
+                            <input type="number" id="user-input-val" placeholder="Nhập đáp số..." onkeydown="if(event.key==='Enter') checkInput()" class="w-full text-center text-2xl font-black text-sky-800 bg-sky-50/50 border-2 border-sky-300 focus:border-sky-600 focus:outline-none rounded-2xl py-3 px-4">
+                            <span class="text-lg font-extrabold text-slate-600 bg-slate-100 px-4 py-3.5 rounded-2xl border border-slate-200">${q.unit}</span>
+                        </div>
+                        <div class="flex gap-3">
+                            <button onclick="toggleHint()" class="px-4 py-3 rounded-2xl font-bold text-sm bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition-colors">
+                                <i class="fa-solid fa-lightbulb mr-1"></i> Gợi ý
+                            </button>
+                            <button id="btn-submit-input" onclick="checkInput()" class="flex-grow btn-game bg-sky-600 hover:bg-sky-700 text-white font-black py-3 px-6 rounded-2xl text-base">
+                                Kiểm Tra Đáp Án
+                            </button>
+                        </div>
+                        <div id="hint-box" class="hidden bg-amber-50 border border-amber-200 p-3 rounded-xl text-sm text-amber-900">
+                            <strong><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Gợi ý:</strong> ${q.hint}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Dạng 3: Điền khuyết từng bước giải (Fill Steps)
+            if (q.type === 'fill_steps') {
+                html += `<div class="space-y-3 bg-slate-50 p-5 rounded-2xl border border-slate-200">`;
+                q.steps.forEach((step, idx) => {
+                    html += `
+                        <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-3 rounded-xl border border-slate-200">
+                            <span class="font-bold text-slate-700 text-sm sm:text-base">${step.label}</span>
+                            <div class="flex items-center gap-2">
+                                <input type="number" id="step-input-${idx}" class="step-input w-24 text-center font-black text-lg text-sky-700 bg-sky-50 border-2 border-sky-300 rounded-xl py-1.5 px-2 focus:outline-none focus:border-sky-600" placeholder="?">
+                                <span class="font-bold text-slate-500 text-sm w-8">${step.unit}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += `
+                        <div class="pt-2 text-right">
+                            <button id="btn-submit-steps" onclick="checkFillSteps()" class="btn-game bg-sky-600 hover:bg-sky-700 text-white font-black py-3 px-8 rounded-2xl text-base">
+                                Kiểm Tra Tất Cả Bước
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Dạng 4: Tương tác vẽ hình chữ nhật trên lưới ô vuông (Grid Draw)
+            if (q.type === 'grid_draw') {
+                html += `
+                    <div class="flex flex-col items-center space-y-4">
+                        <div class="flex flex-wrap items-center justify-center gap-4 text-sm font-bold bg-slate-100 px-4 py-2 rounded-xl">
+                            <span>Chiều dài a: <strong id="grid-a" class="text-sky-600 text-base">0</strong> cm</span>
+                            <span>•</span>
+                            <span>Chiều rộng b: <strong id="grid-b" class="text-indigo-600 text-base">0</strong> cm</span>
+                            <span>•</span>
+                            <span>Chu vi P: <strong id="grid-p" class="text-emerald-600 text-base">0</strong> cm</span>
+                            <span>•</span>
+                            <span>Diện tích S: <strong id="grid-s" class="text-rose-600 text-base">0</strong> cm²</span>
+                        </div>
+
+                        <!-- Lưới 6 hàng x 9 cột -->
+                        <div id="interactive-grid" class="grid grid-cols-9 gap-1 bg-slate-300 p-2 rounded-xl border-2 border-slate-400 touch-none" onmouseleave="endGridDrag()">
+                            ${Array.from({ length: 54 }).map((_, i) => {
+                                const r = Math.floor(i / 9);
+                                const c = i % 9;
+                                return `<div data-r="${r}" data-c="${c}" 
+                                    onmousedown="startGridDrag(${r}, ${c})" 
+                                    onmouseenter="moveGridDrag(${r}, ${c})" 
+                                    onmouseup="endGridDrag()"
+                                    ontouchstart="handleGridTouchStart(event, ${r}, ${c})"
+                                    ontouchmove="handleGridTouchMove(event)"
+                                    ontouchend="endGridDrag()"
+                                    class="grid-cell w-7 h-7 sm:w-9 sm:h-9 bg-white rounded-xs border border-slate-200"></div>`;
+                            }).join('')}
+                        </div>
+
+                        <div class="flex gap-3">
+                            <button onclick="toggleHint()" class="px-4 py-2.5 rounded-xl font-bold text-sm bg-amber-50 text-amber-700 border border-amber-200">
+                                <i class="fa-solid fa-lightbulb mr-1"></i> Gợi ý
+                            </button>
+                            <button id="btn-submit-grid" onclick="checkGridDraw()" class="btn-game bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 px-6 rounded-xl">
+                                Xác Nhận Hình Đã Vẽ
+                            </button>
+                        </div>
+                        <div id="hint-box" class="hidden bg-amber-50 border border-amber-200 p-3 rounded-xl text-sm text-amber-900 max-w-lg text-center">
+                            ${q.hint}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Khu vực phản hồi Đúng/Sai & Giải thích chi tiết + Nút Câu tiếp theo
+            html += `
+                <div id="feedback-area" class="hidden mt-6 p-5 rounded-2xl border-2 transition-all">
+                    <div class="flex items-start gap-3">
+                        <div id="feedback-icon" class="w-10 h-10 rounded-full flex items-center justify-center text-white text-xl shrink-0"></div>
+                        <div class="flex-grow space-y-1">
+                            <h4 id="feedback-title" class="font-black text-lg"></h4>
+                            <p id="feedback-explain" class="text-sm whitespace-pre-line leading-relaxed"></p>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-right">
+                        <button onclick="nextQuestion()" class="btn-game bg-slate-800 hover:bg-slate-900 text-white font-black px-6 py-3 rounded-xl inline-flex items-center gap-2">
+                            <span>${currentIdx < questions.length - 1 ? 'Câu Tiếp Theo' : 'Xem Bảng Tổng Kết'}</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>`;
+
+            container.innerHTML = html;
+
+            // Reset biến lưới vẽ nếu là câu vẽ lưới
+            gridState = { dragging: false, startR: -1, startC: -1, endR: -1, endC: -1, a: 0, b: 0, p: 0, s: 0 };
+
+            // Tự động focus vào ô nhập liệu nếu có
+            const inputEl = document.getElementById('user-input-val');
+            if (inputEl) inputEl.focus();
+        }
+
+        function toggleHint() {
+            playSound('click');
+            const box = document.getElementById('hint-box');
+            if (box) box.classList.toggle('hidden');
+        }
+
+        /* =========================================================================
+           5. LOGIC XỬ LÝ TƯƠNG TÁC LƯỚI Ô VUÔNG (Kéo thả chuột & cảm ứng)
+           ========================================================================= */
+        let gridState = { dragging: false, startR: -1, startC: -1, endR: -1, endC: -1, a: 0, b: 0, p: 0, s: 0 };
+
+        function startGridDrag(r, c) {
+            if (isAnswered) return;
+            gridState.dragging = true;
+            gridState.startR = r;
+            gridState.startC = c;
+            gridState.endR = r;
+            gridState.endC = c;
+            updateGridVisuals();
+        }
+
+        function moveGridDrag(r, c) {
+            if (!gridState.dragging || isAnswered) return;
+            gridState.endR = r;
+            gridState.endC = c;
+            updateGridVisuals();
+        }
+
+        function endGridDrag() {
+            gridState.dragging = false;
+        }
+
+        // Hỗ trợ cảm ứng trên điện thoại/máy tính bảng
+        function handleGridTouchStart(e, r, c) {
+            e.preventDefault();
+            startGridDrag(r, c);
+        }
+
+        function handleGridTouchMove(e) {
+            e.preventDefault();
+            if (!gridState.dragging || isAnswered) return;
+            const touch = e.touches[0];
+            const target = document.elementFromPoint(touch.clientX, touch.clientY);
+            if (target && target.classList.contains('grid-cell')) {
+                const r = parseInt(target.getAttribute('data-r'));
+                const c = parseInt(target.getAttribute('data-c'));
+                moveGridDrag(r, c);
+            }
+        }
+
+        function updateGridVisuals() {
+            const minR = Math.min(gridState.startR, gridState.endR);
+            const maxR = Math.max(gridState.startR, gridState.endR);
+            const minC = Math.min(gridState.startC, gridState.endC);
+            const maxC = Math.max(gridState.startC, gridState.endC);
+
+            const cells = document.querySelectorAll('.grid-cell');
+            cells.forEach(cell => {
+                const r = parseInt(cell.getAttribute('data-r'));
+                const c = parseInt(cell.getAttribute('data-c'));
+                if (r >= minR && r <= maxR && c >= minC && c <= maxC) {
+                    cell.classList.add('selected');
+                } else {
+                    cell.classList.remove('selected');
+                }
+            });
+
+            const rows = maxR - minR + 1;
+            const cols = maxC - minC + 1;
+            const a = Math.max(rows, cols);
+            const b = Math.min(rows, cols);
+            const p = (a + b) * 2;
+            const s = a * b;
+
+            gridState.a = a;
+            gridState.b = b;
+            gridState.p = p;
+            gridState.s = s;
+            gridState.isRect = (cols > rows); // Chiều ngang dài hơn chiều dọc để rõ dáng hình chữ nhật nằm ngang
+
+            document.getElementById('grid-a').innerText = a;
+            document.getElementById('grid-b').innerText = b;
+            document.getElementById('grid-p').innerText = p;
+            document.getElementById('grid-s').innerText = s;
+        }
+
+        /* =========================================================================
+           6. KIỂM TRA ĐÁP ÁN CÁC DẠNG BÀI TẬP
+           ========================================================================= */
+        function checkMCQ(btnEl, selectedOpt) {
+            if (isAnswered) return;
+            isAnswered = true;
+            const q = questions[currentIdx];
+            const isCorrect = (selectedOpt === q.answer);
+
+            const allBtns = document.querySelectorAll('.mcq-btn');
+            allBtns.forEach(b => {
+                b.disabled = true;
+                if (b.innerText.includes(q.answer)) {
+                    b.classList.remove('bg-slate-50', 'border-slate-200');
+                    b.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                }
+            });
+
+            if (!isCorrect) {
+                btnEl.classList.remove('bg-slate-50', 'border-slate-200');
+                btnEl.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900', 'animate-shake');
+            } else {
+                btnEl.classList.add('animate-pop');
+            }
+
+            showFeedback(isCorrect, q.explanation);
+        }
+
+        function checkInput() {
+            if (isAnswered) return;
+            const inputEl = document.getElementById('user-input-val');
+            const val = parseFloat(inputEl.value);
+
+            if (isNaN(val)) {
+                inputEl.classList.add('animate-shake', 'border-rose-500');
+                setTimeout(() => inputEl.classList.remove('animate-shake', 'border-rose-500'), 400);
+                return;
+            }
+
+            isAnswered = true;
+            inputEl.disabled = true;
+            document.getElementById('btn-submit-input').disabled = true;
+
+            const q = questions[currentIdx];
+            const isCorrect = (val === q.answer);
+
+            if (isCorrect) {
+                inputEl.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900', 'animate-pop');
+            } else {
+                inputEl.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900', 'animate-shake');
+            }
+
+            showFeedback(isCorrect, q.explanation);
+        }
+
+        function checkFillSteps() {
+            if (isAnswered) return;
+            const q = questions[currentIdx];
+            let allFilled = true;
+            let allCorrect = true;
+
+            q.steps.forEach((step, idx) => {
+                const inp = document.getElementById(`step-input-${idx}`);
+                const val = parseFloat(inp.value);
+                if (isNaN(val)) allFilled = false;
+            });
+
+            if (!allFilled) {
+                document.getElementById('btn-submit-steps').classList.add('animate-shake');
+                setTimeout(() => document.getElementById('btn-submit-steps').classList.remove('animate-shake'), 400);
+                return;
+            }
+
+            isAnswered = true;
+            document.getElementById('btn-submit-steps').disabled = true;
+
+            q.steps.forEach((step, idx) => {
+                const inp = document.getElementById(`step-input-${idx}`);
+                inp.disabled = true;
+                const val = parseFloat(inp.value);
+                if (val === step.answer) {
+                    inp.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                } else {
+                    allCorrect = false;
+                    inp.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900');
+                }
+            });
+
+            showFeedback(allCorrect, q.explanation);
+        }
+
+        function checkGridDraw() {
+            if (isAnswered) return;
+            if (gridState.a === 0 || gridState.b === 0) {
+                document.getElementById('interactive-grid').classList.add('animate-shake');
+                setTimeout(() => document.getElementById('interactive-grid').classList.remove('animate-shake'), 400);
+                return;
+            }
+
+            isAnswered = true;
+            document.getElementById('btn-submit-grid').disabled = true;
+            const q = questions[currentIdx];
+
+            const valToCheck = (q.mode === 'P') ? gridState.p : gridState.s;
+            // Phải đúng giá trị yêu cầu và không phải hình vuông (a > b)
+            const isCorrect = (valToCheck === q.targetVal) && (gridState.a > gridState.b);
+
+            let customExplain = q.explanation;
+            if (!isCorrect && valToCheck === q.targetVal && gridState.a === gridState.b) {
+                customExplain = `Em đã vẽ hình vuông có cạnh ${gridState.a} cm. Đề bài yêu cầu hình chữ nhật có chiều dài a > chiều rộng b nhé! ` + q.explanation;
+            }
+
+            showFeedback(isCorrect, customExplain);
+        }
+
+        // Hiển thị thông báo kết quả & lưu lịch sử
+        function showFeedback(isCorrect, explanation) {
+            const fbArea = document.getElementById('feedback-area');
+            const fbIcon = document.getElementById('feedback-icon');
+            const fbTitle = document.getElementById('feedback-title');
+            const fbExplain = document.getElementById('feedback-explain');
+
+            fbArea.classList.remove('hidden');
+
+            if (isCorrect) {
+                playSound('correct');
+                score += 10;
+                document.getElementById('score-display').innerText = score;
+                fbArea.className = 'mt-6 p-5 rounded-2xl border-2 bg-emerald-50 border-emerald-300 text-emerald-900 animate-pop';
+                fbIcon.className = 'w-10 h-10 rounded-full flex items-center justify-center text-white text-xl shrink-0 bg-emerald-500';
+                fbIcon.innerHTML = '<i class="fa-solid fa-check"></i>';
+                fbTitle.innerText = 'Chính xác! +10 điểm';
+            } else {
+                playSound('wrong');
+                fbArea.className = 'mt-6 p-5 rounded-2xl border-2 bg-rose-50 border-rose-300 text-rose-900';
+                fbIcon.className = 'w-10 h-10 rounded-full flex items-center justify-center text-white text-xl shrink-0 bg-rose-500';
+                fbIcon.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                fbTitle.innerText = 'Chưa chính xác rồi! Xem lời giải nhé:';
+            }
+
+            fbExplain.innerText = explanation;
+
+            // Lưu lại lịch sử câu làm
+            userHistory.push({
+                index: currentIdx + 1,
+                level: questions[currentIdx].level,
+                isCorrect: isCorrect,
+                explain: explanation
+            });
+        }
+
+        function nextQuestion() {
+            playSound('click');
+            if (currentIdx < questions.length - 1) {
+                currentIdx++;
+                updateHeaderStats();
+                renderCurrentQuestion();
+            } else {
+                showFinalResults();
+            }
+        }
+
+        /* =========================================================================
+           7. BẢNG TỔNG KẾT & HIỆU ỨNG PHÁO HOA CHÚC MỪNG
+           ========================================================================= */
+        function showFinalResults() {
+            playSound('win');
+            document.getElementById('quiz-container').classList.add('hidden');
+            const resContainer = document.getElementById('result-container');
+            resContainer.classList.remove('hidden');
+
+            const correctCount = userHistory.filter(h => h.isCorrect).length;
+            document.getElementById('final-score').innerText = `${score} / ${questions.length * 10}`;
+            document.getElementById('final-correct').innerText = `${correctCount} / ${questions.length}`;
+
+            let title = '';
+            let subtitle = '';
+            let rank = '';
+
+            if (correctCount >= 18) {
+                title = 'Siêu Đẳng! Nhà Toán Học Nhí!';
+                subtitle = 'Em đã chinh phục xuất sắc 20 thử thách thực tế về Hình chữ nhật!';
+                rank = 'Bậc Thầy';
+                confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 } });
+            } else if (correctCount >= 14) {
+                title = 'Rất Tốt! Cố Gắng Thêm Chút Nữa!';
+                subtitle = 'Em đã nắm vững kiến thức và vận dụng tốt các công thức P và S vào thực tế.';
+                rank = 'Chuyên Gia';
+                confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+            } else {
+                title = 'Hoàn Thành 20 Thử Thách!';
+                subtitle = 'Hãy ôn lại phần Công thức và chơi lại với bộ số liệu mới để đạt điểm cao hơn nhé!';
+                rank = 'Tập Sự';
+            }
+
+            document.getElementById('result-title').innerText = title;
+            document.getElementById('result-subtitle').innerText = subtitle;
+            document.getElementById('final-rank').innerText = rank;
+
+            // Hiển thị chi tiết từng câu
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = userHistory.map(item => `
+                <div class="p-3 rounded-xl bg-white border ${item.isCorrect ? 'border-emerald-200' : 'border-rose-200'} flex items-start gap-3">
+                    <span class="w-6 h-6 rounded-full ${item.isCorrect ? 'bg-emerald-500' : 'bg-rose-500'} text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                        ${item.isCorrect ? '<i class="fa-solid fa-check"></i>' : '<i class="fa-solid fa-xmark"></i>'}
+                    </span>
+                    <div>
+                        <div class="font-bold text-slate-800">Câu ${item.index} <span class="text-xs font-normal text-slate-500">(${item.level})</span></div>
+                        <div class="text-xs text-slate-600 mt-0.5">${item.explain}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Khởi chạy phòng thí nghiệm khi tải trang
+        window.onload = function() {
+            updateLab();
+        };
+    </script>
+</body>
+</html>
