@@ -1,0 +1,2053 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nhân Số Thập Phân & Số Tự Nhiên - Đặt Tính & Tách Dấu Phẩy</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Font Google: Nunito -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tải Confetti hiệu ứng chúc mừng -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Tải Font Awesome cho biểu tượng -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 50%, #ddd6fe 100%);
+            min-height: 100vh;
+            user-select: none;
+        }
+
+        /* Hiệu ứng thẻ nổi */
+        .card-3d {
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 10px 25px -5px rgba(109, 40, 217, 0.15), 0 8px 10px -6px rgba(109, 40, 217, 0.1);
+        }
+        .card-3d:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(109, 40, 217, 0.25), 0 8px 10px -6px rgba(109, 40, 217, 0.15);
+        }
+
+        /* Nút bấm kiểu trò chơi */
+        .btn-game {
+            transition: all 0.15s ease;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+        }
+        .btn-game:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.15);
+        }
+
+        /* Hoạt ảnh lắc khi sai */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Hoạt ảnh nảy khi đúng */
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop {
+            animation: pop 0.3s ease-out;
+        }
+
+        /* Khe đặt dấu phẩy tương tác */
+        .comma-slot {
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .comma-slot:hover {
+            background-color: #fde68a;
+            transform: scale(1.15);
+        }
+        .comma-slot.active-comma {
+            background-color: #e11d48;
+            color: white;
+            transform: scale(1.15);
+            box-shadow: 0 4px 10px rgba(225, 29, 72, 0.35);
+        }
+
+        /* Ô đặt tính nhân dọc */
+        .calc-cell {
+            width: 34px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.35rem;
+            border-radius: 8px;
+        }
+        @media (min-width: 640px) {
+            .calc-cell {
+                width: 42px;
+                height: 48px;
+                font-size: 1.55rem;
+            }
+        }
+
+        .calc-input {
+            width: 34px;
+            height: 42px;
+            text-align: center;
+            font-weight: 900;
+            font-size: 1.3rem;
+            border-radius: 10px;
+            border: 2px solid #c4b5fd;
+            background-color: #f5f3ff;
+            color: #4c1d95;
+            outline: none;
+            transition: all 0.15s;
+        }
+        @media (min-width: 640px) {
+            .calc-input {
+                width: 42px;
+                height: 48px;
+                font-size: 1.5rem;
+            }
+        }
+        .calc-input:focus {
+            border-color: #7c3aed;
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.2);
+        }
+
+        /* Tùy chỉnh thanh cuộn */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col justify-between">
+
+    <!-- Thanh điều hướng trên cùng -->
+    <header class="bg-white/90 backdrop-blur-md sticky top-0 z-50 border-b border-violet-100 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('theory')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-violet-600 to-purple-600 flex items-center justify-center text-white font-black text-xl shadow-md">
+                    <i class="fa-solid fa-xmark"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg sm:text-xl text-violet-950 leading-tight">Phép Nhân Số Thập Phân & Số Tự Nhiên</h1>
+                    <p class="text-xs text-violet-700 font-semibold">Bí Kíp Đặt Tính Lề Phải & Đếm Tách Dấu Phẩy Ở Tích</p>
+                </div>
+            </div>
+
+            <!-- Bộ chuyển đổi chế độ -->
+            <nav class="flex bg-violet-100/80 p-1 rounded-xl">
+                <button id="tab-theory" onclick="switchTab('theory')" class="px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all bg-white text-violet-800 shadow-sm flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> <span class="hidden sm:inline">Bí Kíp</span> Đặt Tính
+                </button>
+                <button id="tab-practice" onclick="switchTab('practice')" class="px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all text-violet-800 hover:text-violet-950 flex items-center gap-2">
+                    <i class="fa-solid fa-gamepad"></i> 25 Thử Thách <span class="hidden sm:inline">Đặt Tính & Tính</span>
+                </button>
+            </nav>
+
+            <!-- Nút bật/tắt âm thanh -->
+            <button id="btn-sound" onclick="toggleSound()" class="w-9 h-9 rounded-full bg-violet-50 hover:bg-violet-100 text-violet-700 flex items-center justify-center transition-colors border border-violet-200" title="Bật/Tắt âm thanh">
+                <i id="icon-sound" class="fa-solid fa-volume-high"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Nội dung chính -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ==================== PHẦN 1: QUY TẮC ĐẶT TÍNH & PHÒNG THÍ NGHIỆM ==================== -->
+        <section id="section-theory" class="space-y-8 animate-fade-in">
+            
+            <!-- Banner giới thiệu -->
+            <div class="bg-gradient-to-r from-violet-600 to-purple-600 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+                <div class="relative z-10 max-w-2xl">
+                    <span class="inline-block px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-xs font-bold uppercase tracking-wider mb-3">
+                        <i class="fa-solid fa-star text-yellow-300 mr-1"></i> Điểm khác biệt quan trọng nhất
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-black mb-2">Phép Nhân Đặt Tính Khác Phép Cộng & Trừ Như Thế Nào?</h2>
+                    <p class="text-violet-50 text-sm sm:text-base leading-relaxed">
+                        Khi đặt tính <strong>Nhân số thập phân</strong>, ta <strong>KHÔNG cần đặt dấu phẩy thẳng cột</strong>! Thay vào đó, ta <strong>xếp các chữ số tận cùng bên phải thẳng cột</strong>, nhân như số tự nhiên, rồi <strong>đếm tổng số chữ số ở phần thập phân của cả hai thừa số</strong> để tách dấu phẩy ở tích từ phải sang trái!
+                    </p>
+                </div>
+                <!-- Hình minh họa đặt tính trang trí -->
+                <div class="hidden md:flex absolute right-10 top-1/2 -translate-y-1/2 flex-col items-end opacity-35 font-black text-3xl leading-snug">
+                    <div>2<span class="text-yellow-300">,</span>5</div>
+                    <div>× 1<span class="text-yellow-300">,</span>4</div>
+                    <div class="border-t-2 border-white pt-1">3<span class="text-yellow-300">,</span>50</div>
+                </div>
+            </div>
+
+            <!-- 1. BA DẠNG ĐẶT TÍNH NHÂN CẦN NHỚ -->
+            <div class="bg-white rounded-3xl p-6 shadow-md border border-violet-100">
+                <h3 class="text-lg font-extrabold text-slate-800 mb-4 flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-layer-group"></i></span>
+                    1. Hướng dẫn đặt tính chuẩn xác cho cả 3 dạng phép nhân
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <!-- Dạng 1: Số thập phân × Số tự nhiên -->
+                    <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 card-3d flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full text-xs font-black bg-sky-100 text-sky-800 mb-2">Dạng 1: STP × STN</span>
+                            <h4 class="font-extrabold text-slate-800 text-base mb-2">Số thập phân × Số tự nhiên</h4>
+                            <div class="bg-white p-3 rounded-xl border border-slate-200 font-mono text-xl font-black text-center my-2 leading-tight">
+                                <div class="inline-block text-right">
+                                    <div>1,3<span class="bg-amber-200 text-amber-900 px-1 rounded">6</span></div>
+                                    <div class="border-b-2 border-slate-800 pb-1"><span class="text-slate-400 mr-2">×</span>&nbsp;&nbsp;&nbsp;<span class="bg-amber-200 text-amber-900 px-1 rounded">4</span></div>
+                                    <div class="pt-1 text-sky-700">5<span class="text-rose-500">,</span>44</div>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-600 mt-2">
+                            • Đặt chữ số <strong>4</strong> thẳng cột với chữ số tận cùng bên phải (<strong>6</strong>).<br>
+                            • Phần thập phân có <strong>2 chữ số</strong> ⇒ Tách ở tích <strong>2 chữ số</strong> từ phải sang trái: <strong>5,44</strong>.
+                        </p>
+                    </div>
+
+                    <!-- Dạng 2: Số tự nhiên × Số thập phân -->
+                    <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 card-3d flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 mb-2">Dạng 2: STN × STP</span>
+                            <h4 class="font-extrabold text-slate-800 text-base mb-2">Số tự nhiên × Số thập phân</h4>
+                            <div class="bg-white p-3 rounded-xl border border-slate-200 font-mono text-lg sm:text-xl font-black text-center my-2 leading-snug">
+                                <div class="inline-block text-right">
+                                    <div>&nbsp;&nbsp;2<span class="bg-amber-200 text-amber-900 px-1 rounded">5</span></div>
+                                    <div class="border-b-2 border-slate-800 pb-1"><span class="text-slate-400 mr-2">×</span>&nbsp;1,<span class="bg-amber-200 text-amber-900 px-1 rounded">3</span></div>
+                                    <div class="pt-1 text-slate-600">&nbsp;&nbsp;75</div>
+                                    <div class="border-b-2 border-slate-800 pb-1 text-slate-600">&nbsp;25&nbsp;</div>
+                                    <div class="pt-1 text-emerald-700">32<span class="text-rose-500">,</span>5</div>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-600 mt-2">
+                            • Nhân lần lượt từng chữ số: <strong>25 × 3 = 75</strong> (tích riêng 1), <strong>25 × 1 = 25</strong> (tích riêng 2 viết lùi sang trái 1 cột).<br>
+                            • Cộng các tích riêng được <strong>325</strong>, tách <strong>1 chữ số</strong> ở phần thập phân: <strong>32,5</strong>.
+                        </p>
+                    </div>
+
+                    <!-- Dạng 3: Số thập phân × Số thập phân -->
+                    <div class="bg-violet-50/60 rounded-2xl p-4 border-2 border-violet-200 card-3d flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full text-xs font-black bg-violet-600 text-white mb-2">Dạng 3: STP × STP (Quan trọng!)</span>
+                            <h4 class="font-extrabold text-violet-950 text-base mb-2">Số thập phân × Số thập phân</h4>
+                            <div class="bg-white p-3 rounded-xl border border-violet-200 font-mono text-lg sm:text-xl font-black text-center my-2 leading-snug">
+                                <div class="inline-block text-right">
+                                    <div>&nbsp;2,<span class="text-rose-600">34</span></div>
+                                    <div class="border-b-2 border-slate-800 pb-1"><span class="text-slate-400 mr-2">×</span>&nbsp;1,<span class="text-rose-600">2</span></div>
+                                    <div class="pt-1 text-slate-600">&nbsp;&nbsp;468</div>
+                                    <div class="border-b-2 border-slate-800 pb-1 text-slate-600">&nbsp;234&nbsp;</div>
+                                    <div class="pt-1 text-violet-700">2<span class="text-rose-500">,</span>808</div>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-700 mt-2">
+                            • Tính đầy đủ <strong>2 tích riêng</strong> (tích riêng thứ hai lùi sang trái 1 cột) rồi cộng lại được <strong>2808</strong>.<br>
+                            • Phần thập phân có <strong>2 + 1 = 3 chữ số</strong> ⇒ Tách từ phải sang trái 3 chữ số: <strong>2,808</strong>!
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. PHÒNG THÍ NGHIỆM ĐẾM PHẦN THẬP PHÂN & TÁCH DẤU PHẨY Ở TÍCH -->
+            <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-violet-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                    <h3 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-lg bg-violet-100 text-violet-600 flex items-center justify-center"><i class="fa-solid fa-flask"></i></span>
+                        2. Phòng thí nghiệm: Đếm Chữ Số Phần Thập Phân & Tách Dấu Phẩy Ở Tích!
+                    </h3>
+                    <span class="text-xs font-extrabold px-3 py-1 bg-violet-100 text-violet-800 rounded-full">Tương tác trực quan</span>
+                </div>
+                <p class="text-sm text-slate-600 mb-4">
+                    Hãy chọn một phép nhân mẫu và tự tay <strong>nhấn vào khe giữa các chữ số của tích</strong> (từ phải sang trái) để đặt dấu phẩy cho đúng với tổng số chữ số ở phần thập phân của hai thừa số nhé!
+                </p>
+
+                <div class="bg-slate-50 rounded-2xl border-2 border-dashed border-slate-300 p-5 flex flex-col items-center space-y-5">
+                    <!-- Chọn ví dụ mẫu -->
+                    <div class="flex flex-wrap justify-center gap-2">
+                        <button onclick="setLabExample(0)" class="lab-ex-btn px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-violet-600 text-white shadow-xs">1) 2,34 × 1,2 (2 + 1 = 3 chữ số)</button>
+                        <button onclick="setLabExample(1)" class="lab-ex-btn px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-white text-slate-700 border border-slate-300 hover:border-violet-500">2) 0,25 × 0,3 (2 + 1 = 3 chữ số)</button>
+                        <button onclick="setLabExample(2)" class="lab-ex-btn px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-white text-slate-700 border border-slate-300 hover:border-violet-500">3) 14,5 × 6 (1 + 0 = 1 chữ số)</button>
+                        <button onclick="setLabExample(3)" class="lab-ex-btn px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-white text-slate-700 border border-slate-300 hover:border-violet-500">4) 15 × 0,24 (0 + 2 = 2 chữ số)</button>
+                    </div>
+
+                    <!-- Bảng hiển thị phân tích phần thập phân & chọn dấu phẩy ở tích -->
+                    <div id="lab-mult-stage" class="w-full max-w-2xl bg-white p-5 rounded-2xl border border-slate-200 shadow-inner space-y-4">
+                        <!-- Render bằng JS -->
+                    </div>
+
+                    <div id="lab-mult-feedback" class="text-sm font-bold px-4 py-3 rounded-xl border text-center max-w-xl">
+                        <!-- Phản hồi tương tác -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. SO SÁNH NHANH: ĐẶT TÍNH CỘNG/TRỪ VS ĐẶT TÍNH NHÂN -->
+            <div class="bg-white rounded-3xl p-6 shadow-md border-t-4 border-amber-500">
+                <h3 class="text-lg font-extrabold text-slate-800 mb-3 flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-scale-balanced"></i></span>
+                    3. So Sánh Nhanh Để Không Nhầm Lẫn Giữa Cộng/Trừ và Nhân!
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                    <div class="bg-sky-50/80 border border-sky-200 rounded-2xl p-4">
+                        <span class="inline-block px-2.5 py-0.5 bg-sky-600 text-white text-xs font-black rounded-full mb-2">PHÉP CỘNG & PHÉP TRỪ</span>
+                        <ul class="space-y-1.5 text-slate-700 text-xs sm:text-sm">
+                            <li>• <strong>Đặt tính:</strong> Các dấu phẩy phải <strong>thẳng cột với nhau</strong>.</li>
+                            <li>• <strong>Kết quả:</strong> Hạ dấu phẩy thẳng cột từ trên xuống dưới.</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-violet-50/80 border border-violet-200 rounded-2xl p-4">
+                        <span class="inline-block px-2.5 py-0.5 bg-violet-600 text-white text-xs font-black rounded-full mb-2">PHÉP NHÂN</span>
+                        <ul class="space-y-1.5 text-slate-700 text-xs sm:text-sm">
+                            <li>• <strong>Đặt tính:</strong> Xếp các chữ số <strong>thẳng lề bên phải</strong> (không cần thẳng dấu phẩy).</li>
+                            <li>• <strong>Kết quả:</strong> Đếm <strong>tổng số chữ số ở phần thập phân của cả hai thừa số</strong> rồi tách ở tích từ phải sang trái!</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nút bắt đầu luyện tập -->
+            <div class="text-center pt-4">
+                <button onclick="startNewGame()" class="btn-game bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white font-black text-lg px-8 py-4 rounded-2xl inline-flex items-center gap-3 shadow-lg">
+                    <span>Sẵn Sàng! Chinh Phục 25 Thử Thách Đặt Tính Nhân</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== PHẦN 2: LUYỆN TẬP TƯƠNG TÁC (25 CÂU HỎI) ==================== -->
+        <section id="section-practice" class="hidden space-y-6">
+            
+            <!-- Thanh trạng thái trò chơi -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-violet-100 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <span id="badge-level" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-violet-100 text-violet-800">
+                        Cấp độ 1: Đếm tách dấu phẩy
+                    </span>
+                    <span class="text-sm font-bold text-slate-500">
+                        Câu <span id="q-current" class="text-slate-800 font-black">1</span> / <span id="q-total">25</span>
+                    </span>
+                </div>
+
+                <!-- Thanh tiến trình -->
+                <div class="flex-grow max-w-xs bg-slate-100 h-3 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="bg-gradient-to-r from-violet-500 to-purple-500 h-full transition-all duration-500 rounded-full" style="width: 4%"></div>
+                </div>
+
+                <!-- Điểm số & Nút tạo đề mới -->
+                <div class="flex items-center gap-3">
+                    <div class="bg-amber-50 border border-amber-200 px-3 py-1 rounded-xl flex items-center gap-1.5">
+                        <i class="fa-solid fa-star text-amber-500"></i>
+                        <span id="score-display" class="font-black text-amber-700">0</span>
+                    </div>
+                    <button onclick="confirmRestart()" class="text-xs font-bold text-slate-500 hover:text-violet-700 bg-slate-100 hover:bg-violet-50 px-3 py-1.5 rounded-xl transition-colors flex items-center gap-1" title="Tạo bộ đề mới với số liệu khác">
+                        <i class="fa-solid fa-rotate"></i> Đề mới
+                    </button>
+                </div>
+            </div>
+
+            <!-- Khu vực hiển thị câu hỏi chính -->
+            <div id="quiz-container" class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-violet-100 relative overflow-hidden">
+                <!-- Nội dung câu hỏi sẽ được render động bằng JavaScript -->
+            </div>
+
+            <!-- Khu vực Bảng Tổng Kết Kết Quả (Ẩn cho đến khi hoàn thành) -->
+            <div id="result-container" class="hidden bg-white rounded-3xl p-6 sm:p-10 shadow-xl border border-violet-100 text-center space-y-6">
+                <div class="w-24 h-24 mx-auto rounded-full bg-gradient-to-tr from-amber-400 to-yellow-500 text-white flex items-center justify-center text-5xl shadow-lg animate-bounce">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <div>
+                    <h2 id="result-title" class="text-2xl sm:text-3xl font-black text-slate-800">Chúc Mừng Hoàn Thành!</h2>
+                    <p id="result-subtitle" class="text-slate-500 mt-1">Em đã hoàn thành xuất sắc 25 thử thách Đặt tính và Tính nhân số thập phân!</p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-4 max-w-md mx-auto">
+                    <div class="bg-violet-50 p-4 rounded-2xl border border-violet-100">
+                        <div class="text-xs font-bold text-violet-700 uppercase">Tổng điểm</div>
+                        <div id="final-score" class="text-2xl font-black text-violet-950 mt-1">250/250</div>
+                    </div>
+                    <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-100">
+                        <div class="text-xs font-bold text-emerald-600 uppercase">Số câu đúng</div>
+                        <div id="final-correct" class="text-2xl font-black text-emerald-900 mt-1">25/25</div>
+                    </div>
+                    <div class="bg-amber-50 p-4 rounded-2xl border border-amber-100">
+                        <div class="text-xs font-bold text-amber-600 uppercase">Danh hiệu</div>
+                        <div id="final-rank" class="text-base font-black text-amber-700 mt-2">Bậc Thầy Phép Nhân</div>
+                    </div>
+                </div>
+
+                <!-- Xem lại chi tiết từng câu -->
+                <div class="text-left max-w-2xl mx-auto bg-slate-50 rounded-2xl p-4 border border-slate-200 max-h-72 overflow-y-auto space-y-2" id="review-list">
+                    <!-- Danh sách xem lại -->
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-4 pt-2">
+                    <button onclick="switchTab('theory')" class="btn-game bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-6 py-3 rounded-2xl">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-2"></i> Xem Lại Bí Kíp Đặt Tính
+                    </button>
+                    <button onclick="startNewGame()" class="btn-game bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white font-black px-8 py-3 rounded-2xl shadow-md">
+                        <i class="fa-solid fa-rotate-right mr-2"></i> Chơi Lại Với Số Liệu Mới
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Hộp thoại xác nhận làm lại -->
+    <div id="modal-restart" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl text-center space-y-4 animate-pop">
+            <div class="w-14 h-14 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mx-auto">
+                <i class="fa-solid fa-rotate"></i>
+            </div>
+            <h3 class="font-black text-xl text-slate-800">Tạo Bộ Đề Mới?</h3>
+            <p class="text-sm text-slate-600">Toàn bộ các con số trong 25 bài tập đặt tính nhân và giải toán sẽ được thay đổi ngẫu nhiên hoàn toàn mới và điểm số hiện tại sẽ đặt lại từ đầu.</p>
+            <div class="flex gap-3 pt-2">
+                <button onclick="closeRestartModal()" class="flex-1 py-2.5 rounded-xl font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Hủy</button>
+                <button onclick="closeRestartModal(); startNewGame();" class="flex-1 py-2.5 rounded-xl font-black bg-violet-600 text-white hover:bg-violet-700">Đồng Ý</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chân trang -->
+    <footer class="text-center py-4 text-xs text-violet-950/60 font-semibold">
+        Ứng dụng Học Toán Tiểu Học Tương Tác • Chủ đề: Nhân Số Thập Phân & Số Tự Nhiên (Đặt Tính & Tính)
+    </footer>
+
+    <!-- ==================== MÃ JAVASCRIPT ĐIỀU KHIỂN TOÀN BỘ ỨNG DỤNG ==================== -->
+    <script>
+        /* =========================================================================
+           1. HỆ THỐNG ÂM THANH TỔNG HỢP (WEB AUDIO API)
+           ========================================================================= */
+        let soundEnabled = true;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                    osc.start(now);
+                    osc.stop(now + 0.4);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(150, now + 0.25);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'click') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(600, now);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                    osc.start(now);
+                    osc.stop(now + 0.06);
+                } else if (type === 'win') {
+                    osc.type = 'sine';
+                    [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+                    });
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+                    osc.start(now);
+                    osc.stop(now + 0.6);
+                }
+            } catch (e) {
+                console.warn("Audio error:", e);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('icon-sound');
+            if (soundEnabled) {
+                icon.className = 'fa-solid fa-volume-high';
+                playSound('click');
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-slate-400';
+            }
+        }
+
+        function formatVN(num) {
+            const clean = Math.round(num * 1000000) / 1000000;
+            return clean.toFixed(6).replace(/\.?0+$/, '').replace('.', ',');
+        }
+
+        function parseDecimalVN(str) {
+            if (!str) return NaN;
+            const cleaned = str.toString().trim().replace(/\s+/g, '').replace(',', '.');
+            return parseFloat(cleaned);
+        }
+
+        /* =========================================================================
+           2. ĐIỀU HƯỚNG TAB & PHÒNG THÍ NGHIỆM ĐẾM PHẦN THẬP PHÂN TÁCH DẤU PHẨY
+           ========================================================================= */
+        function switchTab(tabName) {
+            playSound('click');
+            const secTheory = document.getElementById('section-theory');
+            const secPractice = document.getElementById('section-practice');
+            const btnTheory = document.getElementById('tab-theory');
+            const btnPractice = document.getElementById('tab-practice');
+
+            if (tabName === 'theory') {
+                secTheory.classList.remove('hidden');
+                secPractice.classList.add('hidden');
+                btnTheory.className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all bg-white text-violet-800 shadow-sm flex items-center gap-2';
+                btnPractice.className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all text-violet-800 hover:text-violet-950 flex items-center gap-2';
+            } else {
+                secTheory.classList.add('hidden');
+                secPractice.classList.remove('hidden');
+                btnPractice.className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all bg-white text-violet-800 shadow-sm flex items-center gap-2';
+                btnTheory.className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all text-violet-800 hover:text-violet-950 flex items-center gap-2';
+                if (questions.length === 0) startNewGame();
+            }
+        }
+
+        const labExamples = [
+            {
+                f1: '2,34', f1DecCount: 2, f1Highlight: '2,<span class="text-rose-600 underline decoration-2">34</span>',
+                f2: '1,2', f2DecCount: 1, f2Highlight: '1,<span class="text-rose-600 underline decoration-2">2</span>',
+                rawDigits: ['2', '8', '0', '8'],
+                correctCommaSlot: 1, // 2,808 (tách 3 chữ số từ phải sang trái -> sau chữ số đầu tiên)
+                finalStr: '2,808',
+                explain: 'Thừa số thứ nhất có <strong>2 chữ số</strong> ở phần thập phân, thừa số thứ hai có <strong>1 chữ số</strong> ⇒ Tổng cộng <strong>2 + 1 = 3 chữ số</strong>. Đếm từ phải sang trái 3 chữ số ta đặt dấu phẩy được <strong>2,808</strong>!'
+            },
+            {
+                f1: '0,25', f1DecCount: 2, f1Highlight: '0,<span class="text-rose-600 underline decoration-2">25</span>',
+                f2: '0,3', f2DecCount: 1, f2Highlight: '0,<span class="text-rose-600 underline decoration-2">3</span>',
+                rawDigits: ['0', '0', '7', '5'],
+                correctCommaSlot: 1, // 0,075 (tách 3 chữ số từ phải sang trái)
+                finalStr: '0,075',
+                explain: 'Tổng cộng phần thập phân có <strong>2 + 1 = 3 chữ số</strong>. Vì 25 × 3 = 75 chỉ có 2 chữ số nên ta phải <strong>viết thêm chữ số 0 vào bên trái</strong> để tách đủ 3 chữ số: <strong>0,075</strong>!'
+            },
+            {
+                f1: '14,5', f1DecCount: 1, f1Highlight: '14,<span class="text-rose-600 underline decoration-2">5</span>',
+                f2: '6', f2DecCount: 0, f2Highlight: '6 <span class="text-xs text-slate-400">(0 chữ số TP)</span>',
+                rawDigits: ['8', '7', '0'],
+                correctCommaSlot: 2, // 87,0 = 87 (tách 1 chữ số từ phải sang trái)
+                finalStr: '87,0 = 87',
+                explain: 'Chỉ có thừa số 14,5 có <strong>1 chữ số</strong> ở phần thập phân (số tự nhiên 6 có 0 chữ số thập phân) ⇒ Tách từ phải sang trái 1 chữ số ta được <strong>87,0 = 87</strong>!'
+            },
+            {
+                f1: '15', f1DecCount: 0, f1Highlight: '15 <span class="text-xs text-slate-400">(0 chữ số TP)</span>',
+                f2: '0,24', f2DecCount: 2, f2Highlight: '0,<span class="text-rose-600 underline decoration-2">24</span>',
+                rawDigits: ['3', '6', '0'],
+                correctCommaSlot: 1, // 3,60 = 3,6 (tách 2 chữ số từ phải sang trái)
+                finalStr: '3,60 = 3,6',
+                explain: 'Thừa số 0,24 có <strong>2 chữ số</strong> ở phần thập phân ⇒ Đếm từ phải sang trái 2 chữ số ta đặt dấu phẩy được <strong>3,60 = 3,6</strong>!'
+            }
+        ];
+
+        let activeLabEx = 0;
+        let labChosenSlot = -1;
+
+        function setLabExample(idx) {
+            playSound('click');
+            activeLabEx = idx;
+            labChosenSlot = -1;
+            document.querySelectorAll('.lab-ex-btn').forEach((btn, i) => {
+                if (i === idx) {
+                    btn.className = 'lab-ex-btn px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-violet-600 text-white shadow-xs';
+                } else {
+                    btn.className = 'lab-ex-btn px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-white text-slate-700 border border-slate-300 hover:border-violet-500';
+                }
+            });
+            renderMultLab();
+        }
+
+        function clickLabCommaSlot(slotIdx) {
+            playSound('click');
+            labChosenSlot = slotIdx;
+            renderMultLab();
+        }
+
+        function renderMultLab() {
+            const ex = labExamples[activeLabEx];
+            const stage = document.getElementById('lab-mult-stage');
+            const feedback = document.getElementById('lab-mult-feedback');
+            const totalDec = ex.f1DecCount + ex.f2DecCount;
+
+            let digitsRow = '';
+            ex.rawDigits.forEach((d, idx) => {
+                const isDecimalDigit = (labChosenSlot !== -1 && idx >= labChosenSlot);
+                digitsRow += `
+                    <div class="w-11 h-13 sm:w-12 sm:h-14 rounded-xl flex items-center justify-center text-2xl sm:text-3xl font-black border-2 transition-all
+                        ${isDecimalDigit ? 'bg-rose-50 border-rose-300 text-rose-700' : 'bg-violet-50 border-violet-300 text-violet-950'}">
+                        ${d}
+                    </div>
+                `;
+                if (idx < ex.rawDigits.length - 1) {
+                    const sIdx = idx + 1;
+                    const isPicked = (labChosenSlot === sIdx);
+                    digitsRow += `
+                        <button onclick="clickLabCommaSlot(${sIdx})" class="comma-slot w-8 h-13 sm:h-14 rounded-xl border-2 border-dashed flex items-center justify-center text-2xl font-black
+                            ${isPicked ? 'active-comma border-rose-600' : 'border-amber-400 bg-amber-50 text-amber-500'}">
+                            ${isPicked ? ',' : '?'}
+                        </button>
+                    `;
+                }
+            });
+
+            stage.innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center text-sm">
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <div class="text-xs text-slate-500 font-bold">Thừa số 1</div>
+                        <div class="text-xl font-black text-slate-800 mt-0.5">${ex.f1Highlight}</div>
+                        <div class="text-xs font-extrabold text-rose-600 mt-1">${ex.f1DecCount} chữ số phần thập phân</div>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <div class="text-xs text-slate-500 font-bold">Thừa số 2</div>
+                        <div class="text-xl font-black text-slate-800 mt-0.5">${ex.f2Highlight}</div>
+                        <div class="text-xs font-extrabold text-rose-600 mt-1">${ex.f2DecCount} chữ số phần thập phân</div>
+                    </div>
+                    <div class="bg-violet-50 p-3 rounded-xl border border-violet-200">
+                        <div class="text-xs text-violet-700 font-bold">Tổng số chữ số tách ở tích</div>
+                        <div class="text-xl font-black text-violet-900 mt-0.5">${ex.f1DecCount} + ${ex.f2DecCount} = ${totalDec} chữ số</div>
+                        <div class="text-xs font-extrabold text-violet-600 mt-1">Đếm từ phải sang trái!</div>
+                    </div>
+                </div>
+
+                <div class="pt-2 text-center">
+                    <div class="text-xs font-extrabold text-slate-500 mb-2">Nhấn chọn khe đặt dấu phẩy để tách <strong>${totalDec} chữ số</strong> ở phần thập phân của tích:</div>
+                    <div class="flex items-center justify-center gap-1.5">
+                        ${digitsRow}
+                    </div>
+                </div>
+            `;
+
+            if (labChosenSlot === -1) {
+                feedback.className = 'text-sm font-bold px-4 py-3 rounded-xl border bg-amber-50 border-amber-300 text-amber-900 text-center max-w-xl';
+                feedback.innerHTML = `<i class="fa-solid fa-hand-pointer text-amber-600 mr-1"></i> Hãy đếm từ phải sang trái <strong>${totalDec} chữ số</strong> và nhấn vào ô <strong>?</strong> để đặt dấu phẩy nhé!`;
+            } else if (labChosenSlot === ex.correctCommaSlot) {
+                feedback.className = 'text-sm font-bold px-4 py-3 rounded-xl border bg-emerald-50 border-emerald-300 text-emerald-900 text-center max-w-xl animate-pop';
+                feedback.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Tuyệt vời! ${ex.explain}`;
+            } else {
+                const countedFromRight = ex.rawDigits.length - labChosenSlot;
+                feedback.className = 'text-sm font-bold px-4 py-3 rounded-xl border bg-rose-50 border-rose-300 text-rose-900 text-center max-w-xl animate-shake';
+                feedback.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-600 mr-1"></i> Vị trí đó tách ${countedFromRight} chữ số ở phần thập phân mất rồi! Hãy đếm từ phải sang trái đúng <strong>${totalDec} chữ số</strong> nhé!`;
+            }
+        }
+
+        /* =========================================================================
+           3. NGÂN HÀNG 25 CÂU HỎI ĐA DẠNG (STP × STN; STN × STP; STP × STP)
+           ========================================================================= */
+        let questions = [];
+        let currentIdx = 0;
+        let score = 0;
+        let userHistory = [];
+        let isAnswered = false;
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function generateQuestionBank() {
+            const qList = [];
+
+            // =========================================================================
+            // CẤP ĐỘ 1: NHẬN BIẾT ĐẶT TÍNH & ĐẾM TÁCH DẤU PHẨY (CÂU 1 -> CÂU 6)
+            // =========================================================================
+
+            // --- CÂU 1: TRẮC NGHIỆM QUY TẮC ĐẶT TÍNH VÀ TÁCH DẤU PHẨY Ở TÍCH ---
+            {
+                qList.push({
+                    type: 'mcq',
+                    level: 'Cấp độ 1: Ghi nhớ quy tắc',
+                    levelColor: 'bg-violet-100 text-violet-800',
+                    title: "Khi thực hiện phép nhân <strong>hai số thập phân</strong>, sau khi nhân như nhân các số tự nhiên, ta đặt dấu phẩy ở tích như thế nào?",
+                    options: shuffle([
+                        "Đếm xem trong phần thập phân của cả hai thừa số có bao nhiêu chữ số rồi dùng dấu phẩy tách ở tích ra bấy nhiêu chữ số kể từ phải sang trái",
+                        "Đặt dấu phẩy ở tích thẳng cột với dấu phẩy của thừa số thứ nhất",
+                        "Chỉ đếm số chữ số phần thập phân của thừa số thứ hai để tách ở tích",
+                        "Luôn tách ở tích 2 chữ số kể từ phải sang trái"
+                    ]),
+                    answer: "Đếm xem trong phần thập phân của cả hai thừa số có bao nhiêu chữ số rồi dùng dấu phẩy tách ở tích ra bấy nhiêu chữ số kể từ phải sang trái",
+                    explanation: "Ta đếm tổng số chữ số ở phần thập phân của CẢ HAI thừa số rồi dùng dấu phẩy tách ở tích ra bấy nhiêu chữ số kể từ phải sang trái."
+                });
+            }
+
+            // --- CÂU 2: TƯƠNG TÁC ĐẶT DẤU PHẨY CHO TÍCH (STP × STN) ---
+            {
+                const a = randInt(2, 4);
+                const b = randInt(1, 4);
+                const c = randInt(2, 8);
+                const d = randInt(3, 5);
+                const rawInt = parseInt(`${a}${b}${c}`) * d;
+                const digits = rawInt.toString().split('');
+                const correctSlot = digits.length - 2;
+
+                qList.push({
+                    type: 'place_comma',
+                    level: 'Cấp độ 1: Tách dấu phẩy ở tích',
+                    levelColor: 'bg-violet-100 text-violet-800',
+                    title: `Biết <strong>${a}${b}${c} × ${d} = ${rawInt}</strong>. Em hãy <strong>nhấn chọn ô vuông</strong> để đặt dấu phẩy vào đúng vị trí cho kết quả của phép nhân:<br><span class="text-2xl font-black text-violet-700">${a},${b}${c} × ${d}</span>`,
+                    digits: digits,
+                    correctSlot: correctSlot,
+                    hint: `Thừa số ${a},${b}${c} có 2 chữ số ở phần thập phân (số tự nhiên ${d} có 0 chữ số thập phân) ⇒ Đếm từ phải sang trái 2 chữ số để đặt dấu phẩy!`,
+                    explanation: `Phần thập phân của ${a},${b}${c} có 2 chữ số nên ta tách ở tích 2 chữ số từ phải sang trái: ${a},${b}${c} × ${d} = ${formatVN(rawInt / 100)}.`
+                });
+            }
+
+            // --- CÂU 3: TƯƠNG TÁC ĐẶT DẤU PHẨY CHO TÍCH (STP × STP: 2 chữ số + 1 chữ số = 3 chữ số) ---
+            {
+                const a = randInt(2, 4);
+                const b = randInt(1, 5);
+                const c = randInt(1, 7);
+                const d = randInt(1, 2);
+                const e = randInt(3, 7);
+                const rawInt = parseInt(`${a}${b}${c}`) * parseInt(`${d}${e}`);
+                const digits = rawInt.toString().split('');
+                const correctSlot = digits.length - 3;
+
+                qList.push({
+                    type: 'place_comma',
+                    level: 'Cấp độ 1: Tách dấu phẩy ở tích',
+                    levelColor: 'bg-violet-100 text-violet-800',
+                    title: `Biết <strong>${a}${b}${c} × ${d}${e} = ${rawInt}</strong>. Em hãy <strong>nhấn chọn ô vuông</strong> để đặt dấu phẩy vào đúng vị trí cho kết quả của phép nhân:<br><span class="text-2xl font-black text-violet-700">${a},${b}${c} × ${d},${e}</span>`,
+                    digits: digits,
+                    correctSlot: correctSlot,
+                    hint: `Thừa số ${a},${b}${c} có 2 chữ số thập phân, thừa số ${d},${e} có 1 chữ số thập phân ⇒ Tổng cộng 2 + 1 = 3 chữ số! Đếm từ phải sang trái 3 chữ số nhé.`,
+                    explanation: `Tổng số chữ số phần thập phân của cả hai thừa số là 2 + 1 = 3 chữ số. Tách từ phải sang trái 3 chữ số ta được ${formatVN(rawInt / 1000)}.`
+                });
+            }
+
+            // --- CÂU 4: TƯƠNG TÁC CHỌN CÁCH ĐẶT TÍNH ĐÚNG (STP × STN - Xếp thẳng lề phải) ---
+            {
+                const a = randInt(12, 24);
+                const d = randInt(2, 7);
+                const nat = randInt(3, 6);
+                const prod = formatVN(Math.round(parseFloat(`${a}.${d}`) * nat * 10) / 10);
+
+                const options = shuffle([
+                    {
+                        id: 'opt_right',
+                        top: `${a},${d}`,
+                        bot: `&nbsp;&nbsp;${nat}`,
+                        res: `${prod}`,
+                        isCorrect: true
+                    },
+                    {
+                        id: 'opt_wrong1',
+                        top: `${a},${d}`,
+                        bot: `&nbsp;${nat}&nbsp;`,
+                        res: `...`,
+                        isCorrect: false
+                    },
+                    {
+                        id: 'opt_wrong2',
+                        top: `${a},${d}`,
+                        bot: `${nat}&nbsp;&nbsp;`,
+                        res: `...`,
+                        isCorrect: false
+                    }
+                ]);
+
+                qList.push({
+                    type: 'choose_alignment',
+                    level: 'Cấp độ 1: Nhận biết đặt tính đúng',
+                    levelColor: 'bg-violet-100 text-violet-800',
+                    title: `Em hãy <strong>nhấn chọn</strong> khung đặt tính nào dưới đây là <strong>ĐÚNG</strong> cho phép nhân: <strong>${a},${d} × ${nat}</strong>?`,
+                    cards: options,
+                    explanation: `Khác với phép cộng/trừ, khi đặt tính nhân ta xếp chữ số ${nat} thẳng cột với chữ số tận cùng bên phải (${d}), sau đó nhân và tách 1 chữ số thập phân ở tích: ${prod}.`
+                });
+            }
+
+            // --- CÂU 5: TÍNH NHẨM NHÂN SỐ THẬP PHÂN VỚI SỐ TỰ NHIÊN 1 CHỮ SỐ ---
+            {
+                const intP = randInt(2, 9);
+                const decP = randInt(1, 8);
+                const nat = randInt(2, 5);
+                const ans = Math.round(parseFloat(`${intP}.${decP}`) * nat * 10) / 10;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 1: Khởi động tính toán',
+                    levelColor: 'bg-violet-100 text-violet-800',
+                    title: `Đặt tính rồi tính:<br><span class="text-2xl font-black text-violet-700">${intP},${decP} × ${nat} = ?</span>`,
+                    unit: '',
+                    answer: ans,
+                    hint: `Nhân ${intP}${decP} × ${nat} = ${parseInt(`${intP}${decP}`) * nat}, sau đó dùng dấu phẩy tách 1 chữ số ở tích từ phải sang trái!`,
+                    explanation: `Ta có ${intP}${decP} × ${nat} = ${parseInt(`${intP}${decP}`) * nat}. Tách 1 chữ số thập phân ở tích ta được ${formatVN(ans)}.`
+                });
+            }
+
+            // --- CÂU 6: TÍNH NHẨM NHÂN SỐ TỰ NHIÊN VỚI SỐ THẬP PHÂN ---
+            {
+                const nat = randInt(12, 25);
+                const dec = parseFloat(`0.${randInt(2, 8)}`);
+                const ans = Math.round(nat * dec * 10) / 10;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 1: Khởi động tính toán',
+                    levelColor: 'bg-violet-100 text-violet-800',
+                    title: `Đặt tính rồi tính:<br><span class="text-2xl font-black text-violet-700">${nat} × ${formatVN(dec)} = ?</span>`,
+                    unit: '',
+                    answer: ans,
+                    hint: `Nhân ${nat} × ${Math.round(dec * 10)} = ${nat * Math.round(dec * 10)}, rồi tách 1 chữ số thập phân ở tích!`,
+                    explanation: `${nat} × ${formatVN(dec)} = ${formatVN(ans)}.`
+                });
+            }
+
+            // =========================================================================
+            // CẤP ĐỘ 2: THỰC HÀNH ĐẶT TÍNH DỌC & TÍNH TOÁN THÔNG HIỂU (CÂU 7 -> CÂU 12)
+            // =========================================================================
+
+            // --- CÂU 7: BẢNG ĐẶT TÍNH NHÂN DỌC (STP × STN 1 chữ số) ---
+            {
+                const a = randInt(12, 28);
+                const dec = randInt(15, 45);
+                const f1 = parseFloat(`${a}.${dec}`); // 2 chữ số thập phân
+                const f2 = randInt(3, 6);
+                const prod = Math.round(f1 * f2 * 100) / 100;
+
+                qList.push({
+                    type: 'vertical_mult',
+                    level: 'Cấp độ 2: Thực hành đặt tính dọc',
+                    levelColor: 'bg-indigo-100 text-indigo-800',
+                    title: `Em hãy <strong>đặt tính rồi tính</strong> bằng cách điền từng chữ số (và dấu phẩy) vào hàng tích bên dưới:<br><span class="text-xl font-black text-indigo-700">${formatVN(f1)} × ${f2}</span>`,
+                    topStr: formatVN(f1),
+                    botStr: `${f2}`,
+                    ansStr: formatVN(prod),
+                    hint: `Nhân từ phải sang trái như nhân số tự nhiên, sau đó đếm từ phải sang trái 2 chữ số để đặt dấu phẩy!`,
+                    explanation: `Đặt tính thẳng lề phải: ${formatVN(f1)} × ${f2} = ${formatVN(prod)}.`
+                });
+            }
+
+            // --- CÂU 8: BẢNG ĐẶT TÍNH NHÂN DỌC (STN × STP - Có 2 tích riêng!) ---
+            {
+                const f1 = randInt(16, 34);
+                const f2Int = randInt(1, 3);
+                const f2Dec = randInt(2, 6);
+                const f2 = parseFloat(`${f2Int}.${f2Dec}`); // 1 chữ số thập phân
+                const prod = Math.round(f1 * f2 * 10) / 10;
+
+                qList.push({
+                    type: 'vertical_mult',
+                    level: 'Cấp độ 2: Thực hành đặt tính dọc',
+                    levelColor: 'bg-indigo-100 text-indigo-800',
+                    title: `Hãy thực hiện phép nhân <strong>Số tự nhiên × Số thập phân</strong> đầy đủ các <strong>tích riêng</strong> (tích riêng thứ hai lùi sang trái 1 cột) rồi cộng lại:<br><span class="text-xl font-black text-indigo-700">${f1} × ${formatVN(f2)}</span>`,
+                    topStr: `${f1}`,
+                    botStr: formatVN(f2),
+                    ansStr: formatVN(prod),
+                    hint: `Tích riêng 1 = ${f1} × ${f2Dec} = ${f1 * f2Dec}; Tích riêng 2 = ${f1} × ${f2Int} = ${f1 * f2Int} (viết lùi sang trái 1 cột). Cộng lại rồi tách 1 chữ số thập phân!`,
+                    explanation: `• Tích riêng 1: ${f1} × ${f2Dec} = ${f1 * f2Dec}.\n• Tích riêng 2: ${f1} × ${f2Int} = ${f1 * f2Int} (viết lùi sang trái 1 cột).\n• Cộng hai tích riêng và tách 1 chữ số thập phân ta được ${formatVN(prod)}.`
+                });
+            }
+
+            // --- CÂU 9: BẢNG ĐẶT TÍNH NHÂN DỌC (STP × STP - Có 2 tích riêng!) ---
+            {
+                const f1 = parseFloat(`${randInt(2, 5)}.${randInt(2, 6)}`); // 1 chữ số thập phân
+                const f2Int = randInt(1, 3);
+                const f2Dec = randInt(2, 5);
+                const f2 = parseFloat(`${f2Int}.${f2Dec}`); // 1 chữ số thập phân -> tích có 2 chữ số thập phân
+                const prod = Math.round(f1 * f2 * 100) / 100;
+                const f1Raw = Math.round(f1 * 10);
+
+                qList.push({
+                    type: 'vertical_mult',
+                    level: 'Cấp độ 2: Thực hành đặt tính dọc',
+                    levelColor: 'bg-indigo-100 text-indigo-800',
+                    title: `Hãy viết đầy đủ <strong>2 tích riêng</strong> rồi cộng lại và tách <strong>2 chữ số</strong> ở phần thập phân của tích:<br><span class="text-xl font-black text-indigo-700">${formatVN(f1)} × ${formatVN(f2)}</span>`,
+                    topStr: formatVN(f1),
+                    botStr: formatVN(f2),
+                    ansStr: formatVN(prod),
+                    hint: `Tích riêng 1 = ${f1Raw} × ${f2Dec} = ${f1Raw * f2Dec}; Tích riêng 2 = ${f1Raw} × ${f2Int} = ${f1Raw * f2Int} (viết lùi sang trái 1 cột). Cộng lại rồi tách 2 chữ số thập phân!`,
+                    explanation: `• Tích riêng 1: ${f1Raw} × ${f2Dec} = ${f1Raw * f2Dec}.\n• Tích riêng 2: ${f1Raw} × ${f2Int} = ${f1Raw * f2Int} (viết lùi sang trái 1 cột).\n• Cộng lại và tách 2 chữ số thập phân ta được ${formatVN(prod)}.`
+                });
+            }
+
+            // --- CÂU 2: TƯƠNG TÁC ĐẶT DẤU PHẨY CHO TÍCH (STP × STN) ---
+            {
+                // Tạo số dạng a,bc × d sao cho tích có 4 chữ số (ví dụ: 3,24 × 4 = 12,96)
+                const a = randInt(2, 4);
+                const b = randInt(1, 4);
+                const c = randInt(2, 8);
+                const d = randInt(3, 5);
+                const rawInt = parseInt(`${a}${b}${c}`) * d; // 4 chữ số
+                const digits = rawInt.toString().split('');
+                const correctSlot = digits.length - 2; // Tách 2 chữ số từ phải sang trái
+
+                qList.push({
+                    type: 'place_comma',
+                    level: 'Cấp độ 1: Tách dấu phẩy ở tích',
+                    levelColor: 'bg-violet-100 text-violet-800',
+                    title: `Biết <strong>${a}${b}${c} × ${d} = ${rawInt}</strong>. Em hãy <strong>nhấn chọn ô vuông</strong> để đặt dấu phẩy vào đúng vị trí cho kết quả của phép nhân:<br><span class="text-2xl font-black text-violet-700">${a},${b}${c} × ${d}</span>`,
+                    digits: digits,
+                    correctSlot: correctSlot,
+                    hint: `Thừa số ${a},${b}${c} có 2 chữ số ở phần thập phân (số tự nhiên ${d} có 0 chữ số thập phân) ⇒ Đếm từ phải sang trái 2 chữ số để đặt dấu phẩy!`,
+                    explanation: `Phần thập phân của ${a},${b}${c} có 2 chữ số nên ta tách ở tích 2 chữ số từ phải sang trái: ${a},${b}${c} × ${d} = ${formatVN(rawInt / 100)}.`
+                });
+            }
+
+            // --- CÂU 3: TƯƠNG TÁC ĐẶT DẤU PHẨY CHO TÍCH (STP × STP: 2 chữ số + 1 chữ số = 3 chữ số) ---
+            {
+                const a = randInt(2, 4);
+                const b = randInt(1, 5);
+                const c = randInt(1, 7);
+                const d = randInt(1, 2);
+                const e = randInt(3, 7);
+                const rawInt = parseInt(`${a}${b}${c}`) * parseInt(`${d}${e}`); // 5 chữ số
+                const digits = rawInt.toString().split('');
+                const correctSlot = digits.length - 3; // Tách 3 chữ số từ phải sang trái
+
+                qList.push({
+                    type: 'place_comma',
+                    level: 'Cấp độ 1: Tách dấu phẩy ở tích',
+                    levelColor: 'bg-violet-100 text-violet-800',
+                    title: `Biết <strong>${a}${b}${c} × ${d}${e} = ${rawInt}</strong>. Em hãy <strong>nhấn chọn ô vuông</strong> để đặt dấu phẩy vào đúng vị trí cho kết quả của phép nhân:<br><span class="text-2xl font-black text-violet-700">${a},${b}${c} × ${d},${e}</span>`,
+                    digits: digits,
+                    correctSlot: correctSlot,
+                    hint: `Thừa số ${a},${b}${c} có 2 chữ số thập phân, thừa số ${d},${e} có 1 chữ số thập phân ⇒ Tổng cộng 2 + 1 = 3 chữ số! Đếm từ phải sang trái 3 chữ số nhé.`,
+                    explanation: `Tổng số chữ số phần thập phân của cả hai thừa số là 2 + 1 = 3 chữ số. Tách từ phải sang trái 3 chữ số ta được ${formatVN(rawInt / 1000)}.`
+                });
+            }
+
+            // --- CÂU 4: TƯƠNG TÁC CHỌN CÁCH ĐẶT TÍNH ĐÚNG (STP × STN - Xếp thẳng lề phải) ---
+            {
+                const a = randInt(12, 24);
+                const d = randInt(2, 7);
+                const nat = randInt(3, 6);
+                const prod = formatVN(Math.round(parseFloat(`${a}.${d}`) * nat * 10) / 10);
+
+                const options = shuffle([
+                    {
+                        id: 'opt_right',
+                        top: `${a},${d}`,
+                        bot: `&nbsp;&nbsp;${nat}`,
+                        res: `${prod}`,
+                        isCorrect: true
+                    },
+                    {
+                        id: 'opt_wrong1',
+                        top: `${a},${d}`,
+                        bot: `&nbsp;${nat}&nbsp;`,
+                        res: `...`,
+                        isCorrect: false
+                    },
+                    {
+                        id: 'opt_wrong2',
+                        top: `${a},${d}`,
+                        bot: `${nat}&nbsp;&nbsp;`,
+                        res: `...`,
+                        isCorrect: false
+                    }
+                ]);
+
+                qList.push({
+                    type: 'choose_alignment',
+                    level: 'Cấp độ 1: Nhận biết đặt tính đúng',
+                    levelColor: 'bg-violet-100 text-violet-800',
+                    title: `Em hãy <strong>nhấn chọn</strong> khung đặt tính nào dưới đây là <strong>ĐÚNG</strong> cho phép nhân: <strong>${a},${d} × ${nat}</strong>?`,
+                    cards: options,
+                    explanation: `Khác với phép cộng/trừ, khi đặt tính nhân ta xếp chữ số ${nat} thẳng cột với chữ số tận cùng bên phải (${d}), sau đó nhân và tách 1 chữ số thập phân ở tích: ${prod}.`
+                });
+            }
+
+            // --- CÂU 5: TÍNH NHẨM NHÂN SỐ THẬP PHÂN VỚI SỐ TỰ NHIÊN 1 CHỮ SỐ ---
+            {
+                const intP = randInt(2, 9);
+                const decP = randInt(1, 8);
+                const nat = randInt(2, 5);
+                const ans = Math.round(parseFloat(`${intP}.${decP}`) * nat * 10) / 10;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 1: Khởi động tính toán',
+                    levelColor: 'bg-violet-100 text-violet-800',
+                    title: `Đặt tính rồi tính:<br><span class="text-2xl font-black text-violet-700">${intP},${decP} × ${nat} = ?</span>`,
+                    unit: '',
+                    answer: ans,
+                    hint: `Nhân ${intP}${decP} × ${nat} = ${parseInt(`${intP}${decP}`) * nat}, sau đó dùng dấu phẩy tách 1 chữ số ở tích từ phải sang trái!`,
+                    explanation: `Ta có ${intP}${decP} × ${nat} = ${parseInt(`${intP}${decP}`) * nat}. Tách 1 chữ số thập phân ở tích ta được ${formatVN(ans)}.`
+                });
+            }
+
+            // --- CÂU 6: TÍNH NHẨM NHÂN SỐ TỰ NHIÊN VỚI SỐ THẬP PHÂN ---
+            {
+                const nat = randInt(12, 25);
+                const dec = parseFloat(`0.${randInt(2, 8)}`);
+                const ans = Math.round(nat * dec * 10) / 10;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 1: Khởi động tính toán',
+                    levelColor: 'bg-violet-100 text-violet-800',
+                    title: `Đặt tính rồi tính:<br><span class="text-2xl font-black text-violet-700">${nat} × ${formatVN(dec)} = ?</span>`,
+                    unit: '',
+                    answer: ans,
+                    hint: `Nhân ${nat} × ${Math.round(dec * 10)} = ${nat * Math.round(dec * 10)}, rồi tách 1 chữ số thập phân ở tích!`,
+                    explanation: `${nat} × ${formatVN(dec)} = ${formatVN(ans)}.`
+                });
+            }
+
+            // =========================================================================
+            // CẤP ĐỘ 2: THỰC HÀNH ĐẶT TÍNH DỌC & TÍNH TOÁN THÔNG HIỂU (CÂU 7 -> CÂU 12)
+            // =========================================================================
+
+            // --- CÂU 7: BẢNG ĐẶT TÍNH NHÂN DỌC (STP × STN 1 chữ số) ---
+            {
+                const a = randInt(12, 28);
+                const dec = randInt(15, 45);
+                const f1 = parseFloat(`${a}.${dec}`); // 2 chữ số thập phân
+                const f2 = randInt(3, 6);
+                const prod = Math.round(f1 * f2 * 100) / 100;
+
+                qList.push({
+                    type: 'vertical_mult',
+                    level: 'Cấp độ 2: Thực hành đặt tính dọc',
+                    levelColor: 'bg-indigo-100 text-indigo-800',
+                    title: `Em hãy <strong>đặt tính rồi tính</strong> bằng cách điền từng chữ số (và dấu phẩy) vào hàng tích bên dưới:<br><span class="text-xl font-black text-indigo-700">${formatVN(f1)} × ${f2}</span>`,
+                    topStr: formatVN(f1),
+                    botStr: `${f2}`,
+                    ansStr: formatVN(prod),
+                    hint: `Nhân từ phải sang trái như nhân số tự nhiên, sau đó đếm từ phải sang trái 2 chữ số để đặt dấu phẩy!`,
+                    explanation: `Đặt tính thẳng lề phải: ${formatVN(f1)} × ${f2} = ${formatVN(prod)}.`
+                });
+            }
+
+            // --- CÂU 8: BẢNG ĐẶT TÍNH NHÂN DỌC (STN × STP) ---
+            {
+                const f1 = randInt(16, 34);
+                const f2 = parseFloat(`${randInt(2, 4)}.${randInt(2, 7)}`); // 1 chữ số thập phân
+                const prod = Math.round(f1 * f2 * 10) / 10;
+
+                qList.push({
+                    type: 'vertical_mult',
+                    level: 'Cấp độ 2: Thực hành đặt tính dọc',
+                    levelColor: 'bg-indigo-100 text-indigo-800',
+                    title: `Hãy thực hiện phép nhân <strong>Số tự nhiên × Số thập phân</strong> trên bảng đặt tính thẳng lề phải dưới đây:<br><span class="text-xl font-black text-indigo-700">${f1} × ${formatVN(f2)}</span>`,
+                    topStr: `${f1}`,
+                    botStr: formatVN(f2),
+                    ansStr: formatVN(prod),
+                    hint: `Nhân ${f1} với ${Math.round(f2 * 10)} rồi tách 1 chữ số ở phần thập phân của tích!`,
+                    explanation: `${f1} × ${formatVN(f2)} = ${formatVN(prod)}.`
+                });
+            }
+
+            // --- CÂU 9: BẢNG ĐẶT TÍNH NHÂN DỌC (STP × STP) ---
+            {
+                const f1 = parseFloat(`${randInt(2, 6)}.${randInt(2, 8)}`); // 1 chữ số thập phân
+                const f2 = parseFloat(`${randInt(1, 4)}.${randInt(2, 7)}`); // 1 chữ số thập phân -> tích có 2 chữ số thập phân
+                const prod = Math.round(f1 * f2 * 100) / 100;
+
+                qList.push({
+                    type: 'vertical_mult',
+                    level: 'Cấp độ 2: Thực hành đặt tính dọc',
+                    levelColor: 'bg-indigo-100 text-indigo-800',
+                    title: `Cẩn thận tách đủ <strong>2 chữ số</strong> ở phần thập phân của tích nhé! Hoàn thành phép nhân sau:<br><span class="text-xl font-black text-indigo-700">${formatVN(f1)} × ${formatVN(f2)}</span>`,
+                    topStr: formatVN(f1),
+                    botStr: formatVN(f2),
+                    ansStr: formatVN(prod),
+                    hint: `Cả hai thừa số đều có 1 chữ số ở phần thập phân (1 + 1 = 2) nên tích có 2 chữ số ở phần thập phân!`,
+                    explanation: `${formatVN(f1)} × ${formatVN(f2)} = ${formatVN(prod)}.`
+                });
+            }
+
+            // --- CÂU 10: BẪY TẬN CÙNG LÀ CHỮ SỐ 0 Ở PHẦN THẬP PHÂN (Ví dụ: 2,5 × 1,4 = 3,5) ---
+            {
+                const a = randInt(1, 4) + 0.5; // 1,5; 2,5; 3,5; 4,5
+                const b = randInt(1, 3) + 0.4; // 1,4; 2,4; 3,4
+                const ans = Math.round(a * b * 10) / 10;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 2: Rút gọn tích thập phân',
+                    levelColor: 'bg-indigo-100 text-indigo-800',
+                    title: `Đặt tính rồi tính (viết kết quả gọn nhất):<br><span class="text-2xl font-black text-indigo-700">${formatVN(a)} × ${formatVN(b)} = ?</span>`,
+                    unit: '',
+                    answer: ans,
+                    hint: `Nhân ${Math.round(a * 10)} × ${Math.round(b * 10)} = ${Math.round(a * 10) * Math.round(b * 10)}, tách 2 chữ số thập phân rồi bỏ chữ số 0 ở tận cùng nhé!`,
+                    explanation: `${formatVN(a)} × ${formatVN(b)} = ${formatVN(ans)}0 = ${formatVN(ans)}.`
+                });
+            }
+
+            // --- CÂU 11: BẪY THÊM CHỮ SỐ 0 Ở ĐẦU TÍCH (Ví dụ: 0,25 × 0,3 = 0,075) ---
+            {
+                const d1 = randInt(15, 35); // 0,d1 (2 chữ số thập phân)
+                const d2 = randInt(2, 4); // 0,d2 (1 chữ số thập phân)
+                const f1 = parseFloat(`0.${d1}`);
+                const f2 = parseFloat(`0.${d2}`);
+                const ans = Math.round(f1 * f2 * 1000) / 1000;
+
+                const options = shuffle([
+                    formatVN(ans),
+                    formatVN(ans * 10),
+                    formatVN(ans * 100),
+                    `${d1 * d2}`
+                ]);
+
+                qList.push({
+                    type: 'mcq',
+                    level: 'Cấp độ 2: Tránh bẫy thiếu chữ số 0',
+                    levelColor: 'bg-indigo-100 text-indigo-800',
+                    title: `Kết quả đúng của phép nhân <strong>${formatVN(f1)} × ${formatVN(f2)}</strong> là:`,
+                    options: options,
+                    answer: formatVN(ans),
+                    explanation: `Tổng phần thập phân của hai thừa số là 2 + 1 = 3 chữ số. Vì ${d1} × ${d2} = ${d1 * d2} chỉ có 2 chữ số nên ta viết thêm chữ số 0 vào bên trái để tách đủ 3 chữ số: ${formatVN(ans)}.`
+                });
+            }
+
+            // --- CÂU 12: NHÂN NHẨM NHANH VỚI 0,5 (Chia đôi) VÀ 0,25 (Chia 4) ---
+            {
+                const evenNum = randInt(12, 48) * 2;
+                const ans = evenNum / 2;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 2: Mẹo tính nhẩm nhanh',
+                    levelColor: 'bg-indigo-100 text-indigo-800',
+                    title: `Nhẩm siêu tốc (Mẹo: Nhân một số với <strong>0,5</strong> cũng chính là <strong>chia số đó cho 2</strong>):<br><span class="text-2xl font-black text-indigo-700">${evenNum} × 0,5 = ?</span>`,
+                    unit: '',
+                    answer: ans,
+                    hint: `Vì 0,5 = 1/2 nên ${evenNum} × 0,5 = ${evenNum} : 2!`,
+                    explanation: `${evenNum} × 0,5 = ${evenNum} : 2 = ${ans}.`
+                });
+            }
+
+            // =========================================================================
+            // CẤP ĐỘ 3: VẬN DỤNG TÌNH HUỐNG THỰC TẾ (CÂU 13 -> CÂU 19)
+            // =========================================================================
+
+            // --- CÂU 13: TÍNH QUÃNG ĐƯỜNG Ô TÔ / XE MÁY ĐI ĐƯỢC (S = v × t) ---
+            {
+                const speed = randInt(42, 65); // km/giờ (STN)
+                const time = parseFloat(`${randInt(1, 3)}.${[2, 4, 5, 6, 8][randInt(0, 4)]}`); // giờ (STP)
+                const dist = Math.round(speed * time * 10) / 10;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 3: Tình huống thực tế',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Một ô tô mỗi giờ đi được <strong>${speed} km</strong>. Hỏi trong <strong>${formatVN(time)} giờ</strong> ô tô đó đi được quãng đường dài bao nhiêu ki-lô-mét?`,
+                    unit: 'km',
+                    answer: dist,
+                    hint: `Lấy quãng đường đi được trong 1 giờ nhân với số giờ: ${speed} × ${formatVN(time)}.`,
+                    explanation: `Quãng đường ô tô đi được trong ${formatVN(time)} giờ là: ${speed} × ${formatVN(time)} = ${formatVN(dist)} (km).`
+                });
+            }
+
+            // --- CÂU 14: ĐI CHỢ TÍNH TIỀN MUA HOA QUẢ / THỰC PHẨM (STP × STP) ---
+            {
+                const pricePerKg = parseFloat(`${randInt(24, 45)}.5`); // nghìn đồng / kg
+                const weight = parseFloat(`${randInt(1, 3)}.${[2, 4, 6, 8][randInt(0, 3)]}`); // kg
+                const total = Math.round(pricePerKg * weight * 100) / 100;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 3: Tình huống thực tế',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Mẹ mua <strong>${formatVN(weight)} kg</strong> cam sành với giá <strong>${formatVN(pricePerKg)} nghìn đồng</strong> mỗi ki-lô-gam. Hỏi mẹ phải trả cô bán hàng bao nhiêu nghìn đồng?`,
+                    unit: 'nghìn đồng',
+                    answer: total,
+                    hint: `Đặt tính nhân hai số thập phân: ${formatVN(pricePerKg)} × ${formatVN(weight)} (tách 2 chữ số thập phân ở tích).`,
+                    explanation: `Số tiền mẹ phải trả là: ${formatVN(pricePerKg)} × ${formatVN(weight)} = ${formatVN(total)} (nghìn đồng).`
+                });
+            }
+
+            // --- CÂU 15: DIỆN TÍCH MẢNH VƯỜN HÌNH CHỮ NHẬT KÍCH THƯỚC SỐ THẬP PHÂN ---
+            {
+                const a = parseFloat(`${randInt(12, 22)}.5`); // m
+                const b = parseFloat(`${randInt(6, 10)}.${[2, 4, 6, 8][randInt(0, 3)]}`); // m
+                const S = Math.round(a * b * 100) / 100;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 3: Vận dụng hình học',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Một mảnh vườn hình chữ nhật có chiều dài <strong>a = ${formatVN(a)} m</strong> và chiều rộng <strong>b = ${formatVN(b)} m</strong>. Tính <strong>Diện tích (S)</strong> của mảnh vườn đó.`,
+                    unit: 'm²',
+                    answer: S,
+                    hint: `Áp dụng công thức S = a × b = ${formatVN(a)} × ${formatVN(b)}.`,
+                    explanation: `Diện tích mảnh vườn hình chữ nhật là: S = ${formatVN(a)} × ${formatVN(b)} = ${formatVN(S)} (m²).`
+                });
+            }
+
+            // --- CÂU 16: CHU VI HÌNH VUÔNG CÓ CẠNH LÀ SỐ THẬP PHÂN ---
+            {
+                const side = parseFloat(`${randInt(5, 14)}.${randInt(15, 85)}`); // m
+                const P = Math.round(side * 4 * 100) / 100;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 3: Vận dụng hình học',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Một bồn hoa hình vuông có độ dài cạnh <strong>a = ${formatVN(side)} m</strong>. Tính <strong>Chu vi (P)</strong> của bồn hoa hình vuông đó.`,
+                    unit: 'm',
+                    answer: P,
+                    hint: `Chu vi hình vuông bằng độ dài 1 cạnh nhân với 4: P = ${formatVN(side)} × 4.`,
+                    explanation: `Chu vi bồn hoa hình vuông là: P = ${formatVN(side)} × 4 = ${formatVN(P)} (m).`
+                });
+            }
+
+            // --- CÂU 17: ĐIỀN CÁC BƯỚC GIẢI BÀI TOÁN THỰC TẾ 2 LỜI GIẢI ---
+            {
+                const bags = randInt(4, 7);
+                const oneBagKg = parseFloat(`${randInt(12, 24)}.5`); // vd: 15,5 kg
+                const totalRice = Math.round(bags * oneBagKg * 10) / 10;
+                const extraCorn = parseFloat(`${randInt(15, 30)}.${randInt(2, 8)}`);
+                const totalAll = Math.round((totalRice + extraCorn) * 10) / 10;
+
+                qList.push({
+                    type: 'fill_steps',
+                    level: 'Cấp độ 3: Giải toán có lời văn',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Một xe chở hàng chở <strong>${bags} bao gạo</strong>, mỗi bao cân nặng <strong>${formatVN(oneBagKg)} kg</strong> và chở thêm <strong>${formatVN(extraCorn)} kg ngô</strong>. Em hãy tính tổng khối lượng hàng trên xe theo các bước sau:`,
+                    steps: [
+                        { label: `Bước 1: Cân nặng ${bags} bao gạo là ${formatVN(oneBagKg)} × ${bags} =`, answer: totalRice, unit: 'kg' },
+                        { label: `Bước 2: Tổng cân nặng gạo và ngô là ${formatVN(totalRice)} + ${formatVN(extraCorn)} =`, answer: totalAll, unit: 'kg' }
+                    ],
+                    explanation: `• Cân nặng ${bags} bao gạo là: ${formatVN(oneBagKg)} × ${bags} = ${formatVN(totalRice)} (kg).\n• Tổng cân nặng gạo và ngô trên xe là: ${formatVN(totalRice)} + ${formatVN(extraCorn)} = ${formatVN(totalAll)} (kg).`
+                });
+            }
+
+            // --- CÂU 18: TÍNH LƯỢNG SỮA / NƯỚC TRONG NHIỀU CHAI ---
+            {
+                const bottles = randInt(6, 12);
+                const oneBottle = parseFloat(`0.${[35, 45, 65, 75, 85][randInt(0, 4)]}`); // lít
+                const totalLiters = Math.round(bottles * oneBottle * 100) / 100;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 3: Tình huống thực tế',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Mỗi chai sữa tươi chứa <strong>${formatVN(oneBottle)} lít</strong> sữa. Hỏi <strong>${bottles} chai sữa</strong> như vậy có tất cả bao nhiêu lít sữa?`,
+                    unit: 'lít',
+                    answer: totalLiters,
+                    hint: `Đặt tính nhân: ${formatVN(oneBottle)} × ${bottles} (tách 2 chữ số thập phân ở tích).`,
+                    explanation: `Tổng số lít sữa trong ${bottles} chai là: ${formatVN(oneBottle)} × ${bottles} = ${formatVN(totalLiters)} (lít).`
+                });
+            }
+
+            // --- CÂU 19: ĐỔI ĐƠN VỊ THỜI GIAN (Giờ sang Phút: nhân với 60) ---
+            {
+                const hours = parseFloat(`${randInt(1, 3)}.${[2, 4, 5, 6, 8][randInt(0, 4)]}`); // giờ
+                const mins = Math.round(hours * 60);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 3: Đổi đơn vị thời gian',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Biết <strong>1 giờ = 60 phút</strong>. Hãy tính xem <strong>${formatVN(hours)} giờ</strong> bằng bao nhiêu <strong>phút</strong>?`,
+                    unit: 'phút',
+                    answer: mins,
+                    hint: `Ta lấy số giờ nhân với 60: ${formatVN(hours)} × 60.`,
+                    explanation: `Đổi: ${formatVN(hours)} giờ = ${formatVN(hours)} × 60 = ${mins} (phút).`
+                });
+            }
+
+            // =========================================================================
+            // CẤP ĐỘ 4: TÍNH THUẬN TIỆN, TÌM X & BÀI TOÁN TƯ DUY (CÂU 20 -> CÂU 25)
+            // =========================================================================
+
+            // --- CÂU 20: TÍNH BẰNG CÁCH THUẬN TIỆN NHẤT (Ghép cặp 2,5 × 4 = 10 hoặc 1,25 × 8 = 10) ---
+            {
+                const dec = parseFloat(`${randInt(12, 48)}.${randInt(15, 85)}`);
+                const isPair25 = randInt(0, 1) === 0;
+                const f1 = isPair25 ? '2,5' : '1,25';
+                const f2 = isPair25 ? '4' : '8';
+                const ans = Math.round(dec * 10 * 100) / 100;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 4: Tính thuận tiện',
+                    levelColor: 'bg-rose-100 text-rose-700',
+                    title: `Tính bằng cách thuận tiện nhất:<br><span class="text-xl sm:text-2xl font-black text-rose-700">${f1} × ${formatVN(dec)} × ${f2} = ?</span>`,
+                    unit: '',
+                    answer: ans,
+                    hint: `Nhóm (${f1} × ${f2}) = 10 trước, sau đó nhân nhẩm 10 với ${formatVN(dec)}!`,
+                    explanation: `Ta nhóm: (${f1} × ${f2}) × ${formatVN(dec)} = 10 × ${formatVN(dec)} = ${formatVN(ans)}.`
+                });
+            }
+
+            // --- CÂU 21: TÍNH THUẬN TIỆN VỚI TÍNH CHẤT PHÂN PHỐI (a × b + a × c = a × 10) ---
+            {
+                const a = parseFloat(`${randInt(14, 38)}.${randInt(2, 8)}`);
+                const b = parseFloat(`${randInt(2, 6)}.${randInt(1, 9)}`);
+                const c = Math.round((10 - b) * 10) / 10; // Tổng b + c = 10
+                const ans = Math.round(a * 10);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 4: Tính thuận tiện',
+                    levelColor: 'bg-rose-100 text-rose-700',
+                    title: `Tính nhẩm bằng cách thuận tiện nhất:<br><span class="text-xl sm:text-2xl font-black text-rose-700">${formatVN(a)} × ${formatVN(b)} + ${formatVN(a)} × ${formatVN(c)} = ?</span>`,
+                    unit: '',
+                    answer: ans,
+                    hint: `Đặt thừa số chung ${formatVN(a)} ra ngoài: ${formatVN(a)} × (${formatVN(b)} + ${formatVN(c)}) = ${formatVN(a)} × 10!`,
+                    explanation: `Ta có: ${formatVN(a)} × (${formatVN(b)} + ${formatVN(c)}) = ${formatVN(a)} × 10 = ${ans}.`
+                });
+            }
+
+            // --- CÂU 22: TÌM X (Dạng x : số thập phân = số thập phân) ---
+            {
+                const div = parseFloat(`${randInt(2, 5)}.5`); // vd: 2,5; 3,5; 4,5
+                const quot = parseFloat(`${randInt(2, 6)}.${[2, 4, 6, 8][randInt(0, 3)]}`);
+                const x = Math.round(div * quot * 100) / 100;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 4: Tìm thành phần chưa biết',
+                    levelColor: 'bg-rose-100 text-rose-700',
+                    title: `Tìm <strong>x</strong>, biết:<br><span class="text-xl sm:text-2xl font-black text-rose-700">x : ${formatVN(div)} = ${formatVN(quot)}</span>`,
+                    unit: '',
+                    answer: x,
+                    hint: `Muốn tìm số bị chia x, ta lấy thương nhân với số chia: x = ${formatVN(quot)} × ${formatVN(div)}.`,
+                    explanation: `x = ${formatVN(quot)} × ${formatVN(div)} = ${formatVN(x)}.`
+                });
+            }
+
+            // --- CÂU 23: TÌM X (Dạng x : số tự nhiên = số thập phân) ---
+            {
+                const nat = randInt(4, 8);
+                const quot = parseFloat(`${randInt(3, 9)}.${randInt(15, 75)}`);
+                const x = Math.round(quot * nat * 100) / 100;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 4: Tìm thành phần chưa biết',
+                    levelColor: 'bg-rose-100 text-rose-700',
+                    title: `Tìm <strong>x</strong>, biết:<br><span class="text-xl sm:text-2xl font-black text-rose-700">x : ${nat} = ${formatVN(quot)}</span>`,
+                    unit: '',
+                    answer: x,
+                    hint: `Muốn tìm số bị chia x, ta lấy thương nhân với số chia: x = ${formatVN(quot)} × ${nat}.`,
+                    explanation: `x = ${formatVN(quot)} × ${nat} = ${formatVN(x)}.`
+                });
+            }
+
+            // --- CÂU 24: SO SÁNH BIỂU THỨC (>, <, =) ---
+            {
+                const a = parseFloat(`${randInt(4, 12)}.${randInt(1, 9)}`);
+                const b = parseFloat(`${randInt(2, 6)}.${randInt(1, 9)}`);
+                // Tính chất giao hoán: a × b = b × a
+                qList.push({
+                    type: 'mcq',
+                    level: 'Cấp độ 4: Tính chất phép nhân',
+                    levelColor: 'bg-rose-100 text-rose-700',
+                    title: `Không cần tính toán, hãy điền dấu thích hợp (<strong>&gt; , &lt; , =</strong>) vào chỗ chấm:<br><span class="text-xl sm:text-2xl font-black text-rose-700">${formatVN(a)} × ${formatVN(b)} &nbsp;......&nbsp; ${formatVN(b)} × ${formatVN(a)}</span>`,
+                    options: ['=', '>', '<'],
+                    answer: '=',
+                    explanation: `Phép nhân các số thập phân có tính chất giao hoán: khi đổi chỗ hai thừa số trong một tích thì tích không thay đổi (điền dấu =).`
+                });
+            }
+
+            // --- CÂU 25: BÀI TOÁN TƯ DUY ĐẶT TÍNH NHẦM TÍCH RIÊNG THẲNG CỘT ---
+            {
+                const dec = parseFloat(`${randInt(2, 5)}.${randInt(1, 4)}`); // vd: 3,2
+                // Nhân dec với một số có 2 chữ số ab, nhưng đặt tích riêng thẳng cột -> nhân với (a + b)
+                const d1 = randInt(2, 4);
+                const d2 = randInt(3, 5); // Số có 2 chữ số là d1d2
+                const wrongSumDigits = d1 + d2;
+                const wrongProd = Math.round(dec * wrongSumDigits * 10) / 10;
+                const rightProd = Math.round(dec * (d1 * 10 + d2) * 10) / 10;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 4: Chinh phục đỉnh cao',
+                    levelColor: 'bg-rose-100 text-rose-700',
+                    title: `Khi nhân số thập phân <strong>${formatVN(dec)}</strong> với <strong>${d1}${d2}</strong>, do sơ ý đặt các tích riêng thẳng cột như trong phép cộng nên bạn Nam tính ra kết quả sai là <strong>${formatVN(wrongProd)}</strong>. Em hãy tìm <strong>tích ĐÚNG</strong> của phép nhân đó!`,
+                    unit: '',
+                    answer: rightProd,
+                    hint: `Đặt tích riêng thẳng cột nghĩa là bạn Nam đã lấy ${formatVN(dec)} nhân với (${d1} + ${d2}) = ${wrongSumDigits}. Hãy tính tích đúng: ${formatVN(dec)} × ${d1}${d2}!`,
+                    explanation: `Tích đúng của phép nhân là: ${formatVN(dec)} × ${d1}${d2} = ${formatVN(rightProd)}.`
+                });
+            }
+
+            return qList;
+        }
+
+        /* =========================================================================
+           4. ĐIỀU KHIỂN LUỒNG TRÒ CHƠI & HIỂN THỊ GIAO DIỆN TƯƠNG TÁC
+           ========================================================================= */
+        function startNewGame() {
+            playSound('click');
+            questions = generateQuestionBank();
+            currentIdx = 0;
+            score = 0;
+            userHistory = [];
+
+            document.getElementById('section-theory').classList.add('hidden');
+            document.getElementById('section-practice').classList.remove('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            document.getElementById('result-container').classList.add('hidden');
+
+            document.getElementById('tab-practice').className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all bg-white text-violet-800 shadow-sm flex items-center gap-2';
+            document.getElementById('tab-theory').className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all text-violet-800 hover:text-violet-950 flex items-center gap-2';
+
+            updateHeaderStats();
+            renderCurrentQuestion();
+        }
+
+        function confirmRestart() {
+            playSound('click');
+            document.getElementById('modal-restart').classList.remove('hidden');
+        }
+
+        function closeRestartModal() {
+            document.getElementById('modal-restart').classList.add('hidden');
+        }
+
+        function updateHeaderStats() {
+            document.getElementById('q-current').innerText = currentIdx + 1;
+            document.getElementById('q-total').innerText = questions.length;
+            document.getElementById('score-display').innerText = score;
+            const pct = ((currentIdx + 1) / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+
+            const q = questions[currentIdx];
+            const badge = document.getElementById('badge-level');
+            badge.innerText = q.level;
+            badge.className = `px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide ${q.levelColor}`;
+        }
+
+        let selectedCommaSlot = -1;
+
+        function renderCurrentQuestion() {
+            isAnswered = false;
+            selectedCommaSlot = -1;
+            const q = questions[currentIdx];
+            const container = document.getElementById('quiz-container');
+
+            let html = `
+                <div class="space-y-6">
+                    <!-- Tiêu đề câu hỏi -->
+                    <div class="text-lg sm:text-xl font-bold text-slate-800 leading-relaxed">
+                        ${q.title}
+                    </div>
+            `;
+
+            // Dạng đặc biệt 1: Đặt dấu phẩy vào khe giữa các chữ số của tích (Place Comma)
+            if (q.type === 'place_comma') {
+                html += `<div class="flex flex-col items-center space-y-5 py-3">`;
+                html += `<div class="flex items-center justify-center gap-2 bg-slate-50 p-5 rounded-2xl border-2 border-slate-200">`;
+                q.digits.forEach((d, idx) => {
+                    html += `
+                        <div class="w-12 h-14 sm:w-14 sm:h-16 rounded-2xl bg-white border-2 border-violet-400 text-violet-950 font-black text-3xl flex items-center justify-center shadow-xs">
+                            ${d}
+                        </div>
+                    `;
+                    if (idx < q.digits.length - 1) {
+                        const slotIdx = idx + 1;
+                        html += `
+                            <button id="slot-${slotIdx}" onclick="selectCommaSlot(${slotIdx})" class="comma-slot w-8 h-14 sm:w-9 sm:h-16 rounded-xl border-2 border-dashed border-amber-400 bg-amber-50/70 text-amber-600 font-black text-2xl flex items-center justify-center" title="Nhấn để đặt dấu phẩy tại đây">
+                                ?
+                            </button>
+                        `;
+                    }
+                });
+                html += `</div>`;
+                html += `
+                    <div class="flex gap-3">
+                        <button onclick="toggleHint()" class="px-4 py-3 rounded-2xl font-bold text-sm bg-amber-50 text-amber-800 border border-amber-200">
+                            <i class="fa-solid fa-lightbulb mr-1"></i> Gợi ý
+                        </button>
+                        <button id="btn-submit-comma" onclick="checkPlaceComma()" class="btn-game bg-violet-600 hover:bg-violet-700 text-white font-black py-3 px-8 rounded-2xl text-base">
+                            Kiểm Tra Vị Trí Dấu Phẩy
+                        </button>
+                    </div>
+                    <div id="hint-box" class="hidden bg-amber-50 border border-amber-200 p-3 rounded-xl text-sm text-amber-900 max-w-lg text-center">
+                        ${q.hint}
+                    </div>
+                </div>`;
+            }
+
+            // Dạng đặc biệt 2: Chọn khung đặt tính đúng (Choose Alignment)
+            if (q.type === 'choose_alignment') {
+                html += `<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">`;
+                q.cards.forEach((c, idx) => {
+                    const letters = ['A', 'B', 'C'];
+                    html += `
+                        <button id="align-card-${c.id}" onclick="checkChooseAlignment(this, ${c.isCorrect})" class="btn-game p-4 rounded-2xl border-2 border-slate-200 hover:border-violet-400 bg-slate-50 hover:bg-violet-50 flex flex-col items-center justify-between space-y-3 transition-all">
+                            <span class="px-3 py-0.5 rounded-full bg-white border border-slate-300 text-violet-700 font-black text-xs">Cách ${letters[idx]}</span>
+                            <div class="font-mono text-2xl font-black text-right leading-snug bg-white px-5 py-3 rounded-xl border border-slate-200 shadow-2xs">
+                                <div>${c.top}</div>
+                                <div class="border-b-2 border-slate-800 pb-1"><span class="text-slate-400 mr-2">×</span>${c.bot}</div>
+                                <div class="pt-1 text-violet-700">${c.res}</div>
+                            </div>
+                        </button>
+                    `;
+                });
+                html += `</div>`;
+            }
+
+            // Dạng đặc biệt 3: Bảng đặt tính nhân dọc điền từng ký tự (Vertical Mult)
+            if (q.type === 'vertical_mult') {
+                html += renderVerticalMultInteractive(q);
+            }
+
+            // Dạng 4: Trắc nghiệm nhiều lựa chọn (MCQ)
+            if (q.type === 'mcq') {
+                html += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 pt-2">`;
+                q.options.forEach((opt, idx) => {
+                    const letters = ['A', 'B', 'C', 'D'];
+                    html += `
+                        <button onclick="checkMCQ(this, '${opt.replace(/'/g, "\\'")}')" class="mcq-btn btn-game text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-violet-400 bg-slate-50 hover:bg-violet-50 font-bold text-slate-700 flex items-center gap-3 transition-all">
+                            <span class="w-8 h-8 rounded-xl bg-white border border-slate-300 text-violet-600 font-black flex items-center justify-center shrink-0">${letters[idx]}</span>
+                            <span class="text-base">${opt}</span>
+                        </button>
+                    `;
+                });
+                html += `</div>`;
+            }
+
+            // Dạng 5: Điền đáp số trực tiếp (Input)
+            if (q.type === 'input') {
+                html += `
+                    <div class="max-w-md mx-auto pt-2 space-y-4">
+                        <div class="flex items-center gap-3">
+                            <input type="text" inputmode="decimal" id="user-input-val" placeholder="Ví dụ: 14,5" onkeydown="if(event.key==='Enter') checkInput()" class="w-full text-center text-2xl font-black text-violet-900 bg-violet-50/50 border-2 border-violet-300 focus:border-violet-600 focus:outline-none rounded-2xl py-3 px-4">
+                            ${q.unit ? `<span class="text-base sm:text-lg font-extrabold text-slate-600 bg-slate-100 px-4 py-3.5 rounded-2xl border border-slate-200 whitespace-nowrap">${q.unit}</span>` : ''}
+                        </div>
+                        <div class="flex gap-3">
+                            <button onclick="toggleHint()" class="px-4 py-3 rounded-2xl font-bold text-sm bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition-colors">
+                                <i class="fa-solid fa-lightbulb mr-1"></i> Gợi ý
+                            </button>
+                            <button id="btn-submit-input" onclick="checkInput()" class="flex-grow btn-game bg-violet-600 hover:bg-violet-700 text-white font-black py-3 px-6 rounded-2xl text-base">
+                                Kiểm Tra Đáp Án
+                            </button>
+                        </div>
+                        <div id="hint-box" class="hidden bg-amber-50 border border-amber-200 p-3 rounded-xl text-sm text-amber-900">
+                            <strong><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Gợi ý:</strong> ${q.hint}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Dạng 6: Điền khuyết nhiều dòng (Fill Steps)
+            if (q.type === 'fill_steps') {
+                html += `<div class="space-y-3 bg-slate-50 p-5 rounded-2xl border border-slate-200 max-w-xl mx-auto">`;
+                q.steps.forEach((step, idx) => {
+                    html += `
+                        <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-slate-200">
+                            <span class="font-bold text-slate-700 text-sm sm:text-base">${step.label}</span>
+                            <div class="flex items-center gap-2">
+                                <input type="text" inputmode="decimal" id="step-input-${idx}" class="step-input w-28 text-center font-black text-xl text-violet-800 bg-violet-50 border-2 border-violet-300 rounded-xl py-1.5 px-2 focus:outline-none focus:border-violet-600" placeholder="?">
+                                <span class="font-bold text-slate-500 text-sm w-12">${step.unit}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += `
+                        <div class="pt-2 text-center">
+                            <button id="btn-submit-steps" onclick="checkFillSteps()" class="btn-game bg-violet-600 hover:bg-violet-700 text-white font-black py-3 px-8 rounded-2xl text-base">
+                                Kiểm Tra Tất Cả Bước
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Khu vực phản hồi Đúng/Sai & Giải thích chi tiết
+            html += `
+                <div id="feedback-area" class="hidden mt-6 p-5 rounded-2xl border-2 transition-all">
+                    <div class="flex items-start gap-3">
+                        <div id="feedback-icon" class="w-10 h-10 rounded-full flex items-center justify-center text-white text-xl shrink-0"></div>
+                        <div class="flex-grow space-y-1">
+                            <h4 id="feedback-title" class="font-black text-lg"></h4>
+                            <p id="feedback-explain" class="text-sm whitespace-pre-line leading-relaxed"></p>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-right">
+                        <button onclick="nextQuestion()" class="btn-game bg-slate-800 hover:bg-slate-900 text-white font-black px-6 py-3 rounded-xl inline-flex items-center gap-2">
+                            <span>${currentIdx < questions.length - 1 ? 'Câu Tiếp Theo' : 'Xem Bảng Tổng Kết'}</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>`;
+
+            container.innerHTML = html;
+
+            const inputEl = document.getElementById('user-input-val') || document.getElementById('vmult-inp-0');
+            if (inputEl) inputEl.focus();
+        }
+
+        // Dựng bảng đặt tính nhân dọc thẳng lề phải (hiển thị đầy đủ các tích riêng nếu thừa số 2 có nhiều chữ số)
+        function renderVerticalMultInteractive(q) {
+            const topChars = q.topStr.split('');
+            const botChars = q.botStr.split('');
+            const ansChars = q.ansStr.split('');
+
+            // Lấy các chữ số của thừa số 1 và thừa số 2 (bỏ dấu phẩy) để tính các tích riêng
+            const topDigitsInt = parseInt(q.topStr.replace(',', ''), 10);
+            const botDigitsArr = q.botStr.replace(',', '').split('').map(Number); // từ trái sang phải
+            const hasMultiPartials = botDigitsArr.length > 1;
+
+            // Tính danh sách các tích riêng từ phải sang trái (tích riêng 1 ứng với chữ số tận cùng bên phải)
+            const partials = [];
+            if (hasMultiPartials) {
+                for (let i = botDigitsArr.length - 1, shift = 0; i >= 0; i--, shift++) {
+                    const pValStr = (topDigitsInt * botDigitsArr[i]).toString();
+                    partials.push({
+                        str: pValStr,
+                        shift: shift,
+                        label: `Tích riêng ${shift + 1}`
+                    });
+                }
+            }
+
+            // Tính tổng số cột cần thiết (tính cả khoảng lùi của tích riêng)
+            let maxPartialLen = 0;
+            partials.forEach(p => {
+                maxPartialLen = Math.max(maxPartialLen, p.str.length + p.shift);
+            });
+            const maxLen = Math.max(topChars.length, botChars.length, ansChars.length, maxPartialLen);
+
+            const paddedTop = Array(maxLen - topChars.length).fill('').concat(topChars);
+            const paddedBot = Array(maxLen - botChars.length).fill('').concat(botChars);
+
+            let inputIdxCounter = 0;
+            let partialsHtml = '';
+
+            if (hasMultiPartials) {
+                partials.forEach((p, pIdx) => {
+                    const isLastPartial = (pIdx === partials.length - 1);
+                    const leftPadCount = maxLen - p.str.length - p.shift;
+                    const pChars = p.str.split('');
+
+                    partialsHtml += `
+                        <tr class="${isLastPartial ? 'border-b-4 border-slate-800' : ''}">
+                            <td class="pr-2 text-[11px] font-sans font-bold text-slate-400 whitespace-nowrap">${p.label}</td>
+                            ${Array(leftPadCount).fill('').map(() => `<td class="p-0.5"></td>`).join('')}
+                            ${pChars.map(ch => {
+                                const curId = inputIdxCounter++;
+                                return `
+                                    <td class="p-0.5 ${pIdx === 0 ? 'pt-2' : ''} ${isLastPartial ? 'pb-2' : ''}">
+                                        <input type="text" maxlength="1" id="vmult-inp-${curId}" data-expected="${ch}" data-role="partial"
+                                            oninput="autoAdvanceVMult(${curId})"
+                                            onkeydown="if(event.key==='Enter') checkVerticalMult()"
+                                            class="calc-input bg-amber-50/70 border-amber-300 text-amber-900" 
+                                            placeholder="·">
+                                    </td>
+                                `;
+                            }).join('')}
+                            ${Array(p.shift).fill('').map(() => `<td class="p-0.5 text-center text-xs text-slate-300 font-bold">×</td>`).join('')}
+                        </tr>
+                    `;
+                });
+            }
+
+            const finalLeftPad = maxLen - ansChars.length;
+            const finalRowHtml = `
+                <tr>
+                    <td class="pr-2 text-[11px] font-sans font-extrabold text-violet-700 whitespace-nowrap">${hasMultiPartials ? 'Tích chung' : 'Tích'}</td>
+                    ${Array(finalLeftPad).fill('').map(() => `<td class="p-0.5"></td>`).join('')}
+                    ${ansChars.map(ch => {
+                        const curId = inputIdxCounter++;
+                        return `
+                            <td class="p-0.5 pt-2">
+                                <input type="text" maxlength="1" id="vmult-inp-${curId}" data-expected="${ch}" data-role="final"
+                                    oninput="autoAdvanceVMult(${curId})"
+                                    onkeydown="if(event.key==='Enter') checkVerticalMult()"
+                                    class="calc-input" 
+                                    placeholder="·">
+                            </td>
+                        `;
+                    }).join('')}
+                </tr>
+            `;
+
+            let tableHtml = `
+                <div class="flex flex-col items-center space-y-4">
+                    <div class="bg-slate-50 p-4 sm:p-5 rounded-2xl border-2 border-slate-200 inline-block overflow-x-auto max-w-full">
+                        <table class="border-collapse mx-auto font-mono">
+                            <tbody>
+                                <!-- Thừa số 1 -->
+                                <tr>
+                                    <td class="w-16"></td>
+                                    ${paddedTop.map(ch => `
+                                        <td class="p-0.5">
+                                            <div class="calc-cell ${ch === ',' ? 'text-rose-500' : 'text-slate-800'}">
+                                                ${ch}
+                                            </div>
+                                        </td>
+                                    `).join('')}
+                                </tr>
+                                <!-- Thừa số 2 (xếp thẳng lề phải) -->
+                                <tr class="border-b-4 border-slate-800">
+                                    <td class="pr-2 text-right font-black text-2xl text-slate-500">×</td>
+                                    ${paddedBot.map(ch => `
+                                        <td class="p-0.5 pb-2">
+                                            <div class="calc-cell ${ch === ',' ? 'text-rose-500' : 'text-slate-800'}">
+                                                ${ch}
+                                            </div>
+                                        </td>
+                                    `).join('')}
+                                </tr>
+                                <!-- Các tích riêng (nếu thừa số 2 có nhiều chữ số) -->
+                                ${partialsHtml}
+                                <!-- Tích chung cuối cùng -->
+                                ${finalRowHtml}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="flex gap-3">
+                        <button onclick="toggleHint()" class="px-4 py-3 rounded-2xl font-bold text-sm bg-amber-50 text-amber-800 border border-amber-200">
+                            <i class="fa-solid fa-lightbulb mr-1"></i> Gợi ý
+                        </button>
+                        <button id="btn-submit-vmult" onclick="checkVerticalMult()" class="btn-game bg-violet-600 hover:bg-violet-700 text-white font-black py-3 px-8 rounded-2xl text-base">
+                            Kiểm Tra Phép Nhân
+                        </button>
+                    </div>
+                    <div id="hint-box" class="hidden bg-amber-50 border border-amber-200 p-3 rounded-xl text-sm text-amber-900 max-w-lg text-center">
+                        ${q.hint}
+                    </div>
+                </div>
+            `;
+            return tableHtml;
+        }
+
+        function autoAdvanceVMult(idx) {
+            const cur = document.getElementById(`vmult-inp-${idx}`);
+            const nxt = document.getElementById(`vmult-inp-${idx + 1}`);
+            if (cur && cur.value.length === 1 && nxt) {
+                nxt.focus();
+            }
+        }
+
+        function toggleHint() {
+            playSound('click');
+            const box = document.getElementById('hint-box');
+            if (box) box.classList.toggle('hidden');
+        }
+
+        /* =========================================================================
+           5. KIỂM TRA ĐÁP ÁN CÁC DẠNG BÀI TẬP
+           ========================================================================= */
+        function selectCommaSlot(slotIdx) {
+            if (isAnswered) return;
+            playSound('click');
+            selectedCommaSlot = slotIdx;
+            document.querySelectorAll('.comma-slot').forEach(el => {
+                el.classList.remove('active-comma');
+                el.innerText = '?';
+            });
+            const activeEl = document.getElementById(`slot-${slotIdx}`);
+            if (activeEl) {
+                activeEl.classList.add('active-comma');
+                activeEl.innerText = ',';
+            }
+        }
+
+        function checkPlaceComma() {
+            if (isAnswered) return;
+            if (selectedCommaSlot === -1) {
+                document.getElementById('btn-submit-comma').classList.add('animate-shake');
+                setTimeout(() => document.getElementById('btn-submit-comma').classList.remove('animate-shake'), 400);
+                return;
+            }
+            isAnswered = true;
+            document.getElementById('btn-submit-comma').disabled = true;
+            const q = questions[currentIdx];
+            const isCorrect = (selectedCommaSlot === q.correctSlot);
+
+            const rightSlot = document.getElementById(`slot-${q.correctSlot}`);
+            if (rightSlot) {
+                rightSlot.classList.remove('active-comma');
+                rightSlot.classList.add('bg-emerald-500', 'text-white', 'border-emerald-600');
+                rightSlot.innerText = ',';
+            }
+
+            if (!isCorrect) {
+                const wrongSlot = document.getElementById(`slot-${selectedCommaSlot}`);
+                if (wrongSlot) wrongSlot.classList.add('animate-shake');
+            }
+
+            showFeedback(isCorrect, q.explanation);
+        }
+
+        function checkChooseAlignment(btnEl, isCorrect) {
+            if (isAnswered) return;
+            isAnswered = true;
+            const q = questions[currentIdx];
+
+            q.cards.forEach(c => {
+                const el = document.getElementById(`align-card-${c.id}`);
+                el.disabled = true;
+                if (c.isCorrect) {
+                    el.classList.remove('bg-slate-50', 'border-slate-200');
+                    el.classList.add('bg-emerald-100', 'border-emerald-500');
+                }
+            });
+
+            if (!isCorrect) {
+                btnEl.classList.remove('bg-slate-50', 'border-slate-200');
+                btnEl.classList.add('bg-rose-100', 'border-rose-500', 'animate-shake');
+            } else {
+                btnEl.classList.add('animate-pop');
+            }
+
+            showFeedback(isCorrect, q.explanation);
+        }
+
+        function checkVerticalMult() {
+            if (isAnswered) return;
+            const q = questions[currentIdx];
+            const inputs = document.querySelectorAll('[id^="vmult-inp-"]');
+            
+            let hasAnyInput = false;
+            let allExactMatch = true;
+
+            inputs.forEach(inp => {
+                const val = inp.value.trim();
+                const exp = inp.getAttribute('data-expected');
+                if (val !== '') hasAnyInput = true;
+                if (val !== exp) allExactMatch = false;
+            });
+
+            if (!hasAnyInput) {
+                document.getElementById('btn-submit-vmult').classList.add('animate-shake');
+                setTimeout(() => document.getElementById('btn-submit-vmult').classList.remove('animate-shake'), 400);
+                return;
+            }
+
+            isAnswered = true;
+            document.getElementById('btn-submit-vmult').disabled = true;
+
+            inputs.forEach(inp => {
+                inp.disabled = true;
+                const exp = inp.getAttribute('data-expected');
+                const val = inp.value.trim();
+                inp.classList.remove('bg-amber-50/70', 'border-amber-300', 'text-amber-900');
+                if (val === exp) {
+                    inp.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                } else {
+                    inp.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900');
+                }
+            });
+
+            showFeedback(allExactMatch, q.explanation);
+        }
+
+        function checkMCQ(btnEl, selectedOpt) {
+            if (isAnswered) return;
+            isAnswered = true;
+            const q = questions[currentIdx];
+            const isCorrect = (selectedOpt === q.answer);
+
+            const allBtns = document.querySelectorAll('.mcq-btn');
+            allBtns.forEach(b => {
+                b.disabled = true;
+                const optText = b.querySelector('span:last-child').innerText;
+                if (optText === q.answer) {
+                    b.classList.remove('bg-slate-50', 'border-slate-200');
+                    b.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                }
+            });
+
+            if (!isCorrect) {
+                btnEl.classList.remove('bg-slate-50', 'border-slate-200');
+                btnEl.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900', 'animate-shake');
+            } else {
+                btnEl.classList.add('animate-pop');
+            }
+
+            showFeedback(isCorrect, q.explanation);
+        }
+
+        function checkInput() {
+            if (isAnswered) return;
+            const inputEl = document.getElementById('user-input-val');
+            const val = parseDecimalVN(inputEl.value);
+
+            if (isNaN(val)) {
+                inputEl.classList.add('animate-shake', 'border-rose-500');
+                setTimeout(() => inputEl.classList.remove('animate-shake', 'border-rose-500'), 400);
+                return;
+            }
+
+            isAnswered = true;
+            inputEl.disabled = true;
+            document.getElementById('btn-submit-input').disabled = true;
+
+            const q = questions[currentIdx];
+            const isCorrect = (Math.abs(val - q.answer) < 0.0001);
+
+            if (isCorrect) {
+                inputEl.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900', 'animate-pop');
+            } else {
+                inputEl.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900', 'animate-shake');
+            }
+
+            showFeedback(isCorrect, q.explanation);
+        }
+
+        function checkFillSteps() {
+            if (isAnswered) return;
+            const q = questions[currentIdx];
+            let allFilled = true;
+            let allCorrect = true;
+
+            q.steps.forEach((step, idx) => {
+                const inp = document.getElementById(`step-input-${idx}`);
+                const val = parseDecimalVN(inp.value);
+                if (isNaN(val)) allFilled = false;
+            });
+
+            if (!allFilled) {
+                document.getElementById('btn-submit-steps').classList.add('animate-shake');
+                setTimeout(() => document.getElementById('btn-submit-steps').classList.remove('animate-shake'), 400);
+                return;
+            }
+
+            isAnswered = true;
+            document.getElementById('btn-submit-steps').disabled = true;
+
+            q.steps.forEach((step, idx) => {
+                const inp = document.getElementById(`step-input-${idx}`);
+                inp.disabled = true;
+                const val = parseDecimalVN(inp.value);
+                if (Math.abs(val - step.answer) < 0.0001) {
+                    inp.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                } else {
+                    allCorrect = false;
+                    inp.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900');
+                }
+            });
+
+            showFeedback(allCorrect, q.explanation);
+        }
+
+        function showFeedback(isCorrect, explanation) {
+            const fbArea = document.getElementById('feedback-area');
+            const fbIcon = document.getElementById('feedback-icon');
+            const fbTitle = document.getElementById('feedback-title');
+            const fbExplain = document.getElementById('feedback-explain');
+
+            fbArea.classList.remove('hidden');
+
+            if (isCorrect) {
+                playSound('correct');
+                score += 10;
+                document.getElementById('score-display').innerText = score;
+                fbArea.className = 'mt-6 p-5 rounded-2xl border-2 bg-emerald-50 border-emerald-300 text-emerald-900 animate-pop';
+                fbIcon.className = 'w-10 h-10 rounded-full flex items-center justify-center text-white text-xl shrink-0 bg-emerald-500';
+                fbIcon.innerHTML = '<i class="fa-solid fa-check"></i>';
+                fbTitle.innerText = 'Chính xác! +10 điểm';
+            } else {
+                playSound('wrong');
+                fbArea.className = 'mt-6 p-5 rounded-2xl border-2 bg-rose-50 border-rose-300 text-rose-900';
+                fbIcon.className = 'w-10 h-10 rounded-full flex items-center justify-center text-white text-xl shrink-0 bg-rose-500';
+                fbIcon.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                fbTitle.innerText = 'Chưa chính xác rồi! Xem lời giải nhé:';
+            }
+
+            fbExplain.innerText = explanation;
+
+            userHistory.push({
+                index: currentIdx + 1,
+                level: questions[currentIdx].level,
+                isCorrect: isCorrect,
+                explain: explanation
+            });
+        }
+
+        function nextQuestion() {
+            playSound('click');
+            if (currentIdx < questions.length - 1) {
+                currentIdx++;
+                updateHeaderStats();
+                renderCurrentQuestion();
+            } else {
+                showFinalResults();
+            }
+        }
+
+        /* =========================================================================
+           6. BẢNG TỔNG KẾT & HIỆU ỨNG PHÁO HOA CHÚC MỪNG
+           ========================================================================= */
+        function showFinalResults() {
+            playSound('win');
+            document.getElementById('quiz-container').classList.add('hidden');
+            const resContainer = document.getElementById('result-container');
+            resContainer.classList.remove('hidden');
+
+            const correctCount = userHistory.filter(h => h.isCorrect).length;
+            document.getElementById('final-score').innerText = `${score} / ${questions.length * 10}`;
+            document.getElementById('final-correct').innerText = `${correctCount} / ${questions.length}`;
+
+            let title = '';
+            let subtitle = '';
+            let rank = '';
+
+            if (correctCount >= 22) {
+                title = 'Siêu Đẳng! Bậc Thầy Phép Nhân!';
+                subtitle = 'Em đã làm chủ hoàn toàn kỹ năng đặt tính nhân và tách dấu phẩy ở tích!';
+                rank = 'Bậc Thầy';
+                confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 } });
+            } else if (correctCount >= 17) {
+                title = 'Rất Tốt! Cố Gắng Thêm Chút Nữa!';
+                subtitle = 'Em đã đặt tính rất cẩn thận và vận dụng tốt vào giải toán thực tế.';
+                rank = 'Chuyên Gia';
+                confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+            } else {
+                title = 'Hoàn Thành 25 Thử Thách!';
+                subtitle = 'Hãy quay lại Phòng Thí Nghiệm tách dấu phẩy và chơi lại với bộ số liệu mới để đạt điểm cao hơn nhé!';
+                rank = 'Tập Sự';
+            }
+
+            document.getElementById('result-title').innerText = title;
+            document.getElementById('result-subtitle').innerText = subtitle;
+            document.getElementById('final-rank').innerText = rank;
+
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = userHistory.map(item => `
+                <div class="p-3 rounded-xl bg-white border ${item.isCorrect ? 'border-emerald-200' : 'border-rose-200'} flex items-start gap-3">
+                    <span class="w-6 h-6 rounded-full ${item.isCorrect ? 'bg-emerald-500' : 'bg-rose-500'} text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                        ${item.isCorrect ? '<i class="fa-solid fa-check"></i>' : '<i class="fa-solid fa-xmark"></i>'}
+                    </span>
+                    <div>
+                        <div class="font-bold text-slate-800">Câu ${item.index} <span class="text-xs font-normal text-slate-500">(${item.level})</span></div>
+                        <div class="text-xs text-slate-600 mt-0.5">${item.explain}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.onload = function() {
+            renderMultLab();
+        };
+    </script>
+</body>
+</html>
