@@ -1,0 +1,1930 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khám Phá & Chinh Phục Hình Tròn - Toán Học Tương Tác</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Font Google: Nunito -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tải Confetti hiệu ứng chúc mừng -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Tải Font Awesome cho biểu tượng -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 50%, #fbcfe8 100%);
+            min-height: 100vh;
+            user-select: none;
+        }
+
+        /* Hiệu ứng thẻ nổi */
+        .card-3d {
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 10px 25px -5px rgba(219, 39, 119, 0.15), 0 8px 10px -6px rgba(219, 39, 119, 0.1);
+        }
+        .card-3d:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(219, 39, 119, 0.25), 0 8px 10px -6px rgba(219, 39, 119, 0.15);
+        }
+
+        /* Nút bấm kiểu trò chơi */
+        .btn-game {
+            transition: all 0.15s ease;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+        }
+        .btn-game:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.15);
+        }
+
+        /* Hoạt ảnh lắc khi sai */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Hoạt ảnh nảy khi đúng */
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop {
+            animation: pop 0.3s ease-out;
+        }
+
+        /* Phần tử SVG có thể nhấn chọn */
+        .svg-clickable {
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .svg-clickable:hover {
+            filter: brightness(1.15);
+        }
+
+        /* Tùy chỉnh thanh cuộn */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col justify-between">
+
+    <!-- Thanh điều hướng trên cùng -->
+    <header class="bg-white/90 backdrop-blur-md sticky top-0 z-50 border-b border-pink-100 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('theory')">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-pink-600 to-rose-500 flex items-center justify-center text-white font-black text-xl shadow-md">
+                    <i class="fa-regular fa-circle"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg sm:text-xl text-pink-950 leading-tight">Hình Tròn</h1>
+                    <p class="text-xs text-pink-600 font-semibold">Khám Phá Số π, Bánh Xe Lăn & Diện Tích</p>
+                </div>
+            </div>
+
+            <!-- Bộ chuyển đổi chế độ -->
+            <nav class="flex bg-pink-100/80 p-1 rounded-xl">
+                <button id="tab-theory" onclick="switchTab('theory')" class="px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all bg-white text-pink-700 shadow-sm flex items-center gap-2">
+                    <i class="fa-solid fa-compass"></i> <span class="hidden sm:inline">Phòng</span> Khám Phá
+                </button>
+                <button id="tab-practice" onclick="switchTab('practice')" class="px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all text-pink-700 hover:text-pink-900 flex items-center gap-2">
+                    <i class="fa-solid fa-gamepad"></i> 25 Thử Thách <span class="hidden sm:inline">Thực Tế</span>
+                </button>
+            </nav>
+
+            <!-- Nút bật/tắt âm thanh -->
+            <button id="btn-sound" onclick="toggleSound()" class="w-9 h-9 rounded-full bg-pink-50 hover:bg-pink-100 text-pink-600 flex items-center justify-center transition-colors border border-pink-200" title="Bật/Tắt âm thanh">
+                <i id="icon-sound" class="fa-solid fa-volume-high"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Nội dung chính -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ==================== PHẦN 1: KHÁM PHÁ TRỰC QUAN & CÔNG THỨC ==================== -->
+        <section id="section-theory" class="space-y-8 animate-fade-in">
+            
+            <!-- Banner giới thiệu -->
+            <div class="bg-gradient-to-r from-pink-600 to-rose-600 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+                <div class="relative z-10 max-w-2xl">
+                    <span class="inline-block px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-xs font-bold uppercase tracking-wider mb-3">
+                        <i class="fa-solid fa-wand-magic-sparkles text-yellow-300 mr-1"></i> Phòng Thí Nghiệm Khám Phá
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-black mb-2">Bí Mật Của Hình Tròn & Số 3,14</h2>
+                    <p class="text-pink-50 text-sm sm:text-base leading-relaxed">
+                        Tại sao bánh xe lại có hình tròn? Làm sao biết một vòng bánh xe đạp lăn được bao xa trên mặt đường? Hãy tự tay điều khiển <strong>3 thí nghiệm tương tác</strong> dưới đây để khám phá nhé!
+                    </p>
+                </div>
+                <!-- Hình minh họa trang trí SVG -->
+                <div class="hidden md:flex absolute right-10 top-1/2 -translate-y-1/2 items-center justify-center opacity-30">
+                    <svg width="140" height="140" viewBox="0 0 140 140">
+                        <circle cx="70" cy="70" r="55" fill="none" stroke="white" stroke-width="4"/>
+                        <line x1="15" y1="70" x2="125" y2="70" stroke="#fde047" stroke-width="3" stroke-dasharray="5,4"/>
+                        <line x1="70" y1="70" x2="108" y2="32" stroke="#bae6fd" stroke-width="3"/>
+                        <circle cx="70" cy="70" r="5" fill="white"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 1. Quy ước ký hiệu đại lượng -->
+            <div class="bg-white rounded-3xl p-6 shadow-md border border-pink-100">
+                <h3 class="text-lg font-extrabold text-slate-800 mb-4 flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-tags"></i></span>
+                    1. Quy ước tên các đại lượng của Hình tròn
+                </h3>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4">
+                    <div class="bg-pink-50 border-2 border-pink-200 rounded-2xl p-3.5 text-center">
+                        <div class="text-3xl font-black text-pink-600 mb-1">O</div>
+                        <div class="font-bold text-slate-700 text-sm">Tâm đường tròn</div>
+                        <div class="text-[11px] text-slate-500 mt-1">(Điểm chính giữa)</div>
+                    </div>
+                    <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3.5 text-center">
+                        <div class="text-3xl font-black text-sky-600 mb-1">r</div>
+                        <div class="font-bold text-slate-700 text-sm">Bán kính</div>
+                        <div class="text-[11px] text-slate-500 mt-1">(Từ tâm O ra viền)</div>
+                    </div>
+                    <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-3.5 text-center">
+                        <div class="text-3xl font-black text-indigo-600 mb-1">d</div>
+                        <div class="font-bold text-slate-700 text-sm">Đường kính</div>
+                        <div class="text-[11px] text-slate-500 mt-1">(d = r × 2)</div>
+                    </div>
+                    <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3.5 text-center">
+                        <div class="text-3xl font-black text-emerald-600 mb-1">C</div>
+                        <div class="font-bold text-slate-700 text-sm">Chu vi</div>
+                        <div class="text-[11px] text-slate-500 mt-1">(Độ dài đường tròn)</div>
+                    </div>
+                    <div class="col-span-2 sm:col-span-1 bg-amber-50 border-2 border-amber-200 rounded-2xl p-3.5 text-center">
+                        <div class="text-3xl font-black text-amber-600 mb-1">S</div>
+                        <div class="font-bold text-slate-700 text-sm">Diện tích</div>
+                        <div class="text-[11px] text-slate-500 mt-1">(Bề mặt bên trong)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. KHÁM PHÁ 1: THÍ NGHIỆM LĂN BÁNH XE ĐO CHU VI & ỨNG DỤNG THỰC TẾ -->
+            <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-emerald-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                    <h3 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-bicycle"></i></span>
+                        2. Khám phá 1: Trải phẳng đường tròn & Ứng dụng lăn bánh xe!
+                    </h3>
+                    <span class="text-xs font-extrabold px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full">Tại sao C = 3,14 × d?</span>
+                </div>
+                <p class="text-sm text-slate-600 mb-4">
+                    Hãy kéo thanh trượt <strong>"Lăn bánh xe"</strong> bên dưới để xem sợi dây màu xanh quấn quanh bánh xe trải dài ra mặt đường như thế nào. Em sẽ thấy <strong>1 vòng bánh xe lăn được quãng đường đúng bằng 3,14 lần đường kính (d)</strong>!
+                </p>
+
+                <!-- Sân khấu mô phỏng bánh xe lăn -->
+                <div class="bg-slate-50 rounded-2xl border-2 border-slate-200 p-4 overflow-hidden">
+                    <svg id="wheel-svg" viewBox="0 0 680 175" class="w-full h-44 overflow-visible">
+                        <!-- Mặt đường -->
+                        <line x1="30" y1="130" x2="650" y2="130" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+                        
+                        <!-- Thước đo bằng đường kính d bên dưới mặt đường -->
+                        <g id="diameter-rulers">
+                            <!-- 1d -->
+                            <rect x="70" y="138" width="100" height="18" rx="4" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.5"/>
+                            <text x="120" y="151" text-anchor="middle" font-weight="800" font-size="11" fill="#4338ca">1 × d</text>
+                            <!-- 2d -->
+                            <rect x="170" y="138" width="100" height="18" rx="4" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.5"/>
+                            <text x="220" y="151" text-anchor="middle" font-weight="800" font-size="11" fill="#4338ca">2 × d</text>
+                            <!-- 3d -->
+                            <rect x="270" y="138" width="100" height="18" rx="4" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.5"/>
+                            <text x="320" y="151" text-anchor="middle" font-weight="800" font-size="11" fill="#4338ca">3 × d</text>
+                            <!-- 0.14d -->
+                            <rect x="370" y="138" width="14" height="18" rx="2" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5"/>
+                            <text x="392" y="151" text-anchor="start" font-weight="900" font-size="11" fill="#b45309">+ 0,14 × d</text>
+                        </g>
+
+                        <!-- Vệt sơn xanh lá in trên mặt đường khi bánh xe lăn (Chu vi C) -->
+                        <line id="wheel-track" x1="70" y1="130" x2="70" y2="130" stroke="#10b981" stroke-width="7" stroke-linecap="round"/>
+                        
+                        <!-- Nhóm bánh xe chuyển động -->
+                        <g id="wheel-group" transform="translate(70, 80)">
+                            <!-- Vành bánh xe -->
+                            <circle cx="0" cy="0" r="50" fill="#fce7f3" stroke="#db2777" stroke-width="4"/>
+                            <!-- Nan hoa -->
+                            <line x1="-50" y1="0" x2="50" y2="0" stroke="#f472b6" stroke-width="2" stroke-dasharray="4,4"/>
+                            <line x1="0" y1="-50" x2="0" y2="50" stroke="#f472b6" stroke-width="2" stroke-dasharray="4,4"/>
+                            <!-- Điểm đánh dấu màu xanh lá chạm đất ban đầu (ở dưới đáy: 0, 50) -->
+                            <circle cx="0" cy="50" r="7" fill="#10b981" stroke="white" stroke-width="2"/>
+                            <circle cx="0" cy="0" r="5" fill="#db2777"/>
+                        </g>
+
+                        <!-- Nhãn thông số trực tiếp -->
+                        <text id="wheel-status-text" x="340" y="22" text-anchor="middle" font-weight="900" font-size="14" fill="#065f46">
+                            Kéo thanh trượt để bánh xe lăn đủ 1 vòng!
+                        </text>
+                    </svg>
+
+                    <!-- Thanh điều khiển lăn bánh xe & chọn đường kính -->
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center mt-2 pt-3 border-t border-slate-200">
+                        <div class="sm:col-span-7">
+                            <div class="flex justify-between text-xs font-extrabold mb-1">
+                                <span class="text-emerald-700"><i class="fa-solid fa-play mr-1"></i>Lăn bánh xe (0% → 100% vòng):</span>
+                                <span id="wheel-pct-label" class="text-emerald-600">0% (0 cm)</span>
+                            </div>
+                            <input type="range" id="slider-wheel-roll" min="0" max="100" value="0" oninput="updateWheelSim()" class="w-full accent-emerald-600 cursor-pointer h-2.5 bg-emerald-100 rounded-lg">
+                        </div>
+                        <div class="sm:col-span-5 flex items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
+                            <span class="text-xs font-bold text-slate-600">Đường kính bánh (d):</span>
+                            <select id="select-wheel-d" onchange="updateWheelSim()" class="font-black text-sm text-pink-700 bg-pink-50 border border-pink-200 rounded-lg px-2 py-1 focus:outline-none">
+                                <option value="10">d = 10 cm</option>
+                                <option value="20" selected>d = 20 cm</option>
+                                <option value="50">d = 50 cm</option>
+                                <option value="100">d = 100 cm</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ứng dụng thực tế của Chu vi hình tròn -->
+                <div class="mt-4 bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4">
+                    <h4 class="font-extrabold text-emerald-900 text-sm mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-earth-asia text-emerald-600"></i> Ứng dụng thực tế cực hay của Chu vi hình tròn (C):
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-slate-700">
+                        <div class="bg-white p-3 rounded-xl border border-emerald-100">
+                            <strong class="text-emerald-700 block mb-1"><i class="fa-solid fa-bicycle mr-1"></i> 1. Tính quãng đường xe chạy:</strong>
+                            Mỗi khi bánh xe quay <strong>1 vòng</strong>, xe đi được quãng đường đúng bằng <strong>1 Chu vi (C)</strong> của bánh xe. Quay <em>n</em> vòng thì đi được <strong>C × n</strong>!
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-emerald-100">
+                            <strong class="text-emerald-700 block mb-1"><i class="fa-solid fa-ring mr-1"></i> 2. Uốn dây thép, làm hàng rào:</strong>
+                            Muốn uốn một chiếc vòng thép tròn, viền ren quanh khăn trải bàn tròn, hay rào quanh bồn hoa tròn, ta phải tính <strong>Chu vi C</strong>.
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-emerald-100">
+                            <strong class="text-emerald-700 block mb-1"><i class="fa-solid fa-tape mr-1"></i> 3. Đo đường kính thân cây cổ thụ:</strong>
+                            Không thể bổ đôi thân cây để đo đường kính! Người ta lấy thước dây quấn quanh thân cây đo <strong>Chu vi C</strong>, rồi chia cho 3,14 để tìm ra <strong>đường kính d = C : 3,14</strong>!
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. KHÁM PHÁ 2: CẮT GHÉP HÌNH TRÒN THÀNH HÌNH CHỮ NHẬT ĐỂ HIỂU DIỆN TÍCH (S) -->
+            <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-amber-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                    <h3 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-pizza-slice"></i></span>
+                        3. Khám phá 2: Tại sao Diện tích hình tròn S = 3,14 × r × r?
+                    </h3>
+                    <span class="text-xs font-extrabold px-3 py-1 bg-amber-100 text-amber-800 rounded-full">Biến hình kỳ diệu</span>
+                </div>
+                <p class="text-sm text-slate-600 mb-4">
+                    Hãy quan sát cách chia chiếc bánh hình tròn thành <strong>16 miếng bằng nhau</strong> rồi xếp đan xen lại! Em sẽ thấy nó biến thành một <strong>hình chữ nhật</strong> có chiều dài bằng <strong>nửa chu vi (3,14 × r)</strong> và chiều rộng bằng <strong>bán kính (r)</strong>!
+                </p>
+
+                <div class="bg-slate-50 rounded-2xl border-2 border-slate-200 p-4 flex flex-col items-center">
+                    <div id="area-discovery-stage" class="w-full max-w-xl flex flex-col sm:flex-row items-center justify-around gap-4 py-2">
+                        <!-- Hình tròn chia 16 múi -->
+                        <div class="text-center">
+                            <svg id="pizza-circle-svg" viewBox="0 0 180 180" class="w-40 h-40 mx-auto"></svg>
+                            <span class="text-xs font-extrabold text-pink-700">Hình tròn bán kính r</span>
+                        </div>
+
+                        <div class="text-2xl text-amber-500 font-black">
+                            <i class="fa-solid fa-arrow-right hidden sm:inline"></i>
+                            <i class="fa-solid fa-arrow-down sm:hidden"></i>
+                        </div>
+
+                        <!-- Hình chữ nhật ghép từ 16 múi -->
+                        <div class="text-center">
+                            <svg id="pizza-rect-svg" viewBox="0 0 260 150" class="w-60 h-36 mx-auto"></svg>
+                            <span class="text-xs font-extrabold text-amber-800">Ghép thành Hình chữ nhật!</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 text-center text-xs sm:text-sm font-bold text-amber-950">
+                        Diện tích hình chữ nhật = Chiều dài × Chiều rộng = <span class="text-pink-600 font-black">(3,14 × r)</span> × <span class="text-sky-600 font-black">r</span> = <span class="text-emerald-700 font-black">3,14 × r × r</span>!
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. KHÁM PHÁ 3: PHÒNG THÍ NGHIỆM TÍNH TOÁN TƯƠNG TÁC (r, d, C, S) -->
+            <div class="bg-white rounded-3xl p-6 shadow-md border border-pink-100">
+                <h3 class="text-lg font-extrabold text-slate-800 mb-4 flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-lg bg-pink-100 text-pink-600 flex items-center justify-center"><i class="fa-solid fa-flask"></i></span>
+                    4. Phòng thí nghiệm Hình tròn (Kéo thanh trượt thay đổi Bán kính r!)
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                    <!-- Khu vực hiển thị SVG hình tròn động -->
+                    <div class="md:col-span-6 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-300 p-4 flex flex-col items-center justify-center min-h-[260px]">
+                        <svg id="lab-circle-svg" viewBox="0 0 260 240" class="w-64 h-60 overflow-visible">
+                            <!-- Hình tròn -->
+                            <circle id="lab-c-shape" cx="130" cy="120" r="60" fill="#fbcfe8" fill-opacity="0.6" stroke="#db2777" stroke-width="3.5"/>
+                            <!-- Đường kính d (nét đứt ngang) -->
+                            <line id="lab-d-line" x1="70" y1="120" x2="190" y2="120" stroke="#4f46e5" stroke-width="2.5" stroke-dasharray="5,4"/>
+                            <!-- Bán kính r (nét liền chéo lên) -->
+                            <line id="lab-r-line" x1="130" y1="120" x2="172" y2="78" stroke="#0284c7" stroke-width="3"/>
+                            <!-- Tâm O -->
+                            <circle cx="130" cy="120" r="4.5" fill="#be185d"/>
+                            <text x="122" y="114" font-weight="900" font-size="13" fill="#be185d">O</text>
+                            <!-- Nhãn r và d -->
+                            <text id="lab-txt-r" x="156" y="92" font-weight="900" font-size="12" fill="#0284c7">r = 5 cm</text>
+                            <text id="lab-txt-d" x="130" y="136" text-anchor="middle" font-weight="900" font-size="12" fill="#4f46e5">d = 10 cm</text>
+                        </svg>
+                    </div>
+
+                    <!-- Bảng điều khiển & Kết quả -->
+                    <div class="md:col-span-6 space-y-4">
+                        <div>
+                            <div class="flex justify-between text-sm font-bold mb-1">
+                                <span class="text-sky-700">Bán kính (r):</span>
+                                <span id="val-r-display" class="text-sky-600 font-black">5 cm</span>
+                            </div>
+                            <input type="range" id="slider-r" min="2" max="10" value="5" oninput="updateCircleLab()" class="w-full accent-pink-600 cursor-pointer h-2.5 bg-pink-100 rounded-lg">
+                        </div>
+
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2.5 text-sm">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-indigo-700">Đường kính (d = r × 2):</span>
+                                <span id="lab-d-calc" class="font-black text-indigo-600">5 × 2 = 10 cm</span>
+                            </div>
+                            <div class="flex justify-between items-center pt-2 border-t border-slate-200">
+                                <span class="font-bold text-emerald-700">Chu vi (C = 3,14 × d):</span>
+                                <span id="lab-c-calc" class="font-black text-emerald-600 text-base">3,14 × 10 = 31,4 cm</span>
+                            </div>
+                            <div class="flex justify-between items-center pt-2 border-t border-slate-200">
+                                <span class="font-bold text-amber-700">Diện tích (S = 3,14 × r × r):</span>
+                                <span id="lab-s-calc" class="font-black text-amber-600 text-base">3,14 × 5 × 5 = 78,5 cm²</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. Hệ thống công thức đầy đủ (Cơ bản & Công thức ngược) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Nhóm công thức Chu vi & Đường kính -->
+                <div class="bg-white rounded-3xl p-6 shadow-md border-t-4 border-emerald-500 card-3d">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl font-black">C</div>
+                        <div>
+                            <h4 class="font-extrabold text-lg text-slate-800">Nhóm Công Thức Chu Vi</h4>
+                            <p class="text-xs text-slate-500">Đơn vị độ dài: mm, cm, dm, m, km...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div class="bg-emerald-50/70 p-3.5 rounded-2xl border border-emerald-100">
+                            <div class="text-xs font-bold text-emerald-700 uppercase mb-1">1. Tính Chu vi (C)</div>
+                            <div class="text-base sm:text-lg font-black text-slate-800 space-y-1">
+                                <div>• Khi biết đường kính (d): <span class="text-emerald-700">C = 3,14 × d</span></div>
+                                <div>• Khi biết bán kính (r): <span class="text-sky-700">C = 3,14 × r × 2</span></div>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                            <div class="text-xs font-bold text-slate-600 uppercase mb-1">2. Công thức ngược tìm d và r khi biết C</div>
+                            <div class="text-sm font-extrabold text-slate-800 space-y-1">
+                                <div>• Tìm đường kính: <span class="text-indigo-600">d = C : 3,14</span></div>
+                                <div>• Tìm bán kính: <span class="text-sky-600">r = C : 3,14 : 2</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nhóm công thức Diện tích & Bán kính -->
+                <div class="bg-white rounded-3xl p-6 shadow-md border-t-4 border-amber-500 card-3d">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl font-black">S</div>
+                        <div>
+                            <h4 class="font-extrabold text-lg text-slate-800">Nhóm Công Thức Diện Tích</h4>
+                            <p class="text-xs text-slate-500">Đơn vị diện tích: mm², cm², dm², m², km²...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div class="bg-amber-50/70 p-3.5 rounded-2xl border border-amber-100">
+                            <div class="text-xs font-bold text-amber-700 uppercase mb-1">1. Tính Diện tích (S)</div>
+                            <div class="text-lg font-black text-slate-800">S = 3,14 × r × r</div>
+                            <p class="text-xs text-slate-600 mt-1">Muốn tính diện tích hình tròn, ta lấy số 3,14 nhân với bán kính rồi nhân với bán kính.</p>
+                        </div>
+
+                        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                            <div class="text-xs font-bold text-slate-600 uppercase mb-1">2. Mẹo tính Diện tích khi biết Đường kính (d) hoặc Chu vi (C)</div>
+                            <div class="text-xs font-bold text-slate-700 space-y-1">
+                                <div>• Bước 1: Luôn phải tìm <strong>bán kính r</strong> trước (<span class="text-indigo-600">r = d : 2</span> hoặc <span class="text-emerald-600">r = C : 3,14 : 2</span>).</div>
+                                <div>• Bước 2: Sau đó mới áp dụng <span class="text-amber-700">S = 3,14 × r × r</span>!</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. Hệ thống công thức đầy đủ (Cơ bản & Công thức ngược) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Nhóm công thức Chu vi & Đường kính -->
+                <div class="bg-white rounded-3xl p-6 shadow-md border-t-4 border-emerald-500 card-3d">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl font-black">C</div>
+                        <div>
+                            <h4 class="font-extrabold text-lg text-slate-800">Nhóm Công Thức Chu Vi</h4>
+                            <p class="text-xs text-slate-500">Đơn vị độ dài: mm, cm, dm, m, km...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div class="bg-emerald-50/70 p-3.5 rounded-2xl border border-emerald-100">
+                            <div class="text-xs font-bold text-emerald-700 uppercase mb-1">1. Tính Chu vi (C)</div>
+                            <div class="text-base sm:text-lg font-black text-slate-800 space-y-1">
+                                <div>• Khi biết đường kính (d): <span class="text-emerald-700">C = d × 3,14</span></div>
+                                <div>• Khi biết bán kính (r): <span class="text-sky-700">C = r × 2 × 3,14</span></div>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                            <div class="text-xs font-bold text-slate-600 uppercase mb-1">2. Công thức ngược tìm d và r khi biết C</div>
+                            <div class="text-sm font-extrabold text-slate-800 space-y-1">
+                                <div>• Tìm đường kính: <span class="text-indigo-600">d = C : 3,14</span></div>
+                                <div>• Tìm bán kính: <span class="text-sky-600">r = C : 3,14 : 2</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nhóm công thức Diện tích & Bán kính -->
+                <div class="bg-white rounded-3xl p-6 shadow-md border-t-4 border-amber-500 card-3d">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl font-black">S</div>
+                        <div>
+                            <h4 class="font-extrabold text-lg text-slate-800">Nhóm Công Thức Diện Tích</h4>
+                            <p class="text-xs text-slate-500">Đơn vị diện tích: mm², cm², dm², m², km²...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div class="bg-amber-50/70 p-3.5 rounded-2xl border border-amber-100">
+                            <div class="text-xs font-bold text-amber-700 uppercase mb-1">1. Tính Diện tích (S)</div>
+                            <div class="text-lg font-black text-slate-800">S = r × r × 3,14</div>
+                            <p class="text-xs text-slate-600 mt-1">Muốn tính diện tích hình tròn, ta lấy bán kính nhân với bán kính rồi nhân với số 3,14.</p>
+                        </div>
+
+                        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                            <div class="text-xs font-bold text-slate-600 uppercase mb-1">2. Mẹo tính Diện tích khi biết Đường kính (d) hoặc Chu vi (C)</div>
+                            <div class="text-xs font-bold text-slate-700 space-y-1">
+                                <div>• Bước 1: Luôn phải tìm <strong>bán kính r</strong> trước (<span class="text-indigo-600">r = d : 2</span> hoặc <span class="text-emerald-600">r = C : 3,14 : 2</span>).</div>
+                                <div>• Bước 2: Sau đó mới áp dụng <span class="text-amber-700">S = r × r × 3,14</span>!</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nút bắt đầu luyện tập -->
+            <div class="text-center pt-4">
+                <button onclick="startNewGame()" class="btn-game bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 text-white font-black text-lg px-8 py-4 rounded-2xl inline-flex items-center gap-3 shadow-lg">
+                    <span>Sẵn Sàng! Chinh Phục 25 Thử Thách Thực Tế</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== PHẦN 2: LUYỆN TẬP TƯƠNG TÁC (25 CÂU HỎI) ==================== -->
+        <section id="section-practice" class="hidden space-y-6">
+            
+            <!-- Thanh trạng thái trò chơi -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-pink-100 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <span id="badge-level" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-pink-100 text-pink-700">
+                        Cấp độ 1: Khởi động
+                    </span>
+                    <span class="text-sm font-bold text-slate-500">
+                        Câu <span id="q-current" class="text-slate-800 font-black">1</span> / <span id="q-total">25</span>
+                    </span>
+                </div>
+
+                <!-- Thanh tiến trình -->
+                <div class="flex-grow max-w-xs bg-slate-100 h-3 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="bg-gradient-to-r from-pink-500 to-rose-500 h-full transition-all duration-500 rounded-full" style="width: 4%"></div>
+                </div>
+
+                <!-- Điểm số & Nút tạo đề mới -->
+                <div class="flex items-center gap-3">
+                    <div class="bg-amber-50 border border-amber-200 px-3 py-1 rounded-xl flex items-center gap-1.5">
+                        <i class="fa-solid fa-star text-amber-500"></i>
+                        <span id="score-display" class="font-black text-amber-700">0</span>
+                    </div>
+                    <button onclick="confirmRestart()" class="text-xs font-bold text-slate-500 hover:text-pink-600 bg-slate-100 hover:bg-pink-50 px-3 py-1.5 rounded-xl transition-colors flex items-center gap-1" title="Tạo bộ đề mới với số liệu khác">
+                        <i class="fa-solid fa-rotate"></i> Đề mới
+                    </button>
+                </div>
+            </div>
+
+            <!-- Khu vực hiển thị câu hỏi chính -->
+            <div id="quiz-container" class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-pink-100 relative overflow-hidden">
+                <!-- Nội dung câu hỏi sẽ được render động bằng JavaScript -->
+            </div>
+
+            <!-- Khu vực Bảng Tổng Kết Kết Quả (Ẩn cho đến khi hoàn thành) -->
+            <div id="result-container" class="hidden bg-white rounded-3xl p-6 sm:p-10 shadow-xl border border-pink-100 text-center space-y-6">
+                <div class="w-24 h-24 mx-auto rounded-full bg-gradient-to-tr from-amber-400 to-yellow-500 text-white flex items-center justify-center text-5xl shadow-lg animate-bounce">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <div>
+                    <h2 id="result-title" class="text-2xl sm:text-3xl font-black text-slate-800">Chúc Mừng Hoàn Thành!</h2>
+                    <p id="result-subtitle" class="text-slate-500 mt-1">Bạn đã hoàn thành xuất sắc 25 thử thách thực tế về Hình tròn.</p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-4 max-w-md mx-auto">
+                    <div class="bg-pink-50 p-4 rounded-2xl border border-pink-100">
+                        <div class="text-xs font-bold text-pink-600 uppercase">Tổng điểm</div>
+                        <div id="final-score" class="text-2xl font-black text-pink-900 mt-1">250/250</div>
+                    </div>
+                    <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-100">
+                        <div class="text-xs font-bold text-emerald-600 uppercase">Số câu đúng</div>
+                        <div id="final-correct" class="text-2xl font-black text-emerald-900 mt-1">25/25</div>
+                    </div>
+                    <div class="bg-amber-50 p-4 rounded-2xl border border-amber-100">
+                        <div class="text-xs font-bold text-amber-600 uppercase">Danh hiệu</div>
+                        <div id="final-rank" class="text-base font-black text-amber-700 mt-2">Bậc Thầy</div>
+                    </div>
+                </div>
+
+                <!-- Xem lại chi tiết từng câu -->
+                <div class="text-left max-w-2xl mx-auto bg-slate-50 rounded-2xl p-4 border border-slate-200 max-h-72 overflow-y-auto space-y-2" id="review-list">
+                    <!-- Danh sách xem lại -->
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-4 pt-2">
+                    <button onclick="switchTab('theory')" class="btn-game bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-6 py-3 rounded-2xl">
+                        <i class="fa-solid fa-compass mr-2"></i> Quay Lại Phòng Khám Phá
+                    </button>
+                    <button onclick="startNewGame()" class="btn-game bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 text-white font-black px-8 py-3 rounded-2xl shadow-md">
+                        <i class="fa-solid fa-rotate-right mr-2"></i> Chơi Lại Với Số Liệu Mới
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Hộp thoại xác nhận làm lại -->
+    <div id="modal-restart" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl text-center space-y-4 animate-pop">
+            <div class="w-14 h-14 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mx-auto">
+                <i class="fa-solid fa-rotate"></i>
+            </div>
+            <h3 class="font-black text-xl text-slate-800">Tạo Bộ Đề Mới?</h3>
+            <p class="text-sm text-slate-600">Toàn bộ các con số trong 25 bài tập thực tế sẽ được thay đổi ngẫu nhiên hoàn toàn mới và điểm số hiện tại sẽ đặt lại từ đầu.</p>
+            <div class="flex gap-3 pt-2">
+                <button onclick="closeRestartModal()" class="flex-1 py-2.5 rounded-xl font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Hủy</button>
+                <button onclick="closeRestartModal(); startNewGame();" class="flex-1 py-2.5 rounded-xl font-black bg-pink-600 text-white hover:bg-pink-700">Đồng Ý</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chân trang -->
+    <footer class="text-center py-4 text-xs text-pink-950/60 font-semibold">
+        Ứng dụng Khám Phá & Học Toán Tương Tác • Chủ đề: Hình Tròn (O, r, d, C, S)
+    </footer>
+
+    <!-- ==================== MÃ JAVASCRIPT ĐIỀU KHIỂN TOÀN BỘ ỨNG DỤNG ==================== -->
+    <script>
+        /* =========================================================================
+           1. HỆ THỐNG ÂM THANH TỔNG HỢP (WEB AUDIO API)
+           ========================================================================= */
+        let soundEnabled = true;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                    osc.start(now);
+                    osc.stop(now + 0.4);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(150, now + 0.25);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'click') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(600, now);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                    osc.start(now);
+                    osc.stop(now + 0.06);
+                } else if (type === 'win') {
+                    osc.type = 'sine';
+                    [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+                    });
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+                    osc.start(now);
+                    osc.stop(now + 0.6);
+                }
+            } catch (e) {
+                console.warn("Audio error:", e);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('icon-sound');
+            if (soundEnabled) {
+                icon.className = 'fa-solid fa-volume-high';
+                playSound('click');
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-slate-400';
+            }
+        }
+
+        // Làm tròn số thập phân tránh sai số dấu phẩy động JS (vd: 31.400000000000002 -> 31.4)
+        function roundNum(num) {
+            return Math.round(num * 10000) / 10000;
+        }
+
+        /* =========================================================================
+           2. ĐIỀU HƯỚNG TAB & 3 PHÒNG KHÁM PHÁ TƯƠNG TÁC
+           ========================================================================= */
+        function switchTab(tabName) {
+            playSound('click');
+            const secTheory = document.getElementById('section-theory');
+            const secPractice = document.getElementById('section-practice');
+            const btnTheory = document.getElementById('tab-theory');
+            const btnPractice = document.getElementById('tab-practice');
+
+            if (tabName === 'theory') {
+                secTheory.classList.remove('hidden');
+                secPractice.classList.add('hidden');
+                btnTheory.className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all bg-white text-pink-700 shadow-sm flex items-center gap-2';
+                btnPractice.className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all text-pink-700 hover:text-pink-900 flex items-center gap-2';
+            } else {
+                secTheory.classList.add('hidden');
+                secPractice.classList.remove('hidden');
+                btnPractice.className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all bg-white text-pink-700 shadow-sm flex items-center gap-2';
+                btnTheory.className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all text-pink-700 hover:text-pink-900 flex items-center gap-2';
+                if (questions.length === 0) startNewGame();
+            }
+        }
+
+        // Khám phá 1: Mô phỏng lăn bánh xe đo chu vi C = d * 3.14
+        function updateWheelSim() {
+            const pct = parseInt(document.getElementById('slider-wheel-roll').value);
+            const dCm = parseInt(document.getElementById('select-wheel-d').value);
+            const cCm = roundNum(dCm * 3.14);
+            const currentDistCm = roundNum((cCm * pct) / 100);
+
+            // Trên SVG: bán kính rPx = 50 => đường kính dPx = 100 => chu vi cPx = 314
+            const startX = 70;
+            const cPx = 314;
+            const movePx = (cPx * pct) / 100;
+            const currentX = startX + movePx;
+            const angleDeg = (360 * pct) / 100;
+
+            document.getElementById('wheel-group').setAttribute('transform', `translate(${currentX}, 80) rotate(${angleDeg})`);
+            document.getElementById('wheel-track').setAttribute('x2', currentX);
+
+            document.getElementById('wheel-pct-label').innerText = `${pct}% (${currentDistCm} cm)`;
+
+            const statusTxt = document.getElementById('wheel-status-text');
+            if (pct === 0) {
+                statusTxt.innerText = `Bánh xe có đường kính d = ${dCm} cm. Hãy kéo thanh trượt để lăn!`;
+            } else if (pct < 100) {
+                statusTxt.innerText = `Đang lăn được ${pct}% vòng → Quãng đường: ${currentDistCm} cm`;
+            } else {
+                statusTxt.innerText = `Lăn trọn 1 vòng! Quãng đường = Chu vi C = 3,14 × ${dCm} = ${cCm} cm!`;
+            }
+        }
+
+        // Khám phá 2: Vẽ hình tròn 16 múi và hình chữ nhật ghép từ 16 múi
+        function initPizzaAreaDiscovery() {
+            const circleSvg = document.getElementById('pizza-circle-svg');
+            const rectSvg = document.getElementById('pizza-rect-svg');
+            const slices = 16;
+            const cx = 90, cy = 90, r = 72;
+            let cHtml = '';
+
+            for (let i = 0; i < slices; i++) {
+                const a1 = (i * 2 * Math.PI) / slices;
+                const a2 = ((i + 1) * 2 * Math.PI) / slices;
+                const x1 = cx + r * Math.cos(a1);
+                const y1 = cy + r * Math.sin(a1);
+                const x2 = cx + r * Math.cos(a2);
+                const y2 = cy + r * Math.sin(a2);
+                const fill = (i % 2 === 0) ? '#f472b6' : '#fbbf24';
+                cHtml += `<path d="M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2} Z" fill="${fill}" stroke="white" stroke-width="1.2"/>`;
+            }
+            circleSvg.innerHTML = cHtml;
+
+            // Ghép 16 miếng thành hình chữ nhật (8 miếng hướng xuống màu hồng, 8 miếng hướng lên màu vàng)
+            let rHtml = '';
+            const w = 22; // độ rộng đáy mỗi múi
+            const h = 65; // chiều cao = bán kính r
+            const startX = 35, topY = 38;
+
+            for (let i = 0; i < 8; i++) {
+                const x = startX + i * w;
+                // Múi hồng đỉnh ở dưới
+                rHtml += `<polygon points="${x},${topY} ${x + w},${topY} ${x + w/2},${topY + h}" fill="#f472b6" stroke="white" stroke-width="1"/>`;
+                // Múi vàng đỉnh ở trên xen kẽ
+                rHtml += `<polygon points="${x + w/2},${topY + h} ${x + w + w/2},${topY + h} ${x + w},${topY}" fill="#fbbf24" stroke="white" stroke-width="1"/>`;
+            }
+            // Nhãn kích thước hình chữ nhật
+            rHtml += `<text x="128" y="26" text-anchor="middle" font-weight="900" font-size="11" fill="#db2777">Nửa chu vi = C : 2 = 3,14 × r</text>`;
+            rHtml += `<text x="235" y="75" text-anchor="start" font-weight="900" font-size="12" fill="#0284c7">r</text>`;
+            rectSvg.innerHTML = rHtml;
+        }
+
+        // Khám phá 3: Phòng thí nghiệm hình tròn động
+        function updateCircleLab() {
+            const r = parseInt(document.getElementById('slider-r').value);
+            const d = r * 2;
+            const C = roundNum(d * 3.14);
+            const S = roundNum(r * r * 3.14);
+
+            document.getElementById('val-r-display').innerText = `${r} cm`;
+
+            const cx = 130, cy = 120;
+            const rPx = 22 + r * 8;
+            document.getElementById('lab-c-shape').setAttribute('r', rPx);
+
+            // Đường kính ngang
+            const dLine = document.getElementById('lab-d-line');
+            dLine.setAttribute('x1', cx - rPx);
+            dLine.setAttribute('x2', cx + rPx);
+
+            // Bán kính chéo 45 độ
+            const rx = cx + rPx * Math.cos(-Math.PI / 4);
+            const ry = cy + rPx * Math.sin(-Math.PI / 4);
+            const rLine = document.getElementById('lab-r-line');
+            rLine.setAttribute('x2', rx);
+            rLine.setAttribute('y2', ry);
+
+            const txtR = document.getElementById('lab-txt-r');
+            txtR.setAttribute('x', (cx + rx) / 2 + 6);
+            txtR.setAttribute('y', (cy + ry) / 2 - 4);
+            txtR.innerText = `r = ${r} cm`;
+
+            document.getElementById('lab-txt-d').innerText = `d = ${d} cm`;
+
+            document.getElementById('lab-d-calc').innerText = `${r} × 2 = ${d} cm`;
+            document.getElementById('lab-c-calc').innerText = `3,14 × ${d} = ${C} cm`;
+            document.getElementById('lab-s-calc').innerText = `3,14 × ${r} × ${r} = ${S} cm²`;
+        }
+
+        /* =========================================================================
+           3. TRÌNH SINH CÂU HỎI NGẪU NHIÊN ĐA DẠNG (25 CÂU TỪ DỄ ĐẾN KHÓ)
+           ========================================================================= */
+        let questions = [];
+        let currentIdx = 0;
+        let score = 0;
+        let userHistory = [];
+        let isAnswered = false;
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Tạo SVG minh họa hình tròn cho câu hỏi
+        function createCircleQuestionSVG(labelR, labelD, labelCenter, showD = false) {
+            return `
+                <svg viewBox="0 0 240 160" class="w-60 h-40 mx-auto">
+                    <circle cx="120" cy="80" r="62" fill="#fce7f3" stroke="#db2777" stroke-width="3"/>
+                    ${showD 
+                        ? `<line x1="58" y1="80" x2="182" y2="80" stroke="#4f46e5" stroke-width="2.5" stroke-dasharray="5,4"/>
+                           <text x="120" y="72" text-anchor="middle" font-weight="800" font-size="11.5" fill="#3730a3">${labelD}</text>`
+                        : `<line x1="120" y1="80" x2="164" y2="36" stroke="#0284c7" stroke-width="3"/>
+                           <text x="150" y="52" text-anchor="start" font-weight="800" font-size="11.5" fill="#0369a1">${labelR}</text>`
+                    }
+                    <circle cx="120" cy="80" r="4" fill="#be185d"/>
+                    <rect x="65" y="96" width="110" height="24" rx="6" fill="white" stroke="#ec4899" stroke-width="1.5"/>
+                    <text x="120" y="112" text-anchor="middle" font-weight="900" font-size="11" fill="#831843">${labelCenter}</text>
+                </svg>
+            `;
+        }
+
+        function generateQuestionBank() {
+            const qList = [];
+
+            // =========================================================================
+            // CẤP ĐỘ 1: KHỞI ĐỘNG & NHẬN BIẾT (CÂU 1 -> CÂU 6)
+            // =========================================================================
+
+            // --- CÂU 1: TRẮC NGHIỆM CÔNG THỨC CHU VI HÌNH TRÒN ---
+            {
+                const qBank = [
+                    {
+                        q: "Theo chương trình Toán lớp 5, công thức nào dùng để tính <strong>Chu vi (C)</strong> của hình tròn khi biết <strong>đường kính (d)</strong>?",
+                        options: ["C = 3,14 × d", "C = 3,14 × d × d", "C = d : 3,14", "C = 3,14 × d × 2"],
+                        correct: "C = 3,14 × d",
+                        explain: "Muốn tính chu vi hình tròn, ta lấy số 3,14 nhân với đường kính: C = 3,14 × d (hoặc C = 3,14 × r × 2)."
+                    },
+                    {
+                        q: "Theo chương trình Toán lớp 5, công thức nào dùng để tính <strong>Diện tích (S)</strong> của hình tròn có <strong>bán kính (r)</strong>?",
+                        options: ["S = 3,14 × r × r", "S = 3,14 × r × 2", "S = 3,14 × d", "S = 3,14 × r"],
+                        correct: "S = 3,14 × r × r",
+                        explain: "Muốn tính diện tích hình tròn, ta lấy số 3,14 nhân với bán kính rồi nhân với bán kính: S = 3,14 × r × r."
+                    }
+                ];
+                const chosen = qBank[randInt(0, qBank.length - 1)];
+                qList.push({
+                    type: 'mcq',
+                    level: 'Cấp độ 1: Khởi động',
+                    levelColor: 'bg-pink-100 text-pink-700',
+                    title: chosen.q,
+                    options: shuffle([...chosen.options]),
+                    answer: chosen.correct,
+                    explanation: chosen.explain
+                });
+            }
+
+            // --- CÂU 2: TƯƠNG TÁC NHẬN BIẾT BÁN KÍNH VÀ ĐƯỜNG KÍNH TRÊN HÌNH VẼ ---
+            {
+                const askDiameter = randInt(0, 1) === 0;
+                qList.push({
+                    type: 'select_element',
+                    level: 'Cấp độ 1: Nhận biết yếu tố',
+                    levelColor: 'bg-pink-100 text-pink-700',
+                    title: askDiameter
+                        ? `Quan sát hình tròn tâm <strong>O</strong> dưới đây. Em hãy <strong>nhấn chọn</strong> đoạn thẳng nào là <strong>đường kính (d)</strong> của hình tròn?`
+                        : `Quan sát hình tròn tâm <strong>O</strong> dưới đây. Em hãy <strong>nhấn chọn</strong> đoạn thẳng nào là <strong>bán kính (r)</strong> của hình tròn?`,
+                    answer: askDiameter ? 'AB' : 'OC',
+                    explanation: askDiameter
+                        ? `Đoạn thẳng AB đi qua tâm O và nối hai điểm trên đường tròn nên AB là đường kính của hình tròn tâm O.`
+                        : `Đoạn thẳng OC nối từ tâm O đến một điểm trên đường tròn nên OC là bán kính của hình tròn tâm O.`
+                });
+            }
+
+            // --- CÂU 3: TÍNH ĐƯỜNG KÍNH HOẶC BÁN KÍNH CƠ BẢN ---
+            {
+                const r = randInt(4, 18);
+                const d = r * 2;
+                const findD = randInt(0, 1) === 0;
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 1: Khởi động',
+                    levelColor: 'bg-pink-100 text-pink-700',
+                    title: findD
+                        ? `Một chiếc đĩa sứ hình tròn có <strong>bán kính r = ${r} cm</strong>. Tính độ dài <strong>đường kính (d)</strong> của chiếc đĩa đó.`
+                        : `Một mặt trống đồng hình tròn có <strong>đường kính d = ${d} cm</strong>. Tính độ dài <strong>bán kính (r)</strong> của mặt trống đó.`,
+                    customSVG: createCircleQuestionSVG(findD ? `r = ${r} cm` : 'r = ? cm', findD ? 'd = ? cm' : `d = ${d} cm`, findD ? 'd = r × 2' : 'r = d : 2', !findD),
+                    unit: 'cm',
+                    answer: findD ? d : r,
+                    hint: findD ? `Đường kính gấp 2 lần bán kính: d = r × 2.` : `Bán kính bằng một nửa đường kính: r = d : 2.`,
+                    explanation: findD
+                        ? `Đường kính chiếc đĩa sứ là: d = ${r} × 2 = ${d} (cm).`
+                        : `Bán kính mặt trống đồng là: r = ${d} : 2 = ${r} (cm).`
+                });
+            }
+
+            // --- CÂU 4: TÍNH CHU VI HÌNH TRÒN KHI BIẾT ĐƯỜNG KÍNH (d) ---
+            {
+                const d = randInt(5, 20);
+                const C = roundNum(3.14 * d);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 1: Khởi động',
+                    levelColor: 'bg-pink-100 text-pink-700',
+                    title: `Một chiếc bánh pizza hình tròn có <strong>đường kính d = ${d} cm</strong>. Tính <strong>Chu vi (C)</strong> của chiếc bánh pizza đó.`,
+                    customSVG: createCircleQuestionSVG('', `d = ${d} cm`, 'C = ? cm', true),
+                    unit: 'cm',
+                    answer: C,
+                    hint: `Áp dụng công thức: C = 3,14 × d = 3,14 × ${d}.`,
+                    explanation: `Chu vi chiếc bánh pizza là: C = 3,14 × ${d} = ${C} (cm).`
+                });
+            }
+
+            // --- CÂU 5: TÍNH CHU VI HÌNH TRÒN KHI BIẾT BÁN KÍNH (r) ---
+            {
+                const r = randInt(3, 12);
+                const C = roundNum(3.14 * r * 2);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 1: Khởi động',
+                    levelColor: 'bg-pink-100 text-pink-700',
+                    title: `Một chiếc gương soi treo tường hình tròn có <strong>bán kính r = ${r} dm</strong>. Tính <strong>Chu vi (C)</strong> của chiếc gương đó.`,
+                    customSVG: createCircleQuestionSVG(`r = ${r} dm`, '', 'C = ? dm', false),
+                    unit: 'dm',
+                    answer: C,
+                    hint: `Áp dụng công thức: C = 3,14 × r × 2 = 3,14 × ${r} × 2.`,
+                    explanation: `Chu vi chiếc gương hình tròn là: C = 3,14 × ${r} × 2 = ${C} (dm).`
+                });
+            }
+
+            // --- CÂU 6: TÍNH DIỆN TÍCH HÌNH TRÒN KHI BIẾT BÁN KÍNH (r) ---
+            {
+                const r = randInt(2, 10);
+                const S = roundNum(3.14 * r * r);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 1: Khởi động',
+                    levelColor: 'bg-pink-100 text-pink-700',
+                    title: `Một mặt bàn tròn bằng gỗ có <strong>bán kính r = ${r} dm</strong>. Tính <strong>Diện tích (S)</strong> của mặt bàn đó.`,
+                    customSVG: createCircleQuestionSVG(`r = ${r} dm`, '', 'S = ? dm²', false),
+                    unit: 'dm²',
+                    answer: S,
+                    hint: `Áp dụng công thức: S = 3,14 × r × r = 3,14 × ${r} × ${r}.`,
+                    explanation: `Diện tích mặt bàn tròn là: S = 3,14 × ${r} × ${r} = ${S} (dm²).`
+                });
+            }
+
+            // =========================================================================
+            // CẤP ĐỘ 2: ỨNG DỤNG THỰC TẾ CỦA CHU VI & THÔNG HIỂU (CÂU 7 -> CÂU 13)
+            // =========================================================================
+
+            // --- CÂU 7: ỨNG DỤNG LĂN BÁNH XE ĐẠP 1 VÒNG ---
+            {
+                const d = randInt(5, 8) * 10; // 50, 60, 70, 80 cm
+                const C = roundNum(3.14 * d);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 2: Ứng dụng thực tế',
+                    levelColor: 'bg-emerald-100 text-emerald-700',
+                    title: `Bánh xe đạp của bạn Nam có <strong>đường kính d = ${d} cm</strong>. Khi bánh xe lăn trên mặt đất đúng <strong>1 vòng</strong> thì bạn Nam đi được quãng đường dài bao nhiêu xăng-ti-mét?`,
+                    customSVG: createCircleQuestionSVG('', `d = ${d} cm`, '1 vòng = C = ? cm', true),
+                    unit: 'cm',
+                    answer: C,
+                    hint: `Khi bánh xe lăn đúng 1 vòng, quãng đường đi được chính là Chu vi (C) của bánh xe: C = 3,14 × d.`,
+                    explanation: `Quãng đường bánh xe lăn 1 vòng (Chu vi C) là: C = 3,14 × ${d} = ${C} (cm).`
+                });
+            }
+
+            // --- CÂU 8: ỨNG DỤNG LĂN BÁNH XE Ô TÔ / XE ĐẠP NHIỀU VÒNG (Đổi ra mét) ---
+            {
+                const d_list = [50, 100];
+                const d = d_list[randInt(0, 1)];
+                const C_cm = roundNum(3.14 * d); // 157 cm hoặc 314 cm
+                const rounds = randInt(1, 5) * 100; // 100, 200, 300, 400, 500 vòng
+                const total_m = roundNum((C_cm * rounds) / 100);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 2: Ứng dụng thực tế',
+                    levelColor: 'bg-emerald-100 text-emerald-700',
+                    title: `Một bánh xe đẩy hàng có <strong>đường kính d = ${d} cm</strong>. Hỏi nếu bánh xe đó lăn trên mặt đất được <strong>${rounds} vòng</strong> thì xe đã đi được quãng đường dài bao nhiêu <strong>mét (m)</strong>?`,
+                    customSVG: createCircleQuestionSVG('', `d = ${d} cm`, `Lăn ${rounds} vòng = ? m`, true),
+                    unit: 'm',
+                    answer: total_m,
+                    hint: `Bước 1: Tính chu vi bánh xe C = 3,14 × ${d} (cm). Bước 2: Nhân với ${rounds} vòng rồi đổi từ cm sang mét (chia cho 100).`,
+                    explanation: `• Chu vi bánh xe (1 vòng) là: C = 3,14 × ${d} = ${C_cm} (cm).\n• Quãng đường lăn ${rounds} vòng là: ${C_cm} × ${rounds} = ${C_cm * rounds} (cm) = ${total_m} (m).`
+                });
+            }
+
+            // --- CÂU 9: ỨNG DỤNG UỐN DÂY THÉP / LÀM HÀNG RÀO BỒN HOA TRÒN ---
+            {
+                const r = randInt(2, 6);
+                const C = roundNum(3.14 * r * 2);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 2: Ứng dụng thực tế',
+                    levelColor: 'bg-emerald-100 text-emerald-700',
+                    title: `Bác bảo vệ muốn dùng lưới thép để rào xung quanh một bồn hoa hình tròn có <strong>bán kính r = ${r} m</strong>. Hỏi bác cần mua đoạn lưới thép dài tối thiểu bao nhiêu mét?`,
+                    customSVG: createCircleQuestionSVG(`r = ${r} m`, '', 'Hàng rào = C = ? m', false),
+                    unit: 'm',
+                    answer: C,
+                    hint: `Độ dài hàng rào bao quanh bồn hoa chính là Chu vi hình tròn: C = 3,14 × r × 2.`,
+                    explanation: `Độ dài lưới thép cần dùng (Chu vi bồn hoa) là: C = 3,14 × ${r} × 2 = ${C} (m).`
+                });
+            }
+
+            // --- CÂU 10: TÍNH DIỆN TÍCH HÌNH TRÒN KHI BIẾT ĐƯỜNG KÍNH (d) ---
+            {
+                const r = randInt(3, 9);
+                const d = r * 2;
+                const S = roundNum(3.14 * r * r);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 2: Thông hiểu',
+                    levelColor: 'bg-emerald-100 text-emerald-700',
+                    title: `Một nắp cống hình tròn có <strong>đường kính d = ${d} dm</strong>. Tính <strong>Diện tích (S)</strong> bề mặt của chiếc nắp cống đó.`,
+                    customSVG: createCircleQuestionSVG('', `d = ${d} dm`, 'S = ? dm²', true),
+                    unit: 'dm²',
+                    answer: S,
+                    hint: `Bước 1: Tìm bán kính r = d : 2 = ${d} : 2 = ${r} dm. Bước 2: Tính diện tích S = 3,14 × r × r.`,
+                    explanation: `• Bán kính nắp cống là: r = ${d} : 2 = ${r} (dm).\n• Diện tích nắp cống là: S = 3,14 × ${r} × ${r} = ${S} (dm²).`
+                });
+            }
+
+            // --- CÂU 5: TÍNH CHU VI HÌNH TRÒN KHI BIẾT BÁN KÍNH (r) ---
+            {
+                const r = randInt(3, 12);
+                const C = roundNum(r * 2 * 3.14);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 1: Khởi động',
+                    levelColor: 'bg-pink-100 text-pink-700',
+                    title: `Một chiếc gương soi treo tường hình tròn có <strong>bán kính r = ${r} dm</strong>. Tính <strong>Chu vi (C)</strong> của chiếc gương đó.`,
+                    customSVG: createCircleQuestionSVG(`r = ${r} dm`, '', 'C = ? dm', false),
+                    unit: 'dm',
+                    answer: C,
+                    hint: `Áp dụng công thức: C = r × 2 × 3,14 = ${r} × 2 × 3,14.`,
+                    explanation: `Chu vi chiếc gương hình tròn là: C = ${r} × 2 × 3,14 = ${C} (dm).`
+                });
+            }
+
+            // --- CÂU 6: TÍNH DIỆN TÍCH HÌNH TRÒN KHI BIẾT BÁN KÍNH (r) ---
+            {
+                const r = randInt(2, 10);
+                const S = roundNum(r * r * 3.14);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 1: Khởi động',
+                    levelColor: 'bg-pink-100 text-pink-700',
+                    title: `Một mặt bàn tròn bằng gỗ có <strong>bán kính r = ${r} dm</strong>. Tính <strong>Diện tích (S)</strong> của mặt bàn đó.`,
+                    customSVG: createCircleQuestionSVG(`r = ${r} dm`, '', 'S = ? dm²', false),
+                    unit: 'dm²',
+                    answer: S,
+                    hint: `Áp dụng công thức: S = r × r × 3,14 = ${r} × ${r} × 3,14.`,
+                    explanation: `Diện tích mặt bàn tròn là: S = ${r} × ${r} × 3,14 = ${S} (dm²).`
+                });
+            }
+
+            // =========================================================================
+            // CẤP ĐỘ 2: ỨNG DỤNG THỰC TẾ CỦA CHU VI & THÔNG HIỂU (CÂU 7 -> CÂU 13)
+            // =========================================================================
+
+            // --- CÂU 7: ỨNG DỤNG LĂN BÁNH XE ĐẠP 1 VÒNG ---
+            {
+                const d = randInt(5, 8) * 10; // 50, 60, 70, 80 cm
+                const C = roundNum(d * 3.14);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 2: Ứng dụng thực tế',
+                    levelColor: 'bg-emerald-100 text-emerald-700',
+                    title: `Bánh xe đạp của bạn Nam có <strong>đường kính d = ${d} cm</strong>. Khi bánh xe lăn trên mặt đất đúng <strong>1 vòng</strong> thì bạn Nam đi được quãng đường dài bao nhiêu xăng-ti-mét?`,
+                    customSVG: createCircleQuestionSVG('', `d = ${d} cm`, '1 vòng = C = ? cm', true),
+                    unit: 'cm',
+                    answer: C,
+                    hint: `Khi bánh xe lăn đúng 1 vòng, quãng đường đi được chính là Chu vi (C) của bánh xe: C = d × 3,14.`,
+                    explanation: `Quãng đường bánh xe lăn 1 vòng (Chu vi C) là: C = ${d} × 3,14 = ${C} (cm).`
+                });
+            }
+
+            // --- CÂU 8: ỨNG DỤNG LĂN BÁNH XE Ô TÔ / XE ĐẠP NHIỀU VÒNG (Đổi ra mét) ---
+            {
+                const d_cm = 50; // Chọn d = 50cm hoặc 100cm để nhân số vòng ra mét tròn đẹp
+                const d_list = [50, 100];
+                const d = d_list[randInt(0, 1)];
+                const C_cm = roundNum(d * 3.14); // 157 cm hoặc 314 cm
+                const rounds = randInt(1, 5) * 100; // 100, 200, 300, 400, 500 vòng
+                const total_m = roundNum((C_cm * rounds) / 100);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 2: Ứng dụng thực tế',
+                    levelColor: 'bg-emerald-100 text-emerald-700',
+                    title: `Một bánh xe đẩy hàng có <strong>đường kính d = ${d} cm</strong>. Hỏi nếu bánh xe đó lăn trên mặt đất được <strong>${rounds} vòng</strong> thì xe đã đi được quãng đường dài bao nhiêu <strong>mét (m)</strong>?`,
+                    customSVG: createCircleQuestionSVG('', `d = ${d} cm`, `Lăn ${rounds} vòng = ? m`, true),
+                    unit: 'm',
+                    answer: total_m,
+                    hint: `Bước 1: Tính chu vi bánh xe C = ${d} × 3,14 (cm). Bước 2: Nhân với ${rounds} vòng rồi đổi từ cm sang mét (chia cho 100).`,
+                    explanation: `• Chu vi bánh xe (1 vòng) là: C = ${d} × 3,14 = ${C_cm} (cm).\n• Quãng đường lăn ${rounds} vòng là: ${C_cm} × ${rounds} = ${C_cm * rounds} (cm) = ${total_m} (m).`
+                });
+            }
+
+            // --- CÂU 9: ỨNG DỤNG UỐN DÂY THÉP / LÀM HÀNG RÀO BỒN HOA TRÒN ---
+            {
+                const r = randInt(2, 6);
+                const C = roundNum(r * 2 * 3.14);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 2: Ứng dụng thực tế',
+                    levelColor: 'bg-emerald-100 text-emerald-700',
+                    title: `Bác bảo vệ muốn dùng lưới thép để rào xung quanh một bồn hoa hình tròn có <strong>bán kính r = ${r} m</strong>. Hỏi bác cần mua đoạn lưới thép dài tối thiểu bao nhiêu mét?`,
+                    customSVG: createCircleQuestionSVG(`r = ${r} m`, '', 'Hàng rào = C = ? m', false),
+                    unit: 'm',
+                    answer: C,
+                    hint: `Độ dài hàng rào bao quanh bồn hoa chính là Chu vi hình tròn: C = r × 2 × 3,14.`,
+                    explanation: `Độ dài lưới thép cần dùng (Chu vi bồn hoa) là: C = ${r} × 2 × 3,14 = ${C} (m).`
+                });
+            }
+
+            // --- CÂU 10: TÍNH DIỆN TÍCH HÌNH TRÒN KHI BIẾT ĐƯỜNG KÍNH (d) ---
+            {
+                const r = randInt(3, 9);
+                const d = r * 2;
+                const S = roundNum(r * r * 3.14);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 2: Thông hiểu',
+                    levelColor: 'bg-emerald-100 text-emerald-700',
+                    title: `Một nắp cống hình tròn có <strong>đường kính d = ${d} dm</strong>. Tính <strong>Diện tích (S)</strong> bề mặt của chiếc nắp cống đó.`,
+                    customSVG: createCircleQuestionSVG('', `d = ${d} dm`, 'S = ? dm²', true),
+                    unit: 'dm²',
+                    answer: S,
+                    hint: `Bước 1: Tìm bán kính r = d : 2 = ${d} : 2 = ${r} dm. Bước 2: Tính diện tích S = r × r × 3,14.`,
+                    explanation: `• Bán kính nắp cống là: r = ${d} : 2 = ${r} (dm).\n• Diện tích nắp cống là: S = ${r} × ${r} × 3,14 = ${S} (dm²).`
+                });
+            }
+
+            // --- CÂU 11: ỨNG DỤNG ĐO CHU VI THÂN CÂY ĐỂ TÌM ĐƯỜNG KÍNH ---
+            {
+                const d = randInt(4, 12); // dm
+                const C = roundNum(d * 3.14);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 2: Ứng dụng thực tế',
+                    levelColor: 'bg-emerald-100 text-emerald-700',
+                    title: `Để biết độ dày của một thân cây cổ thụ mà không làm hại cây, các bạn học sinh dùng thước dây đo được <strong>Chu vi thân cây C = ${C} dm</strong>. Hãy tính <strong>đường kính (d)</strong> của thân cây đó!`,
+                    customSVG: createCircleQuestionSVG('', 'd = ? dm', `C = ${C} dm`, true),
+                    unit: 'dm',
+                    answer: d,
+                    hint: `Áp dụng công thức ngược từ chu vi: d = C : 3,14 = ${C} : 3,14.`,
+                    explanation: `Đường kính của thân cây cổ thụ là: d = ${C} : 3,14 = ${d} (dm).`
+                });
+            }
+
+            // --- CÂU 12: TÌM BÁN KÍNH (r) KHI BIẾT CHU VI (C) ---
+            {
+                const r = randInt(3, 10);
+                const C = roundNum(r * 2 * 3.14);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 2: Thông hiểu',
+                    levelColor: 'bg-emerald-100 text-emerald-700',
+                    title: `Một sợi dây ruy-băng dài <strong>${C} cm</strong> được uốn vừa khít thành một vòng tròn trang trí. Tính <strong>bán kính (r)</strong> của vòng tròn đó.`,
+                    customSVG: createCircleQuestionSVG('r = ? cm', '', `C = ${C} cm`, false),
+                    unit: 'cm',
+                    answer: r,
+                    hint: `Áp dụng công thức: r = C : 3,14 : 2 (hoặc tìm đường kính d = C : 3,14 rồi chia cho 2).`,
+                    explanation: `• Đường kính vòng tròn là: d = ${C} : 3,14 = ${r * 2} (cm).\n• Bán kính vòng tròn là: r = ${r * 2} : 2 = ${r} (cm).`
+                });
+            }
+
+            // --- CÂU 13: BẪY ĐỔI ĐƠN VỊ ĐO (dm và cm) ---
+            {
+                const r_dm = randInt(1, 3); // 10, 20, 30 cm
+                const r_cm = r_dm * 10;
+                const C_cm = roundNum(3.14 * r_cm * 2);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 2: Thông hiểu',
+                    levelColor: 'bg-emerald-100 text-emerald-700',
+                    title: `Một chiếc đồng hồ báo thức mặt tròn có <strong>bán kính r = ${r_dm} dm</strong>. Tính <strong>Chu vi (C)</strong> của mặt đồng hồ đó theo đơn vị <strong>xăng-ti-mét (cm)</strong>.`,
+                    customSVG: createCircleQuestionSVG(`r = ${r_dm} dm = ? cm`, '', 'C = ? cm', false),
+                    unit: 'cm',
+                    answer: C_cm,
+                    hint: `Đổi bán kính r = ${r_dm} dm = ${r_cm} cm trước khi tính C = 3,14 × r × 2.`,
+                    explanation: `• Đổi: r = ${r_dm} dm = ${r_cm} cm.\n• Chu vi mặt đồng hồ là: C = 3,14 × ${r_cm} × 2 = ${C_cm} (cm).`
+                });
+            }
+
+            // =========================================================================
+            // CẤP ĐỘ 3: VẬN DỤNG TÌNH HUỐNG THỰC TẾ NHIỀU BƯỚC (CÂU 14 -> CÂU 19)
+            // =========================================================================
+
+            // --- CÂU 14: ĐIỀN CÁC BƯỚC GIẢI (Biết Chu vi C -> Tính Diện tích S) ---
+            {
+                const r = randInt(3, 8);
+                const d = r * 2;
+                const C = roundNum(3.14 * d);
+                const S = roundNum(3.14 * r * r);
+
+                qList.push({
+                    type: 'fill_steps',
+                    level: 'Cấp độ 3: Vận dụng thực tế',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Một giếng nước miệng hình tròn có <strong>Chu vi C = ${C} m</strong>. Em hãy tính <strong>Diện tích (S)</strong> của miệng giếng theo các bước sau:`,
+                    steps: [
+                        { label: `Bước 1: Đường kính miệng giếng là d = ${C} : 3,14 =`, answer: d, unit: 'm' },
+                        { label: `Bước 2: Bán kính miệng giếng là r = ${d} : 2 =`, answer: r, unit: 'm' },
+                        { label: `Bước 3: Diện tích miệng giếng là S = 3,14 × ${r} × ${r} =`, answer: S, unit: 'm²' }
+                    ],
+                    explanation: `• Đường kính d = ${C} : 3,14 = ${d} (m).\n• Bán kính r = ${d} : 2 = ${r} (m).\n• Diện tích S = 3,14 × ${r} × ${r} = ${S} (m²).`
+                });
+            }
+
+            // --- CÂU 15: TÍNH SỐ VÒNG QUAY CỦA BÁNH XE TRÊN QUÃNG ĐƯỜNG CHO TRƯỚC ---
+            {
+                const C_m = 1.57;
+                const rounds = randInt(2, 9) * 100; // 200 đến 900 vòng
+                const dist_m = roundNum(C_m * rounds);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 3: Vận dụng thực tế',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Bánh xe của một chiếc xe đạp có <strong>đường kính d = 50 cm</strong> (tức là <strong>0,5 m</strong>). Hỏi để đi được quãng đường dài <strong>${dist_m} m</strong> thì bánh xe phải lăn bao nhiêu vòng?`,
+                    customSVG: createCircleQuestionSVG('', 'd = 0,5 m', `Đi ${dist_m} m = ? vòng`, true),
+                    unit: 'vòng',
+                    answer: rounds,
+                    hint: `Bước 1: Tính chu vi bánh xe C = 3,14 × 0,5 = 1,57 (m). Bước 2: Lấy quãng đường ${dist_m} m chia cho chu vi 1,57 m.`,
+                    explanation: `• Chu vi bánh xe (1 vòng) là: C = 3,14 × 0,5 = 1,57 (m).\n• Số vòng bánh xe phải lăn là: ${dist_m} : 1,57 = ${rounds} (vòng).`
+                });
+            }
+
+            // --- CÂU 16: TÍNH TIỀN LÀM MẶT BÀN KÍNH TRÒN ---
+            {
+                const niceR = [5, 10][randInt(0, 1)];
+                const S_dm2 = roundNum(3.14 * niceR * niceR);
+                const pricePerDm2 = randInt(2, 5); // nghìn đồng / dm²
+                const totalCost = roundNum(S_dm2 * pricePerDm2);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 3: Vận dụng thực tế',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Bác thợ kính cắt một tấm kính mặt bàn hình tròn có <strong>bán kính r = ${niceR} dm</strong>. Biết giá mỗi đề-xi-mét vuông kính là <strong>${pricePerDm2} nghìn đồng</strong>. Hỏi tấm kính mặt bàn đó có giá bao nhiêu nghìn đồng?`,
+                    customSVG: createCircleQuestionSVG(`r = ${niceR} dm`, '', `1 dm² = ${pricePerDm2} nghìn`, false),
+                    unit: 'nghìn đồng',
+                    answer: totalCost,
+                    hint: `Bước 1: Tính diện tích tấm kính S = 3,14 × ${niceR} × ${niceR} (dm²). Bước 2: Nhân diện tích với ${pricePerDm2} nghìn đồng.`,
+                    explanation: `• Diện tích tấm kính mặt bàn là: S = 3,14 × ${niceR} × ${niceR} = ${S_dm2} (dm²).\n• Giá tiền tấm kính là: ${S_dm2} × ${pricePerDm2} = ${totalCost} (nghìn đồng).`
+                });
+            }
+
+            // --- CÂU 17: TÍNH DIỆN TÍCH NỬA HÌNH TRÒN (Sân khấu hình bán nguyệt / Cửa vòm) ---
+            {
+                const r = randInt(4, 10);
+                const d = r * 2;
+                const fullS = roundNum(3.14 * r * r);
+                const halfS = roundNum(fullS / 2);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 3: Vận dụng thực tế',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Một sân khấu ngoài trời có dạng <strong>nửa hình tròn (hình bán nguyệt)</strong> với <strong>đường kính d = ${d} m</strong>. Tính <strong>Diện tích (S)</strong> của sân khấu đó.`,
+                    customSVG: `
+                        <svg viewBox="0 0 240 130" class="w-60 h-32 mx-auto">
+                            <path d="M 40 100 A 80 80 0 0 1 200 100 Z" fill="#fce7f3" stroke="#db2777" stroke-width="3"/>
+                            <text x="120" y="118" text-anchor="middle" font-weight="800" font-size="12" fill="#831843">Đường kính d = ${d} m</text>
+                            <text x="120" y="72" text-anchor="middle" font-weight="900" font-size="12" fill="#be185d">S nửa hình tròn = ?</text>
+                        </svg>
+                    `,
+                    unit: 'm²',
+                    answer: halfS,
+                    hint: `Bước 1: Tìm bán kính r = ${d} : 2 = ${r} m. Bước 2: Tính diện tích cả hình tròn = 3,14 × ${r} × ${r}, rồi chia cho 2!`,
+                    explanation: `• Bán kính sân khấu là: r = ${d} : 2 = ${r} (m).\n• Diện tích cả hình tròn là: 3,14 × ${r} × ${r} = ${fullS} (m²).\n• Diện tích sân khấu nửa hình tròn là: ${fullS} : 2 = ${halfS} (m²).`
+                });
+            }
+
+            // --- CÂU 18: TÍNH CHU VI NỬA HÌNH TRÒN (Bẫy cộng thêm đường kính!) ---
+            {
+                const d = randInt(6, 14);
+                const halfArc = roundNum((3.14 * d) / 2);
+                const totalP = roundNum(halfArc + d);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 3: Vận dụng thực tế',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Một chiếc quạt giấy mở ra có dạng <strong>nửa hình tròn</strong> với <strong>đường kính d = ${d} cm</strong>. Tính <strong>Chu vi (P)</strong> của hình nửa hình tròn đó (bao gồm cả nửa đường tròn và cạnh đường kính).`,
+                    customSVG: `
+                        <svg viewBox="0 0 240 130" class="w-60 h-32 mx-auto">
+                            <path d="M 40 100 A 80 80 0 0 1 200 100 Z" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+                            <text x="120" y="118" text-anchor="middle" font-weight="800" font-size="12" fill="#0369a1">Đường kính d = ${d} cm</text>
+                            <text x="120" y="68" text-anchor="middle" font-weight="900" font-size="11.5" fill="#0c4a6e">Chu vi = Nửa vòng + d</text>
+                        </svg>
+                    `,
+                    unit: 'cm',
+                    answer: totalP,
+                    hint: `Cẩn thận kẻo quên cộng đường kính! Chu vi nửa hình tròn = (Chu vi cả hình tròn : 2) + đường kính d.`,
+                    explanation: `• Độ dài nửa đường tròn là: (3,14 × ${d}) : 2 = ${halfArc} (cm).\n• Chu vi của hình nửa hình tròn là: ${halfArc} + ${d} = ${totalP} (cm).`
+                });
+            }
+
+            // --- CÂU 19: SO SÁNH DIỆN TÍCH HAI CHIẾC BÁNH PIZZA ---
+            {
+                const r1 = 6; // S1 = 113.04
+                const r2 = 10; // S2 = 314
+                const s1 = roundNum(3.14 * r1 * r1);
+                const s2 = roundNum(3.14 * r2 * r2);
+                const diff = roundNum(s2 - s1);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 3: Vận dụng thực tế',
+                    levelColor: 'bg-amber-100 text-amber-800',
+                    title: `Cửa hàng bán 2 cỡ bánh pizza hình tròn: Cỡ nhỏ có <strong>bán kính r = ${r1} cm</strong>, cỡ lớn có <strong>bán kính r = ${r2} cm</strong>. Hỏi diện tích bánh cỡ lớn nhiều hơn bánh cỡ nhỏ bao nhiêu xăng-ti-mét vuông?`,
+                    customSVG: createCircleQuestionSVG(`r₁ = ${r1}cm, r₂ = ${r2}cm`, '', 'S₂ - S₁ = ? cm²', false),
+                    unit: 'cm²',
+                    answer: diff,
+                    hint: `Bước 1: Tính S bánh nhỏ = 3,14 × ${r1} × ${r1}. Bước 2: Tính S bánh lớn = 3,14 × ${r2} × ${r2}. Bước 3: Trừ hai diện tích.`,
+                    explanation: `• Diện tích bánh cỡ nhỏ là: 3,14 × ${r1} × ${r1} = ${s1} (cm²).\n• Diện tích bánh cỡ lớn là: 3,14 × ${r2} × ${r2} = ${s2} (cm²).\n• Bánh cỡ lớn có diện tích nhiều hơn là: ${s2} - ${s1} = ${diff} (cm²).`
+                });
+            }
+
+            // =========================================================================
+            // CẤP ĐỘ 4: THỬ THÁCH NÂNG CAO & TƯ DUY HÌNH HỌC (CÂU 20 -> CÂU 25)
+            // =========================================================================
+
+            // --- CÂU 20: DIỆN TÍCH CON ĐƯỜNG CHẠY QUANH BỒN HOA (HÌNH VÀNH KHĂN) ---
+            {
+                const rIn = randInt(4, 7); // Bán kính bồn hoa bên trong
+                const pathW = randInt(1, 2); // Bề rộng lối đi
+                const rOut = rIn + pathW; // Bán kính vòng ngoài
+                const sIn = roundNum(3.14 * rIn * rIn);
+                const sOut = roundNum(3.14 * rOut * rOut);
+                const pathS = roundNum(sOut - sIn);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 4: Thử thách nâng cao',
+                    levelColor: 'bg-rose-100 text-rose-700',
+                    title: `Giữa công viên có một hồ nước hình tròn bán kính <strong>${rIn} m</strong>. Xung quanh hồ người ta làm một lối đi lát gạch rộng <strong>${pathW} m</strong>. Tính <strong>Diện tích (S)</strong> của phần lối đi đó!`,
+                    customSVG: `
+                        <svg viewBox="0 0 240 160" class="w-60 h-40 mx-auto">
+                            <circle cx="120" cy="80" r="68" fill="#fed7aa" stroke="#ea580c" stroke-width="2.5"/>
+                            <circle cx="120" cy="80" r="44" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5"/>
+                            <line x1="120" y1="80" x2="164" y2="80" stroke="#0369a1" stroke-width="2"/>
+                            <line x1="164" y1="80" x2="188" y2="80" stroke="#c2410c" stroke-width="3"/>
+                            <text x="142" y="74" text-anchor="middle" font-weight="800" font-size="10" fill="#0369a1">${rIn}m</text>
+                            <text x="176" y="74" text-anchor="middle" font-weight="800" font-size="10" fill="#c2410c">+${pathW}m</text>
+                        </svg>
+                    `,
+                    unit: 'm²',
+                    answer: pathS,
+                    hint: `Bước 1: Tính bán kính vòng tròn lớn (gồm cả hồ và lối đi): R = ${rIn} + ${pathW} = ${rOut} m. Bước 2: Lấy S hình tròn lớn trừ đi S hồ nước nhỏ.`,
+                    explanation: `• Bán kính hình tròn lớn (cả hồ và lối đi) là: ${rIn} + ${pathW} = ${rOut} (m).\n• Diện tích hình tròn lớn là: 3,14 × ${rOut} × ${rOut} = ${sOut} (m²).\n• Diện tích hồ nước là: 3,14 × ${rIn} × ${rIn} = ${sIn} (m²).\n• Diện tích lối đi là: ${sOut} - ${sIn} = ${pathS} (m²).`
+                });
+            }
+
+            // --- CÂU 21: CẮT HÌNH TRÒN LỚN NHẤT TỪ TỜ GIẤY HÌNH VUÔNG (Tính phần giấy thừa) ---
+            {
+                const sqA = randInt(4, 8) * 2; // Cạnh hình vuông 8, 10, 12, 14, 16 cm
+                const r = sqA / 2;
+                const sqS = sqA * sqA;
+                const cirS = roundNum(3.14 * r * r);
+                const remainS = roundNum(sqS - cirS);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 4: Thử thách nâng cao',
+                    levelColor: 'bg-rose-100 text-rose-700',
+                    title: `Từ một tấm bìa <strong>hình vuông có cạnh ${sqA} cm</strong>, bạn Lan cắt ra một <strong>hình tròn lớn nhất</strong> có thể. Tính diện tích phần bìa thừa còn lại sau khi cắt!`,
+                    customSVG: `
+                        <svg viewBox="0 0 220 150" class="w-56 h-36 mx-auto">
+                            <rect x="50" y="15" width="120" height="120" fill="#fecdd3" stroke="#e11d48" stroke-width="2.5"/>
+                            <circle cx="110" cy="75" r="60" fill="#white" stroke="#db2777" stroke-width="2.5"/>
+                            <circle cx="110" cy="75" r="60" fill="#fce7f3"/>
+                            <text x="110" y="147" text-anchor="middle" font-weight="800" font-size="11.5" fill="#881337">Cạnh vuông = d = ${sqA} cm</text>
+                        </svg>
+                    `,
+                    unit: 'cm²',
+                    answer: remainS,
+                    hint: `Hình tròn lớn nhất nằm trong hình vuông cạnh ${sqA} cm sẽ có đường kính d = ${sqA} cm (bán kính r = ${r} cm). Lấy S hình vuông trừ S hình tròn!`,
+                    explanation: `• Diện tích tấm bìa hình vuông là: ${sqA} × ${sqA} = ${sqS} (cm²).\n• Hình tròn lớn nhất có đường kính ${sqA} cm nên bán kính r = ${sqA} : 2 = ${r} (cm).\n• Diện tích hình tròn là: 3,14 × ${r} × ${r} = ${cirS} (cm²).\n• Diện tích phần bìa thừa còn lại là: ${sqS} - ${cirS} = ${remainS} (cm²).`
+                });
+            }
+
+            // --- CÂU 22: TÌM BÁN KÍNH (r) KHI BIẾT DIỆN TÍCH (S) ---
+            {
+                const r = randInt(3, 9);
+                const rSq = r * r;
+                const S = roundNum(3.14 * rSq);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 4: Thử thách nâng cao',
+                    levelColor: 'bg-rose-100 text-rose-700',
+                    title: `Một bồn hoa hình tròn có <strong>Diện tích S = ${S} m²</strong>. Hãy tìm độ dài <strong>bán kính (r)</strong> của bồn hoa đó!`,
+                    customSVG: createCircleQuestionSVG('r = ? m', '', `S = ${S} m²`, false),
+                    unit: 'm',
+                    answer: r,
+                    hint: `Bước 1: Tìm tích (r × r) = S : 3,14 = ${S} : 3,14 = ${rSq}. Bước 2: Nhẩm xem số nào nhân với chính nó bằng ${rSq}.`,
+                    explanation: `• Tích của bán kính với bán kính là: r × r = ${S} : 3,14 = ${rSq}.\n• Vì ${r} × ${r} = ${rSq} nên bán kính bồn hoa là r = ${r} (m).`
+                });
+            }
+
+            // --- CÂU 23: SÂN VẬN ĐỘNG HÌNH CHỮ NHẬT GHÉP 2 ĐẦU HÌNH BÁN NGUYỆT ---
+            {
+                const rectA = randInt(20, 40); // Chiều dài phần chữ nhật
+                const d = randInt(5, 10) * 2; // Chiều rộng HCN = đường kính 2 nửa hình tròn
+                const P = roundNum(rectA * 2 + 3.14 * d);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 4: Chinh phục đỉnh cao',
+                    levelColor: 'bg-rose-100 text-rose-700',
+                    title: `Một đường chạy điền kinh gồm phần giữa là <strong>hình chữ nhật dài ${rectA} m, rộng ${d} m</strong> và hai đầu là <strong>hai nửa hình tròn</strong> có đường kính ${d} m. Tính độ dài <strong>1 vòng đường chạy (Chu vi)</strong> đó!`,
+                    customSVG: `
+                        <svg viewBox="0 0 280 130" class="w-72 h-32 mx-auto">
+                            <path d="M 85 25 L 195 25 A 40 40 0 0 1 195 105 L 85 105 A 40 40 0 0 1 85 25 Z" fill="#d1fae5" stroke="#059669" stroke-width="3"/>
+                            <line x1="85" y1="25" x2="85" y2="105" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,4"/>
+                            <line x1="195" y1="25" x2="195" y2="105" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,4"/>
+                            <text x="140" y="18" text-anchor="middle" font-weight="800" font-size="11" fill="#065f46">${rectA} m</text>
+                            <text x="140" y="70" text-anchor="middle" font-weight="800" font-size="11" fill="#047857">Rộng d = ${d} m</text>
+                        </svg>
+                    `,
+                    unit: 'm',
+                    answer: P,
+                    hint: `Hai nửa hình tròn ở hai đầu ghép lại thành 1 hình tròn hoàn chỉnh đường kính ${d} m! Vậy Chu vi = (${rectA} × 2) + (3,14 × ${d}).`,
+                    explanation: `• Hai nửa hình tròn ở hai đầu ghép lại bằng 1 hình tròn đường kính ${d} m, có chu vi là: 3,14 × ${d} = ${roundNum(3.14 * d)} (m).\n• Độ dài 1 vòng đường chạy là: ${rectA} × 2 + ${roundNum(3.14 * d)} = ${P} (m).`
+                });
+            }
+
+            // --- CÂU 24: TĂNG BÁN KÍNH GẤP ĐÔI THÌ CHU VI VÀ DIỆN TÍCH THAY ĐỔI THẾ NÀO? ---
+            {
+                const r1 = randInt(2, 5);
+                const r2 = r1 * 2;
+                const s1 = roundNum(3.14 * r1 * r1);
+                const s2 = roundNum(3.14 * r2 * r2);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 4: Chinh phục đỉnh cao',
+                    levelColor: 'bg-rose-100 text-rose-700',
+                    title: `Một bồn hoa hình tròn ban đầu có bán kính <strong>r = ${r1} m</strong>. Nếu mở rộng bán kính bồn hoa <strong>gấp đôi</strong> (thành <strong>${r2} m</strong>) thì <strong>Diện tích (S)</strong> mới gấp mấy lần diện tích cũ?`,
+                    customSVG: createCircleQuestionSVG(`r = ${r1} m → ${r2} m`, '', 'S mới : S cũ = ? lần', false),
+                    unit: 'lần',
+                    answer: 4,
+                    hint: `Tính S cũ = 3,14 × ${r1} × ${r1} và S mới = 3,14 × ${r2} × ${r2} rồi chia cho nhau nhé!`,
+                    explanation: `• Diện tích cũ là: 3,14 × ${r1} × ${r1} = ${s1} (m²).\n• Diện tích mới là: 3,14 × ${r2} × ${r2} = ${s2} (m²).\n• Diện tích mới gấp diện tích cũ số lần là: ${s2} : ${s1} = 4 (lần).`
+                });
+            }
+
+            // --- CÂU 25: TRỒNG HOA QUANH BỒN TRÒN (Khoảng cách giữa các cây) ---
+            {
+                const dChoices = [10, 20];
+                const chosenD = dChoices[randInt(0, 1)];
+                const chosenC = roundNum(3.14 * chosenD); // 31.4 hoặc 62.8
+                const chosenGap = 0.2; // mét
+                const trees = Math.round(chosenC / chosenGap);
+
+                qList.push({
+                    type: 'input',
+                    level: 'Cấp độ 4: Chinh phục đỉnh cao',
+                    levelColor: 'bg-rose-100 text-rose-700',
+                    title: `Xung quanh một hồ cá hình tròn có <strong>đường kính d = ${chosenD} m</strong>, người ta trồng các khóm hoa sát mép hồ, cứ cách <strong>${chosenGap} m</strong> lại trồng 1 khóm hoa. Hỏi trồng được tất cả bao nhiêu khóm hoa quanh hồ?`,
+                    customSVG: createCircleQuestionSVG('', `d = ${chosenD} m`, `Cách ${chosenGap} m / khóm`, true),
+                    unit: 'khóm hoa',
+                    answer: trees,
+                    hint: `Trên đường tròn khép kín, số khóm hoa đúng bằng Chu vi chia cho khoảng cách giữa 2 khóm: Số khóm = C : ${chosenGap}.`,
+                    explanation: `• Chu vi hồ cá hình tròn là: C = 3,14 × ${chosenD} = ${chosenC} (m).\n• Vì hồ khép kín nên số khóm hoa trồng được là: ${chosenC} : ${chosenGap} = ${trees} (khóm hoa).`
+                });
+            }
+
+            return qList;
+        }
+
+        /* =========================================================================
+           4. ĐIỀU KHIỂN LUỒNG TRÒ CHƠI & HIỂN THỊ GIAO DIỆN TƯƠNG TÁC
+           ========================================================================= */
+        function startNewGame() {
+            playSound('click');
+            questions = generateQuestionBank();
+            currentIdx = 0;
+            score = 0;
+            userHistory = [];
+
+            document.getElementById('section-theory').classList.add('hidden');
+            document.getElementById('section-practice').classList.remove('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            document.getElementById('result-container').classList.add('hidden');
+
+            document.getElementById('tab-practice').className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all bg-white text-pink-700 shadow-sm flex items-center gap-2';
+            document.getElementById('tab-theory').className = 'px-3 sm:px-4 py-1.5 rounded-lg font-bold text-sm transition-all text-pink-700 hover:text-pink-900 flex items-center gap-2';
+
+            updateHeaderStats();
+            renderCurrentQuestion();
+        }
+
+        function confirmRestart() {
+            playSound('click');
+            document.getElementById('modal-restart').classList.remove('hidden');
+        }
+
+        function closeRestartModal() {
+            document.getElementById('modal-restart').classList.add('hidden');
+        }
+
+        function updateHeaderStats() {
+            document.getElementById('q-current').innerText = currentIdx + 1;
+            document.getElementById('q-total').innerText = questions.length;
+            document.getElementById('score-display').innerText = score;
+            const pct = ((currentIdx + 1) / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+
+            const q = questions[currentIdx];
+            const badge = document.getElementById('badge-level');
+            badge.innerText = q.level;
+            badge.className = `px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide ${q.levelColor}`;
+        }
+
+        function renderCurrentQuestion() {
+            isAnswered = false;
+            const q = questions[currentIdx];
+            const container = document.getElementById('quiz-container');
+
+            let html = `
+                <div class="space-y-6">
+                    <!-- Tiêu đề câu hỏi -->
+                    <div class="text-lg sm:text-xl font-bold text-slate-800 leading-relaxed">
+                        ${q.title}
+                    </div>
+            `;
+
+            // Hình minh họa SVG đi kèm
+            if (q.customSVG) {
+                html += `<div class="flex justify-center py-2">${q.customSVG}</div>`;
+            }
+
+            // Dạng đặc biệt: Tương tác chọn bán kính / đường kính trên hình tròn
+            if (q.type === 'select_element') {
+                html += `
+                    <div class="flex flex-col items-center space-y-4">
+                        <div class="bg-slate-50 p-4 rounded-2xl border-2 border-slate-200">
+                            <svg viewBox="0 0 260 190" class="w-64 h-48 mx-auto">
+                                <circle cx="130" cy="95" r="72" fill="#fce7f3" stroke="#db2777" stroke-width="3"/>
+                                <!-- Đường kính AB đi qua tâm O -->
+                                <line id="seg-AB" onclick="checkSelectElement('AB')" x1="58" y1="95" x2="202" y2="95" stroke="#4f46e5" stroke-width="4" class="svg-clickable"/>
+                                <!-- Bán kính OC -->
+                                <line id="seg-OC" onclick="checkSelectElement('OC')" x1="130" y1="95" x2="181" y2="44" stroke="#0284c7" stroke-width="4" class="svg-clickable"/>
+                                <!-- Dây cung MN không đi qua tâm O -->
+                                <line id="seg-MN" onclick="checkSelectElement('MN')" x1="75" y1="48" x2="185" y2="142" stroke="#9333ea" stroke-width="3.5" stroke-dasharray="5,4" class="svg-clickable"/>
+                                <!-- Tâm O -->
+                                <circle cx="130" cy="95" r="5" fill="#be185d"/>
+                                <text x="124" y="86" font-weight="900" font-size="14" fill="#be185d">O</text>
+                                <text x="46" y="100" font-weight="900" font-size="14" fill="#1e293b">A</text>
+                                <text x="210" y="100" font-weight="900" font-size="14" fill="#1e293b">B</text>
+                                <text x="188" y="40" font-weight="900" font-size="14" fill="#0284c7">C</text>
+                                <text x="64" y="44" font-weight="900" font-size="14" fill="#9333ea">M</text>
+                                <text x="192" y="154" font-weight="900" font-size="14" fill="#9333ea">N</text>
+                            </svg>
+                        </div>
+                        <div class="flex flex-wrap justify-center gap-3">
+                            ${['AB', 'OC', 'MN'].map(seg => `
+                                <button onclick="checkSelectElement('${seg}')" class="elem-btn btn-game px-5 py-2.5 rounded-xl font-black text-base bg-white border-2 border-slate-300 hover:border-pink-500 text-slate-700">
+                                    Đoạn thẳng ${seg}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Dạng 1: Trắc nghiệm nhiều lựa chọn (MCQ)
+            if (q.type === 'mcq') {
+                html += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 pt-2">`;
+                q.options.forEach((opt, idx) => {
+                    const letters = ['A', 'B', 'C', 'D'];
+                    html += `
+                        <button onclick="checkMCQ(this, '${opt.replace(/'/g, "\\'")}')" class="mcq-btn btn-game text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-pink-400 bg-slate-50 hover:bg-pink-50 font-bold text-slate-700 flex items-center gap-3 transition-all">
+                            <span class="w-8 h-8 rounded-xl bg-white border border-slate-300 text-pink-600 font-black flex items-center justify-center shrink-0">${letters[idx]}</span>
+                            <span class="text-base">${opt}</span>
+                        </button>
+                    `;
+                });
+                html += `</div>`;
+            }
+
+            // Dạng 2: Điền đáp số trực tiếp (Input - hỗ trợ cả dấu phẩy thập phân)
+            if (q.type === 'input') {
+                html += `
+                    <div class="max-w-md mx-auto pt-2 space-y-4">
+                        <div class="flex items-center gap-3">
+                            <input type="text" inputmode="decimal" id="user-input-val" placeholder="Ví dụ: 31,4" onkeydown="if(event.key==='Enter') checkInput()" class="w-full text-center text-2xl font-black text-pink-800 bg-pink-50/50 border-2 border-pink-300 focus:border-pink-600 focus:outline-none rounded-2xl py-3 px-4">
+                            <span class="text-base sm:text-lg font-extrabold text-slate-600 bg-slate-100 px-4 py-3.5 rounded-2xl border border-slate-200 whitespace-nowrap">${q.unit}</span>
+                        </div>
+                        <div class="flex gap-3">
+                            <button onclick="toggleHint()" class="px-4 py-3 rounded-2xl font-bold text-sm bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition-colors">
+                                <i class="fa-solid fa-lightbulb mr-1"></i> Gợi ý
+                            </button>
+                            <button id="btn-submit-input" onclick="checkInput()" class="flex-grow btn-game bg-pink-600 hover:bg-pink-700 text-white font-black py-3 px-6 rounded-2xl text-base">
+                                Kiểm Tra Đáp Án
+                            </button>
+                        </div>
+                        <div id="hint-box" class="hidden bg-amber-50 border border-amber-200 p-3 rounded-xl text-sm text-amber-900">
+                            <strong><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Gợi ý:</strong> ${q.hint}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Dạng 3: Điền khuyết từng bước giải (Fill Steps)
+            if (q.type === 'fill_steps') {
+                html += `<div class="space-y-3 bg-slate-50 p-5 rounded-2xl border border-slate-200">`;
+                q.steps.forEach((step, idx) => {
+                    html += `
+                        <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-3 rounded-xl border border-slate-200">
+                            <span class="font-bold text-slate-700 text-sm sm:text-base">${step.label}</span>
+                            <div class="flex items-center gap-2">
+                                <input type="text" inputmode="decimal" id="step-input-${idx}" class="step-input w-28 text-center font-black text-lg text-pink-700 bg-pink-50 border-2 border-pink-300 rounded-xl py-1.5 px-2 focus:outline-none focus:border-pink-600" placeholder="?">
+                                <span class="font-bold text-slate-500 text-sm w-8">${step.unit}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += `
+                        <div class="pt-2 text-right">
+                            <button id="btn-submit-steps" onclick="checkFillSteps()" class="btn-game bg-pink-600 hover:bg-pink-700 text-white font-black py-3 px-8 rounded-2xl text-base">
+                                Kiểm Tra Tất Cả Bước
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Khu vực phản hồi Đúng/Sai & Giải thích chi tiết
+            html += `
+                <div id="feedback-area" class="hidden mt-6 p-5 rounded-2xl border-2 transition-all">
+                    <div class="flex items-start gap-3">
+                        <div id="feedback-icon" class="w-10 h-10 rounded-full flex items-center justify-center text-white text-xl shrink-0"></div>
+                        <div class="flex-grow space-y-1">
+                            <h4 id="feedback-title" class="font-black text-lg"></h4>
+                            <p id="feedback-explain" class="text-sm whitespace-pre-line leading-relaxed"></p>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-right">
+                        <button onclick="nextQuestion()" class="btn-game bg-slate-800 hover:bg-slate-900 text-white font-black px-6 py-3 rounded-xl inline-flex items-center gap-2">
+                            <span>${currentIdx < questions.length - 1 ? 'Câu Tiếp Theo' : 'Xem Bảng Tổng Kết'}</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>`;
+
+            container.innerHTML = html;
+
+            const inputEl = document.getElementById('user-input-val');
+            if (inputEl) inputEl.focus();
+        }
+
+        function toggleHint() {
+            playSound('click');
+            const box = document.getElementById('hint-box');
+            if (box) box.classList.toggle('hidden');
+        }
+
+        // Chuyển chuỗi số thập phân (hỗ trợ cả dấu phẩy "," kiểu Việt Nam và dấu chấm ".") thành số thực
+        function parseDecimalVN(str) {
+            if (!str) return NaN;
+            const normalized = str.toString().trim().replace(',', '.');
+            return parseFloat(normalized);
+        }
+
+        /* =========================================================================
+           5. KIỂM TRA ĐÁP ÁN CÁC DẠNG BÀI TẬP
+           ========================================================================= */
+        function checkSelectElement(selectedSeg) {
+            if (isAnswered) return;
+            isAnswered = true;
+            const q = questions[currentIdx];
+            const isCorrect = (selectedSeg === q.answer);
+
+            const allBtns = document.querySelectorAll('.elem-btn');
+            allBtns.forEach(b => {
+                b.disabled = true;
+                if (b.innerText.includes(q.answer)) {
+                    b.classList.remove('bg-white', 'border-slate-300');
+                    b.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                } else if (b.innerText.includes(selectedSeg) && !isCorrect) {
+                    b.classList.remove('bg-white', 'border-slate-300');
+                    b.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900', 'animate-shake');
+                }
+            });
+
+            const rightSeg = document.getElementById(`seg-${q.answer}`);
+            if (rightSeg) {
+                rightSeg.setAttribute('stroke', '#10b981');
+                rightSeg.setAttribute('stroke-width', '6');
+            }
+
+            showFeedback(isCorrect, q.explanation);
+        }
+
+        function checkMCQ(btnEl, selectedOpt) {
+            if (isAnswered) return;
+            isAnswered = true;
+            const q = questions[currentIdx];
+            const isCorrect = (selectedOpt === q.answer);
+
+            const allBtns = document.querySelectorAll('.mcq-btn');
+            allBtns.forEach(b => {
+                b.disabled = true;
+                if (b.innerText.includes(q.answer)) {
+                    b.classList.remove('bg-slate-50', 'border-slate-200');
+                    b.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                }
+            });
+
+            if (!isCorrect) {
+                btnEl.classList.remove('bg-slate-50', 'border-slate-200');
+                btnEl.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900', 'animate-shake');
+            } else {
+                btnEl.classList.add('animate-pop');
+            }
+
+            showFeedback(isCorrect, q.explanation);
+        }
+
+        function checkInput() {
+            if (isAnswered) return;
+            const inputEl = document.getElementById('user-input-val');
+            const val = parseDecimalVN(inputEl.value);
+
+            if (isNaN(val)) {
+                inputEl.classList.add('animate-shake', 'border-rose-500');
+                setTimeout(() => inputEl.classList.remove('animate-shake', 'border-rose-500'), 400);
+                return;
+            }
+
+            isAnswered = true;
+            inputEl.disabled = true;
+            document.getElementById('btn-submit-input').disabled = true;
+
+            const q = questions[currentIdx];
+            const isCorrect = (Math.abs(val - q.answer) < 0.02);
+
+            if (isCorrect) {
+                inputEl.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900', 'animate-pop');
+            } else {
+                inputEl.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900', 'animate-shake');
+            }
+
+            showFeedback(isCorrect, q.explanation);
+        }
+
+        function checkFillSteps() {
+            if (isAnswered) return;
+            const q = questions[currentIdx];
+            let allFilled = true;
+            let allCorrect = true;
+
+            q.steps.forEach((step, idx) => {
+                const inp = document.getElementById(`step-input-${idx}`);
+                const val = parseDecimalVN(inp.value);
+                if (isNaN(val)) allFilled = false;
+            });
+
+            if (!allFilled) {
+                document.getElementById('btn-submit-steps').classList.add('animate-shake');
+                setTimeout(() => document.getElementById('btn-submit-steps').classList.remove('animate-shake'), 400);
+                return;
+            }
+
+            isAnswered = true;
+            document.getElementById('btn-submit-steps').disabled = true;
+
+            q.steps.forEach((step, idx) => {
+                const inp = document.getElementById(`step-input-${idx}`);
+                inp.disabled = true;
+                const val = parseDecimalVN(inp.value);
+                if (Math.abs(val - step.answer) < 0.02) {
+                    inp.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                } else {
+                    allCorrect = false;
+                    inp.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900');
+                }
+            });
+
+            showFeedback(allCorrect, q.explanation);
+        }
+
+        function showFeedback(isCorrect, explanation) {
+            const fbArea = document.getElementById('feedback-area');
+            const fbIcon = document.getElementById('feedback-icon');
+            const fbTitle = document.getElementById('feedback-title');
+            const fbExplain = document.getElementById('feedback-explain');
+
+            fbArea.classList.remove('hidden');
+
+            if (isCorrect) {
+                playSound('correct');
+                score += 10;
+                document.getElementById('score-display').innerText = score;
+                fbArea.className = 'mt-6 p-5 rounded-2xl border-2 bg-emerald-50 border-emerald-300 text-emerald-900 animate-pop';
+                fbIcon.className = 'w-10 h-10 rounded-full flex items-center justify-center text-white text-xl shrink-0 bg-emerald-500';
+                fbIcon.innerHTML = '<i class="fa-solid fa-check"></i>';
+                fbTitle.innerText = 'Chính xác! +10 điểm';
+            } else {
+                playSound('wrong');
+                fbArea.className = 'mt-6 p-5 rounded-2xl border-2 bg-rose-50 border-rose-300 text-rose-900';
+                fbIcon.className = 'w-10 h-10 rounded-full flex items-center justify-center text-white text-xl shrink-0 bg-rose-500';
+                fbIcon.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                fbTitle.innerText = 'Chưa chính xác rồi! Xem lời giải nhé:';
+            }
+
+            fbExplain.innerText = explanation;
+
+            userHistory.push({
+                index: currentIdx + 1,
+                level: questions[currentIdx].level,
+                isCorrect: isCorrect,
+                explain: explanation
+            });
+        }
+
+        function nextQuestion() {
+            playSound('click');
+            if (currentIdx < questions.length - 1) {
+                currentIdx++;
+                updateHeaderStats();
+                renderCurrentQuestion();
+            } else {
+                showFinalResults();
+            }
+        }
+
+        /* =========================================================================
+           6. BẢNG TỔNG KẾT & HIỆU ỨNG PHÁO HOA CHÚC MỪNG
+           ========================================================================= */
+        function showFinalResults() {
+            playSound('win');
+            document.getElementById('quiz-container').classList.add('hidden');
+            const resContainer = document.getElementById('result-container');
+            resContainer.classList.remove('hidden');
+
+            const correctCount = userHistory.filter(h => h.isCorrect).length;
+            document.getElementById('final-score').innerText = `${score} / ${questions.length * 10}`;
+            document.getElementById('final-correct').innerText = `${correctCount} / ${questions.length}`;
+
+            let title = '';
+            let subtitle = '';
+            let rank = '';
+
+            if (correctCount >= 22) {
+                title = 'Siêu Đẳng! Nhà Toán Học Nhí!';
+                subtitle = 'Em đã chinh phục xuất sắc 25 thử thách thực tế về Hình tròn!';
+                rank = 'Bậc Thầy';
+                confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 } });
+            } else if (correctCount >= 17) {
+                title = 'Rất Tốt! Cố Gắng Thêm Chút Nữa!';
+                subtitle = 'Em đã nắm vững các công thức r, d, C, S của hình tròn và ứng dụng thực tế.';
+                rank = 'Chuyên Gia';
+                confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+            } else {
+                title = 'Hoàn Thành 25 Thử Thách!';
+                subtitle = 'Hãy quay lại Phòng Khám Phá và chơi lại với bộ số liệu mới để đạt điểm cao hơn nhé!';
+                rank = 'Tập Sự';
+            }
+
+            document.getElementById('result-title').innerText = title;
+            document.getElementById('result-subtitle').innerText = subtitle;
+            document.getElementById('final-rank').innerText = rank;
+
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = userHistory.map(item => `
+                <div class="p-3 rounded-xl bg-white border ${item.isCorrect ? 'border-emerald-200' : 'border-rose-200'} flex items-start gap-3">
+                    <span class="w-6 h-6 rounded-full ${item.isCorrect ? 'bg-emerald-500' : 'bg-rose-500'} text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                        ${item.isCorrect ? '<i class="fa-solid fa-check"></i>' : '<i class="fa-solid fa-xmark"></i>'}
+                    </span>
+                    <div>
+                        <div class="font-bold text-slate-800">Câu ${item.index} <span class="text-xs font-normal text-slate-500">(${item.level})</span></div>
+                        <div class="text-xs text-slate-600 mt-0.5">${item.explain}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.onload = function() {
+            updateWheelSim();
+            initPizzaAreaDiscovery();
+            updateCircleLab();
+        };
+    </script>
+</body>
+</html>
