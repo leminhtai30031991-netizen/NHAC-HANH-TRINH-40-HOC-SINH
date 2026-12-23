@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thực Hành Bài 27: Đường Tròn - Tiết 1</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js cho âm thanh tương tác -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Font Nunito thân thiện -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 50%, #fef3c7 100%);
+            min-height: 100vh;
+            user-select: none;
+        }
+
+        .btn-3d {
+            transition: all 0.15s ease;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.2);
+        }
+        .btn-3d:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* Khung giấy ô ly tổng kết cuối bài */
+        .notebook-paper {
+            background-color: #fffef2;
+            background-image: linear-gradient(#e5e7eb 1px, transparent 1px);
+            background-size: 100% 2rem;
+            line-height: 2rem;
+            border-left: 4px solid #ef4444;
+        }
+
+        /* Hiệu ứng chọn màu tô */
+        .color-swatch.active {
+            transform: scale(1.2);
+            ring: 3px solid #1e293b;
+            box-shadow: 0 0 0 3px #ffffff, 0 0 0 6px #0284c7;
+        }
+
+        /* Vùng SVG tô màu mượt mà */
+        .paintable {
+            cursor: pointer;
+            transition: fill 0.2s ease, opacity 0.2s ease;
+        }
+        .paintable:hover {
+            opacity: 0.85;
+        }
+    </style>
+</head>
+<body class="p-3 sm:p-6 flex flex-col items-center justify-center text-slate-800">
+
+    <div class="w-full max-w-5xl bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-4 border-blue-400 overflow-hidden">
+        
+        <!-- HEADER -->
+        <header class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white p-4 sm:px-8 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <span class="bg-amber-400 text-blue-950 font-black px-3 py-1.5 rounded-2xl text-sm sm:text-base shadow">
+                    Bài 27 • Tiết 1
+                </span>
+                <div>
+                    <h1 class="font-black text-lg sm:text-2xl tracking-wide">ĐƯỜNG TRÒN. CHU VI VÀ DIỆN TÍCH HÌNH TRÒN</h1>
+                    <p class="text-xs sm:text-sm text-blue-100 font-semibold">Phòng thực hành Compa ảo & Tô màu sáng tạo</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="toggleSound()" id="sound-btn" class="bg-white/20 hover:bg-white/30 p-2.5 rounded-full transition cursor-pointer" title="Bật/tắt âm thanh">
+                    🔊
+                </button>
+            </div>
+        </header>
+
+        <!-- THANH ĐIỀU HƯỚNG 3 BÀI THỰC HÀNH -->
+        <nav class="bg-blue-50 px-4 py-3 border-b border-blue-200 flex flex-wrap items-center justify-center gap-2 sm:gap-4">
+            <button onclick="switchTab(1)" id="tab-1" class="tab-btn btn-3d bg-blue-600 text-white font-extrabold px-4 py-2 rounded-xl text-sm sm:text-base flex items-center gap-2 cursor-pointer">
+                <span>🧭</span> Bài 1: Dùng Compa vẽ
+                <span id="badge-1" class="hidden bg-emerald-400 text-emerald-950 text-xs px-2 py-0.5 rounded-full">✔</span>
+            </button>
+            <button onclick="switchTab(2)" id="tab-2" class="tab-btn btn-3d bg-white text-slate-700 hover:bg-blue-100 font-extrabold px-4 py-2 rounded-xl text-sm sm:text-base flex items-center gap-2 cursor-pointer">
+                <span>📐</span> Bài 2: Vẽ theo mẫu
+                <span id="badge-2" class="hidden bg-emerald-400 text-emerald-950 text-xs px-2 py-0.5 rounded-full">✔</span>
+            </button>
+            <button onclick="switchTab(3)" id="tab-3" class="tab-btn btn-3d bg-white text-slate-700 hover:bg-blue-100 font-extrabold px-4 py-2 rounded-xl text-sm sm:text-base flex items-center gap-2 cursor-pointer">
+                <span>🎨</span> Bài 3: Tô màu trang trí
+                <span id="badge-3" class="hidden bg-emerald-400 text-emerald-950 text-xs px-2 py-0.5 rounded-full">✔</span>
+            </button>
+            <button onclick="switchTab(4)" id="tab-4" class="tab-btn btn-3d bg-amber-400 hover:bg-amber-500 text-amber-950 font-black px-4 py-2 rounded-xl text-sm sm:text-base flex items-center gap-2 cursor-pointer">
+                <span>📝</span> Tổng kết & Ghi bài
+            </button>
+        </nav>
+
+        <!-- ==================== BÀI 1: COMPA ẢO ==================== -->
+        <section id="section-1" class="p-5 sm:p-8 animate-pop">
+            <div class="flex flex-col lg:flex-row gap-6">
+                <!-- Cột điều khiển Compa -->
+                <div class="w-full lg:w-5/12 space-y-4">
+                    <div class="flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-full bg-blue-600 text-white font-black flex items-center justify-center">1</span>
+                        <h2 class="font-black text-xl text-blue-950">Thực hành mở khẩu độ Compa</h2>
+                    </div>
+
+                    <!-- Chọn câu 1a hoặc 1b -->
+                    <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl">
+                        <button onclick="selectEx1('a')" id="btn-ex1-a" class="py-2.5 px-3 rounded-xl font-extrabold text-sm bg-white text-blue-700 shadow cursor-pointer transition">
+                            Câu a) Tâm O, đ.kính 6 cm
+                        </button>
+                        <button onclick="selectEx1('b')" id="btn-ex1-b" class="py-2.5 px-3 rounded-xl font-extrabold text-sm text-slate-600 hover:text-blue-700 cursor-pointer transition">
+                            Câu b) Tâm I, b.kính 20 mm
+                        </button>
+                    </div>
+
+                    <!-- Đề bài & Gợi ý đổi đơn vị -->
+                    <div id="ex1-prompt" class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r-2xl space-y-2">
+                        <p class="font-extrabold text-blue-950 text-base sm:text-lg" id="ex1-title">
+                            a) Vẽ đường tròn tâm O đường kính 6 cm.
+                        </p>
+                        <p class="text-sm text-slate-600" id="ex1-hint">
+                            💡 <strong>Nhớ lại:</strong> Bán kính bằng một nửa đường kính (<span class="font-bold text-rose-600">r = d : 2</span>). Hãy mở compa đúng độ dài bán kính trên thước kẻ nhé!
+                        </p>
+                    </div>
+
+                    <!-- Thước kẻ điều chỉnh độ mở Compa -->
+                    <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="font-extrabold text-amber-950 text-sm">📏 Điều chỉnh độ mở compa (Bán kính r):</span>
+                            <span id="compass-radius-display" class="bg-amber-500 text-white font-black px-3 py-1 rounded-full text-sm">
+                                1,0 cm (10 mm)
+                            </span>
+                        </div>
+
+                        <!-- Minh họa thước kẻ chia vạch cm / mm -->
+                        <div class="relative bg-yellow-100 border-2 border-amber-500 rounded-lg p-2 pt-3 select-none">
+                            <div class="flex justify-between text-xs font-black text-amber-900 px-1">
+                                <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5 cm</span>
+                            </div>
+                            <!-- Vạch chia -->
+                            <div class="w-full h-3 flex justify-between items-end px-1 mt-0.5 border-b border-amber-600">
+                                <span class="w-0.5 h-3 bg-amber-900"></span><span class="w-0.5 h-1.5 bg-amber-700"></span>
+                                <span class="w-0.5 h-3 bg-amber-900"></span><span class="w-0.5 h-1.5 bg-amber-700"></span>
+                                <span class="w-0.5 h-3 bg-amber-900"></span><span class="w-0.5 h-1.5 bg-amber-700"></span>
+                                <span class="w-0.5 h-3 bg-amber-900"></span><span class="w-0.5 h-1.5 bg-amber-700"></span>
+                                <span class="w-0.5 h-3 bg-amber-900"></span><span class="w-0.5 h-1.5 bg-amber-700"></span>
+                                <span class="w-0.5 h-3 bg-amber-900"></span>
+                            </div>
+                            <input type="range" id="compass-slider" min="1" max="5" step="0.5" value="1" oninput="updateCompassPreview(this.value)" class="w-full mt-2 accent-blue-600 cursor-pointer">
+                        </div>
+
+                        <button onclick="spinCompass()" class="w-full btn-3d bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white font-black py-3.5 rounded-2xl text-base sm:text-lg flex items-center justify-center gap-2 cursor-pointer">
+                            <span>🔄</span> QUAY COMPA VẼ ĐƯỜNG TRÒN
+                        </button>
+                    </div>
+
+                    <!-- Thông báo kết quả Bài 1 -->
+                    <div id="ex1-feedback" class="hidden p-3.5 rounded-2xl border-2 font-bold text-sm"></div>
+                </div>
+
+                <!-- Cột Bảng vẽ Compa trực quan -->
+                <div class="w-full lg:w-7/12 bg-slate-50 rounded-3xl border-2 border-blue-200 p-4 flex flex-col items-center justify-center relative">
+                    <div class="absolute top-3 left-4 flex gap-2">
+                        <span id="status-1a" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-200 text-slate-600">Câu a: Chưa vẽ</span>
+                        <span id="status-1b" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-200 text-slate-600">Câu b: Chưa vẽ</span>
+                    </div>
+
+                    <svg id="compass-svg" viewBox="0 0 400 320" class="w-full max-w-md h-auto bg-white rounded-2xl border border-slate-200 shadow-inner mt-6 sm:mt-2">
+                        <!-- Lưới mờ nền vở -->
+                        <defs>
+                            <pattern id="grid-small" width="20" height="20" patternUnits="userSpaceOnUse">
+                                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#f1f5f9" stroke-width="1"/>
+                            </pattern>
+                        </defs>
+                        <rect width="400" height="320" fill="url(#grid-small)" />
+
+                        <!-- Đường tròn đã vẽ xong (nét liền) -->
+                        <circle id="drawn-circle" cx="200" cy="165" r="0" fill="none" stroke="#0284c7" stroke-width="3" />
+
+                        <!-- Đường tròn nháp (nét đứt thể hiện độ mở compa) -->
+                        <circle id="preview-circle" cx="200" cy="165" r="30" fill="rgba(14, 165, 233, 0.06)" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,5" />
+
+                        <!-- Đoạn thẳng bán kính -->
+                        <line id="radius-line" x1="200" y1="165" x2="230" y2="165" stroke="#ef4444" stroke-width="2.5" />
+                        <text id="radius-text" x="215" y="157" text-anchor="middle" font-size="12" font-weight="800" fill="#dc2626">1 cm</text>
+
+                        <!-- Tâm O hoặc I -->
+                        <circle cx="200" cy="165" r="4" fill="#0f172a" />
+                        <text id="center-label" x="188" y="182" font-size="16" font-weight="900" fill="#0f172a">O</text>
+
+                        <!-- Hình ảnh chiếc Compa ảo -->
+                        <g id="compass-tool">
+                            <!-- Chân kim tại tâm (200, 165) -->
+                            <line x1="200" y1="165" x2="215" y2="85" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+                            <polygon points="200,165 198,153 203,153" fill="#0f172a"/>
+                            <!-- Chân bút chì tại (200 + r, 165) -->
+                            <line id="compass-pencil-leg" x1="230" y1="165" x2="215" y2="85" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/>
+                            <!-- Đầu bút chì -->
+                            <polygon id="compass-pencil-tip" points="230,165 226,154 233,154" fill="#ef4444"/>
+                            <!-- Tay cầm trên đỉnh compa -->
+                            <rect x="211" y="68" width="8" height="18" rx="3" fill="#1e293b"/>
+                            <circle cx="215" cy="87" r="6" fill="#f59e0b" stroke="#1e293b" stroke-width="2"/>
+                        </g>
+                    </svg>
+                    <p class="text-xs text-slate-500 mt-2 font-semibold">1 ô lưới lớn = 1 cm (tương ứng 30 pixel trên màn hình)</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== BÀI 2: VẼ CÁC HÌNH TRÒN THEO MẪU ==================== -->
+        <section id="section-2" class="hidden p-5 sm:p-8 animate-pop">
+            <div class="space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-full bg-blue-600 text-white font-black flex items-center justify-center">2</span>
+                        <h2 class="font-black text-xl text-blue-950">Vẽ các hình tròn (theo mẫu)</h2>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="resetEx2()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-3.5 py-2 rounded-xl text-sm cursor-pointer">
+                            🔄 Vẽ lại
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-amber-50 border-l-4 border-amber-400 p-3.5 rounded-r-xl text-sm sm:text-base text-amber-950">
+                    <strong>Hướng dẫn thực hành:</strong> Quan sát hình mẫu bên trái gồm <strong>3 hình tròn</strong> có cùng bán kính <strong>2 ô vuông</strong> (tâm là <strong>B, C, D</strong>). Hãy <strong>nhấn vào đúng 3 điểm tâm</strong> trên lưới bên phải để compa vẽ nối tiếp tạo thành hình giống hệt mẫu!
+                </div>
+
+                <!-- Khung Lưới Ô Vuông Bài 2 -->
+                <div class="bg-white border-2 border-slate-300 rounded-2xl p-3 sm:p-5 overflow-x-auto flex flex-col items-center">
+                    <!-- Lưới 18 cột x 6 hàng, mỗi ô 42px -> viewBox="0 0 756 252" -->
+                    <svg id="ex2-svg" viewBox="0 0 756 252" class="w-full min-w-[640px] max-w-4xl h-auto bg-white border border-slate-400">
+                        <!-- Lưới ô vuông 18 x 6 -->
+                        <g stroke="#cbd5e1" stroke-width="1">
+                            <!-- Cột dọc -->
+                            <line x1="42" y1="0" x2="42" y2="252"/><line x1="84" y1="0" x2="84" y2="252"/>
+                            <line x1="126" y1="0" x2="126" y2="252"/><line x1="168" y1="0" x2="168" y2="252"/>
+                            <line x1="210" y1="0" x2="210" y2="252"/><line x1="252" y1="0" x2="252" y2="252"/>
+                            <line x1="294" y1="0" x2="294" y2="252"/><line x1="336" y1="0" x2="336" y2="252"/>
+                            <line x1="378" y1="0" x2="378" y2="252"/><line x1="420" y1="0" x2="420" y2="252"/>
+                            <line x1="462" y1="0" x2="462" y2="252"/><line x1="504" y1="0" x2="504" y2="252"/>
+                            <line x1="546" y1="0" x2="546" y2="252"/><line x1="588" y1="0" x2="588" y2="252"/>
+                            <line x1="630" y1="0" x2="630" y2="252"/><line x1="672" y1="0" x2="672" y2="252"/>
+                            <line x1="714" y1="0" x2="714" y2="252"/>
+                            <!-- Hàng ngang -->
+                            <line x1="0" y1="42" x2="756" y2="42"/><line x1="0" y1="84" x2="756" y2="84"/>
+                            <line x1="0" y1="126" x2="756" y2="126"/><line x1="0" y1="168" x2="756" y2="168"/>
+                            <line x1="0" y1="210" x2="756" y2="210"/>
+                        </g>
+
+                        <!-- Đường phân cách nhẹ giữa phần Mẫu và phần Thực hành -->
+                        <line x1="378" y1="0" x2="378" y2="252" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6,4"/>
+
+                        <!-- === PHẦN MẪU BÊN TRÁI (Cột 1 đến 9, trục ngang y = 126) === -->
+                        <!-- A=(42,126), B=(126,126), C=(210,126), D=(294,126), E=(378,126), r = 84 (2 ô) -->
+                        <g stroke="#1e293b" stroke-width="2" fill="none">
+                            <line x1="42" y1="126" x2="378" y2="126" />
+                            <circle cx="126" cy="126" r="84" />
+                            <circle cx="210" cy="126" r="84" />
+                            <circle cx="294" cy="126" r="84" />
+                        </g>
+                        <!-- Các điểm & chữ cái A, B, C, D, E -->
+                        <g font-weight="900" font-size="15" fill="#0f172a">
+                            <text x="24" y="122">A</text>
+                            <circle cx="126" cy="126" r="3.5" fill="#0f172a"/><text x="108" y="144">B</text>
+                            <circle cx="210" cy="126" r="3.5" fill="#0f172a"/><text x="192" y="144">C</text>
+                            <circle cx="294" cy="126" r="3.5" fill="#0f172a"/><text x="298" y="144">D</text>
+                            <text x="383" y="122">E</text>
+                        </g>
+
+                        <!-- === PHẦN THỰC HÀNH BÊN PHẢI (Cột 9 đến 17, trục ngang y = 126) === -->
+                        <!-- Trục ngang mẫu mờ để học sinh căn -->
+                        <line x1="378" y1="126" x2="714" y2="126" stroke="#3b82f6" stroke-width="2" stroke-dasharray="4,4"/>
+                        
+                        <!-- Nhóm chứa các đường tròn học sinh vẽ -->
+                        <g id="student-circles-group"></g>
+
+                        <!-- Các nút điểm tâm có thể nhấn trên trục ngang y = 126 -->
+                        <!-- Tâm đúng: x = 462 (cột 11), x = 546 (cột 13), x = 630 (cột 15) -->
+                        <!-- Thêm các điểm nhiễu để học sinh tự đếm ô vuông -->
+                        <g id="clickable-dots">
+                            <!-- Cột 10 (x=420) - Sai -->
+                            <circle cx="420" cy="126" r="8" fill="rgba(59, 130, 246, 0.25)" stroke="#2563eb" stroke-width="2" class="cursor-pointer hover:scale-125 transition" onclick="clickGridPoint(420, false, this)"/>
+                            <!-- Cột 11 (x=462) - ĐÚNG 1 -->
+                            <circle cx="462" cy="126" r="8" fill="rgba(59, 130, 246, 0.25)" stroke="#2563eb" stroke-width="2" class="cursor-pointer hover:scale-125 transition" onclick="clickGridPoint(462, true, this)"/>
+                            <!-- Cột 12 (x=504) - Sai -->
+                            <circle cx="504" cy="126" r="8" fill="rgba(59, 130, 246, 0.25)" stroke="#2563eb" stroke-width="2" class="cursor-pointer hover:scale-125 transition" onclick="clickGridPoint(504, false, this)"/>
+                            <!-- Cột 13 (x=546) - ĐÚNG 2 -->
+                            <circle cx="546" cy="126" r="8" fill="rgba(59, 130, 246, 0.25)" stroke="#2563eb" stroke-width="2" class="cursor-pointer hover:scale-125 transition" onclick="clickGridPoint(546, true, this)"/>
+                            <!-- Cột 14 (x=588) - Sai -->
+                            <circle cx="588" cy="126" r="8" fill="rgba(59, 130, 246, 0.25)" stroke="#2563eb" stroke-width="2" class="cursor-pointer hover:scale-125 transition" onclick="clickGridPoint(588, false, this)"/>
+                            <!-- Cột 15 (x=630) - ĐÚNG 3 -->
+                            <circle cx="630" cy="126" r="8" fill="rgba(59, 130, 246, 0.25)" stroke="#2563eb" stroke-width="2" class="cursor-pointer hover:scale-125 transition" onclick="clickGridPoint(630, true, this)"/>
+                            <!-- Cột 16 (x=672) - Sai -->
+                            <circle cx="672" cy="126" r="8" fill="rgba(59, 130, 246, 0.25)" stroke="#2563eb" stroke-width="2" class="cursor-pointer hover:scale-125 transition" onclick="clickGridPoint(672, false, this)"/>
+                        </g>
+                    </svg>
+
+                    <div id="ex2-feedback" class="mt-4 font-bold text-center text-sm sm:text-base text-blue-800">
+                        👉 Nhấn vào các chấm tròn xanh trên đường kẻ ngang bên phải để đặt đầu nhọn compa (Đã vẽ: 0/3 hình tròn).
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== BÀI 3: TÔ MÀU TRANG TRÍ HÌNH TRÒN ==================== -->
+        <section id="section-3" class="hidden p-5 sm:p-8 animate-pop">
+            <div class="space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-full bg-blue-600 text-white font-black flex items-center justify-center">3</span>
+                        <h2 class="font-black text-xl text-blue-950">Tô màu trang trí những hình tròn sau</h2>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="autoColorSample()" class="bg-purple-100 hover:bg-purple-200 text-purple-800 font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm cursor-pointer">
+                            ✨ Gợi ý phối màu đẹp
+                        </button>
+                        <button onclick="clearAllColors()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm cursor-pointer">
+                            🧽 Tẩy trắng
+                        </button>
+                        <button onclick="completeEx3()" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-black px-4 py-2 rounded-xl text-xs sm:text-sm cursor-pointer">
+                            ✔ Hoàn thành bài tô màu
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bảng chọn màu sắc (Palette) -->
+                <div class="bg-slate-100 p-3.5 rounded-2xl flex flex-wrap items-center justify-center gap-3 border border-slate-200">
+                    <span class="font-extrabold text-sm text-slate-700 mr-1">🎨 Chọn màu bút:</span>
+                    <button onclick="selectColor('#ef4444', this)" class="color-swatch active w-8 h-8 rounded-full bg-red-500 border-2 border-white shadow cursor-pointer" title="Đỏ"></button>
+                    <button onclick="selectColor('#f97316', this)" class="color-swatch w-8 h-8 rounded-full bg-orange-500 border-2 border-white shadow cursor-pointer" title="Cam"></button>
+                    <button onclick="selectColor('#facc15', this)" class="color-swatch w-8 h-8 rounded-full bg-yellow-400 border-2 border-white shadow cursor-pointer" title="Vàng"></button>
+                    <button onclick="selectColor('#22c55e', this)" class="color-swatch w-8 h-8 rounded-full bg-green-500 border-2 border-white shadow cursor-pointer" title="Xanh lá"></button>
+                    <button onclick="selectColor('#06b6d4', this)" class="color-swatch w-8 h-8 rounded-full bg-cyan-500 border-2 border-white shadow cursor-pointer" title="Xanh ngọc"></button>
+                    <button onclick="selectColor('#3b82f6', this)" class="color-swatch w-8 h-8 rounded-full bg-blue-500 border-2 border-white shadow cursor-pointer" title="Xanh dương"></button>
+                    <button onclick="selectColor('#a855f7', this)" class="color-swatch w-8 h-8 rounded-full bg-purple-500 border-2 border-white shadow cursor-pointer" title="Tím"></button>
+                    <button onclick="selectColor('#ec4899', this)" class="color-swatch w-8 h-8 rounded-full bg-pink-500 border-2 border-white shadow cursor-pointer" title="Hồng"></button>
+                    <button onclick="selectColor('#ffffff', this)" class="color-swatch w-8 h-8 rounded-full bg-white border-2 border-slate-400 shadow cursor-pointer flex items-center justify-center text-xs" title="Tẩy màu">🧽</button>
+                </div>
+
+                <!-- 3 Họa tiết hình tròn giống hệt sách giáo khoa -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    
+                    <!-- HÌNH 1: Họa tiết 6 cánh thoi (chong chóng / hoa 6 cánh) -->
+                    <div class="bg-white rounded-2xl p-4 border-2 border-slate-200 shadow-sm flex flex-col items-center">
+                        <svg viewBox="0 0 220 220" class="w-full max-w-[220px] h-auto">
+                            <!-- Nền hình tròn -->
+                            <circle cx="110" cy="110" r="95" fill="#ffffff" stroke="#1e293b" stroke-width="2.5" class="paintable"/>
+                            <!-- 6 cánh hình thoi đối xứng quanh tâm (110, 110) -->
+                            <g stroke="#1e293b" stroke-width="2" stroke-linejoin="round">
+                                <!-- Cánh 1 (0 độ - hướng lên) -->
+                                <polygon points="110,110 92,62 110,15 128,62" fill="#ffffff" class="paintable"/>
+                                <!-- Cánh 2 (60 độ) -->
+                                <polygon points="110,110 92,62 110,15 128,62" fill="#ffffff" class="paintable" transform="rotate(60 110 110)"/>
+                                <!-- Cánh 3 (120 độ) -->
+                                <polygon points="110,110 92,62 110,15 128,62" fill="#ffffff" class="paintable" transform="rotate(120 110 110)"/>
+                                <!-- Cánh 4 (180 độ) -->
+                                <polygon points="110,110 92,62 110,15 128,62" fill="#ffffff" class="paintable" transform="rotate(180 110 110)"/>
+                                <!-- Cánh 5 (240 độ) -->
+                                <polygon points="110,110 92,62 110,15 128,62" fill="#ffffff" class="paintable" transform="rotate(240 110 110)"/>
+                                <!-- Cánh 6 (300 độ) -->
+                                <polygon points="110,110 92,62 110,15 128,62" fill="#ffffff" class="paintable" transform="rotate(300 110 110)"/>
+                            </g>
+                            <circle cx="110" cy="110" r="95" fill="none" stroke="#1e293b" stroke-width="2.5" pointer-events="none"/>
+                        </svg>
+                        <span class="text-xs font-extrabold text-slate-600 mt-2">Mẫu 1: Hoa 6 cánh thoi</span>
+                    </div>
+
+                    <!-- HÌNH 2: Hoa 4 cánh chéo + nhụy tròn răng cưa -->
+                    <div class="bg-white rounded-2xl p-4 border-2 border-slate-200 shadow-sm flex flex-col items-center">
+                        <svg viewBox="0 0 220 220" class="w-full max-w-[220px] h-auto">
+                            <!-- Nền hình tròn -->
+                            <circle cx="110" cy="110" r="95" fill="#ffffff" stroke="#1e293b" stroke-width="2.5" class="paintable"/>
+                            <!-- 4 cánh hoa cong ở 4 góc chéo -->
+                            <g stroke="#1e293b" stroke-width="2">
+                                <path d="M 110,110 C 110,65 135,43 177,43 C 177,85 155,110 110,110 Z" fill="#ffffff" class="paintable"/>
+                                <path d="M 110,110 C 110,65 135,43 177,43 C 177,85 155,110 110,110 Z" fill="#ffffff" class="paintable" transform="rotate(90 110 110)"/>
+                                <path d="M 110,110 C 110,65 135,43 177,43 C 177,85 155,110 110,110 Z" fill="#ffffff" class="paintable" transform="rotate(180 110 110)"/>
+                                <path d="M 110,110 C 110,65 135,43 177,43 C 177,85 155,110 110,110 Z" fill="#ffffff" class="paintable" transform="rotate(270 110 110)"/>
+                            </g>
+                            <!-- Nhụy hoa ở giữa -->
+                            <circle cx="110" cy="110" r="20" fill="#ffffff" stroke="#1e293b" stroke-width="2.5" stroke-dasharray="3,2" class="paintable"/>
+                            <circle cx="110" cy="110" r="95" fill="none" stroke="#1e293b" stroke-width="2.5" pointer-events="none"/>
+                        </svg>
+                        <span class="text-xs font-extrabold text-slate-600 mt-2">Mẫu 2: Hoa 4 cánh đối xứng</span>
+                    </div>
+
+                    <!-- HÌNH 3: Hoa 4 cánh đứng/ngang + vòng cung trang trí -->
+                    <div class="bg-white rounded-2xl p-4 border-2 border-slate-200 shadow-sm flex flex-col items-center">
+                        <svg viewBox="0 0 220 220" class="w-full max-w-[220px] h-auto">
+                            <!-- Nền hình tròn -->
+                            <circle cx="110" cy="110" r="95" fill="#ffffff" stroke="#1e293b" stroke-width="2.5" class="paintable"/>
+                            
+                            <!-- 4 dải cung trang trí sát viền ngoài (Trên, Dưới, Trái, Phải) -->
+                            <g stroke="#1e293b" stroke-width="1.8">
+                                <path d="M 75,34 A 82,82 0 0,1 145,34 L 140,44 A 70,70 0 0,0 80,44 Z" fill="#ffffff" class="paintable"/>
+                                <path d="M 75,34 A 82,82 0 0,1 145,34 L 140,44 A 70,70 0 0,0 80,44 Z" fill="#ffffff" class="paintable" transform="rotate(90 110 110)"/>
+                                <path d="M 75,34 A 82,82 0 0,1 145,34 L 140,44 A 70,70 0 0,0 80,44 Z" fill="#ffffff" class="paintable" transform="rotate(180 110 110)"/>
+                                <path d="M 75,34 A 82,82 0 0,1 145,34 L 140,44 A 70,70 0 0,0 80,44 Z" fill="#ffffff" class="paintable" transform="rotate(270 110 110)"/>
+                            </g>
+
+                            <!-- 4 cánh hoa lớn dọc & ngang -->
+                            <g stroke="#1e293b" stroke-width="2">
+                                <path d="M 110,110 C 88,80 92,48 110,48 C 128,48 132,80 110,110 Z" fill="#ffffff" class="paintable"/>
+                                <path d="M 110,110 C 88,80 92,48 110,48 C 128,48 132,80 110,110 Z" fill="#ffffff" class="paintable" transform="rotate(90 110 110)"/>
+                                <path d="M 110,110 C 88,80 92,48 110,48 C 128,48 132,80 110,110 Z" fill="#ffffff" class="paintable" transform="rotate(180 110 110)"/>
+                                <path d="M 110,110 C 88,80 92,48 110,48 C 128,48 132,80 110,110 Z" fill="#ffffff" class="paintable" transform="rotate(270 110 110)"/>
+                            </g>
+
+                            <!-- 4 lá nhỏ ở góc chéo -->
+                            <g stroke="#1e293b" stroke-width="1.8">
+                                <path d="M 110,110 C 110,85 125,70 148,72 C 150,95 135,110 110,110 Z" fill="#ffffff" class="paintable"/>
+                                <path d="M 110,110 C 110,85 125,70 148,72 C 150,95 135,110 110,110 Z" fill="#ffffff" class="paintable" transform="rotate(90 110 110)"/>
+                                <path d="M 110,110 C 110,85 125,70 148,72 C 150,95 135,110 110,110 Z" fill="#ffffff" class="paintable" transform="rotate(180 110 110)"/>
+                                <path d="M 110,110 C 110,85 125,70 148,72 C 150,95 135,110 110,110 Z" fill="#ffffff" class="paintable" transform="rotate(270 110 110)"/>
+                            </g>
+
+                            <!-- Hai vòng tròn đồng tâm ở giữa -->
+                            <circle cx="110" cy="110" r="22" fill="#ffffff" stroke="#1e293b" stroke-width="2" class="paintable"/>
+                            <circle cx="110" cy="110" r="11" fill="#ffffff" stroke="#1e293b" stroke-width="2" class="paintable"/>
+                            <circle cx="110" cy="110" r="95" fill="none" stroke="#1e293b" stroke-width="2.5" pointer-events="none"/>
+                        </svg>
+                        <span class="text-xs font-extrabold text-slate-600 mt-2">Mẫu 3: Họa tiết hoa sen cách điệu</span>
+                    </div>
+
+                </div>
+                <p class="text-center text-xs sm:text-sm text-slate-500 font-semibold">
+                    💡 Mẹo: Nhấn trực tiếp vào từng cánh hoa, nhụy hoa hoặc nền hình tròn để tô màu theo ý thích của em!
+                </p>
+            </div>
+        </section>
+
+        <!-- ==================== PHẦN 4: TỔNG KẾT & GHI BÀI ==================== -->
+        <section id="section-4" class="hidden p-5 sm:p-8 animate-pop">
+            <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-amber-200">
+                    <div class="flex items-center gap-2">
+                        <span class="text-2xl">📖</span>
+                        <h2 class="font-black text-lg sm:text-xl text-amber-950">KIẾN THỨC CẦN NHỚ & ĐÁP ÁN GHI BÀI (TIẾT 1)</h2>
+                    </div>
+                    <button onclick="copySummary()" class="bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl shadow cursor-pointer">
+                        📋 Sao chép nội dung ghi bài
+                    </button>
+                </div>
+
+                <div class="notebook-paper p-4 sm:p-6 rounded-xl text-slate-800 space-y-5 text-base sm:text-lg">
+                    <div>
+                        <p class="font-black text-blue-800">1. Cách mở compa để vẽ đường tròn:</p>
+                        <ul class="list-disc pl-6 space-y-1">
+                            <li><strong>Câu a)</strong> Đường tròn tâm <strong>O</strong> đường kính <strong>6 cm</strong> → Bán kính là: <strong class="text-rose-700">6 : 2 = 3 (cm)</strong>. Mở compa rộng <strong>3 cm</strong> để vẽ.</li>
+                            <li><strong>Câu b)</strong> Đường tròn tâm <strong>I</strong> bán kính <strong>20 mm</strong> → Đổi: <strong class="text-rose-700">20 mm = 2 cm</strong>. Mở compa rộng <strong>2 cm</strong> (20 mm) để vẽ.</li>
+                        </ul>
+                    </div>
+
+                    <div class="pt-2 border-t border-dashed border-slate-300">
+                        <p class="font-black text-blue-800">2. Vẽ các hình tròn theo mẫu:</p>
+                        <p class="pl-4">Vẽ 3 đường tròn liên tiếp cùng có bán kính bằng <strong>2 ô vuông</strong>, tâm lần lượt nằm trên đường thẳng ngang cách đều nhau <strong>2 ô vuông</strong>.</p>
+                    </div>
+
+                    <div class="pt-2 border-t border-dashed border-slate-300">
+                        <p class="font-black text-blue-800">3. Tô màu trang trí hình tròn:</p>
+                        <p class="pl-4">Học sinh tô màu hài hòa, đối xứng các cánh hoa và họa tiết bên trong mỗi hình tròn.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Thông báo nổi Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white font-bold px-5 py-3 rounded-2xl shadow-xl transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        Thông báo
+    </div>
+
+    <script>
+        // --- ÂM THANH & THÔNG BÁO ---
+        let soundEnabled = true;
+
+        function playTone(type) {
+            if (!soundEnabled) return;
+            try {
+                if (Tone.context.state !== 'running') Tone.start();
+                const synth = new Tone.Synth().toDestination();
+                const now = Tone.now();
+                if (type === 'success') {
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("E5", "16n", now + 0.1);
+                    synth.triggerAttackRelease("G5", "8n", now + 0.2);
+                } else if (type === 'error') {
+                    synth.triggerAttackRelease("E3", "16n", now);
+                    synth.triggerAttackRelease("C3", "8n", now + 0.12);
+                } else if (type === 'pop') {
+                    synth.triggerAttackRelease("G5", "32n", now);
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-btn').textContent = soundEnabled ? '🔊' : '🔇';
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 2600);
+        }
+
+        // --- CHUYỂN TAB BÀI TẬP ---
+        function switchTab(tabIndex) {
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`section-${i}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${i}`);
+                if (i < 4) {
+                    btn.classList.remove('bg-blue-600', 'text-white');
+                    btn.classList.add('bg-white', 'text-slate-700');
+                }
+            }
+            document.getElementById(`section-${tabIndex}`).classList.remove('hidden');
+            if (tabIndex < 4) {
+                const activeBtn = document.getElementById(`tab-${tabIndex}`);
+                activeBtn.classList.remove('bg-white', 'text-slate-700');
+                activeBtn.classList.add('bg-blue-600', 'text-white');
+            }
+        }
+
+        // ==================== LOGIC BÀI 1: COMPA ẢO ====================
+        let currentEx1Part = 'a';
+        let ex1Done = { a: false, b: false };
+
+        function selectEx1(part) {
+            currentEx1Part = part;
+            const btnA = document.getElementById('btn-ex1-a');
+            const btnB = document.getElementById('btn-ex1-b');
+            const title = document.getElementById('ex1-title');
+            const hint = document.getElementById('ex1-hint');
+            const centerLabel = document.getElementById('center-label');
+
+            document.getElementById('drawn-circle').setAttribute('r', 0);
+            document.getElementById('ex1-feedback').classList.add('hidden');
+
+            if (part === 'a') {
+                btnA.className = "py-2.5 px-3 rounded-xl font-extrabold text-sm bg-white text-blue-700 shadow cursor-pointer transition";
+                btnB.className = "py-2.5 px-3 rounded-xl font-extrabold text-sm text-slate-600 hover:text-blue-700 cursor-pointer transition";
+                title.textContent = "a) Vẽ đường tròn tâm O đường kính 6 cm.";
+                hint.innerHTML = '💡 <strong>Gợi ý:</strong> Đường kính là <strong>6 cm</strong> thì bán kính bằng một nửa (<span class="font-bold text-rose-600">6 : 2 = ? cm</span>). Hãy kéo thước mở compa đúng độ dài bán kính nhé!';
+                centerLabel.textContent = "O";
+            } else {
+                btnB.className = "py-2.5 px-3 rounded-xl font-extrabold text-sm bg-white text-blue-700 shadow cursor-pointer transition";
+                btnA.className = "py-2.5 px-3 rounded-xl font-extrabold text-sm text-slate-600 hover:text-blue-700 cursor-pointer transition";
+                title.textContent = "b) Vẽ đường tròn tâm I bán kính 20 mm.";
+                hint.innerHTML = '💡 <strong>Gợi ý:</strong> Đề bài đã cho sẵn <strong>bán kính 20 mm</strong>. Hãy đổi <strong>20 mm = ? cm</strong> để mở khẩu độ compa chính xác!';
+                centerLabel.textContent = "I";
+            }
+        }
+
+        function updateCompassPreview(valCm) {
+            const cm = parseFloat(valCm);
+            const mm = Math.round(cm * 10);
+            document.getElementById('compass-radius-display').textContent = `${cm.toString().replace('.', ',')} cm (${mm} mm)`;
+
+            // 1 cm = 30 px trên SVG
+            const rPx = cm * 30;
+            const cx = 200;
+            const cy = 165;
+
+            document.getElementById('preview-circle').setAttribute('r', rPx);
+            document.getElementById('radius-line').setAttribute('x2', cx + rPx);
+            document.getElementById('radius-text').setAttribute('x', cx + rPx / 2);
+            document.getElementById('radius-text').textContent = `${cm.toString().replace('.', ',')} cm`;
+
+            // Cập nhật vị trí chân bút chì của compa
+            document.getElementById('compass-pencil-leg').setAttribute('x1', cx + rPx);
+            document.getElementById('compass-pencil-tip').setAttribute('points', `${cx + rPx},${cy} ${cx + rPx - 4},${cy - 11} ${cx + rPx + 3},${cy - 11}`);
+        }
+
+        function spinCompass() {
+            const cm = parseFloat(document.getElementById('compass-slider').value);
+            const fb = document.getElementById('ex1-feedback');
+            fb.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-400', 'text-emerald-900', 'bg-rose-50', 'border-rose-400', 'text-rose-900');
+
+            // Vẽ đường tròn với độ mở hiện tại
+            const rPx = cm * 30;
+            const drawn = document.getElementById('drawn-circle');
+            drawn.setAttribute('r', rPx);
+
+            if (currentEx1Part === 'a') {
+                if (cm === 3) {
+                    playTone('success');
+                    drawn.setAttribute('stroke', '#10b981');
+                    fb.classList.add('bg-emerald-50', 'border-emerald-400', 'text-emerald-900');
+                    fb.innerHTML = '🎉 Tuyệt vời! Đường kính 6 cm có bán kính là <strong>3 cm</strong>. Em đã vẽ chính xác đường tròn tâm O!';
+                    ex1Done.a = true;
+                    document.getElementById('status-1a').textContent = "Câu a: Đã xong ✔";
+                    document.getElementById('status-1a').className = "text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800";
+                } else {
+                    playTone('error');
+                    drawn.setAttribute('stroke', '#ef4444');
+                    fb.classList.add('bg-rose-50', 'border-rose-400', 'text-rose-900');
+                    fb.innerHTML = `🤔 Chưa đúng rồi! Em đang mở compa <strong>${cm} cm</strong>. Nhớ rằng <strong>đường kính 6 cm</strong> thì bán kính chỉ bằng một nửa (6 : 2 = 3 cm) thôi nhé!`;
+                }
+            } else {
+                if (cm === 2) {
+                    playTone('success');
+                    drawn.setAttribute('stroke', '#10b981');
+                    fb.classList.add('bg-emerald-50', 'border-emerald-400', 'text-emerald-900');
+                    fb.innerHTML = '🎉 Chính xác! <strong>20 mm = 2 cm</strong>. Em đã vẽ xong đường tròn tâm I bán kính 20 mm!';
+                    ex1Done.b = true;
+                    document.getElementById('status-1b').textContent = "Câu b: Đã xong ✔";
+                    document.getElementById('status-1b').className = "text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800";
+                } else {
+                    playTone('error');
+                    drawn.setAttribute('stroke', '#ef4444');
+                    fb.classList.add('bg-rose-50', 'border-rose-400', 'text-rose-900');
+                    fb.innerHTML = `🤔 Chưa đúng! Em đang mở compa <strong>${cm * 10} mm</strong>. Hãy chỉnh về đúng <strong>20 mm (2 cm)</strong> nhé!`;
+                }
+            }
+
+            if (ex1Done.a && ex1Done.b) {
+                document.getElementById('badge-1').classList.remove('hidden');
+                showToast("🏆 Xuất sắc! Em đã hoàn thành cả Bài 1a và 1b!");
+            }
+        }
+
+        // ==================== LOGIC BÀI 2: VẼ THEO MẪU ====================
+        let drawnCenters = new Set();
+
+        function clickGridPoint(cx, isCorrect, dotEl) {
+            const fb = document.getElementById('ex2-feedback');
+            if (!isCorrect) {
+                playTone('error');
+                dotEl.setAttribute('fill', '#ef4444');
+                setTimeout(() => dotEl.setAttribute('fill', 'rgba(59, 130, 246, 0.25)'), 500);
+                fb.className = "mt-4 font-bold text-center text-sm sm:text-base text-rose-600";
+                fb.textContent = "❌ Điểm này chưa đúng vị trí tâm! Hãy đếm lùi từ mép trái vào 2 ô vuông cho hình tròn đầu tiên, sau đó mỗi tâm cách nhau 2 ô vuông.";
+                return;
+            }
+
+            if (drawnCenters.has(cx)) return;
+
+            playTone('success');
+            drawnCenters.add(cx);
+            dotEl.setAttribute('fill', '#10b981');
+            dotEl.setAttribute('stroke', '#047857');
+
+            // Vẽ đường tròn bán kính 84px (2 ô vuông)
+            const group = document.getElementById('student-circles-group');
+            const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            circle.setAttribute("cx", cx);
+            circle.setAttribute("cy", 126);
+            circle.setAttribute("r", 84);
+            circle.setAttribute("fill", "rgba(16, 185, 129, 0.06)");
+            circle.setAttribute("stroke", "#059669");
+            circle.setAttribute("stroke-width", "2.5");
+            group.appendChild(circle);
+
+            if (drawnCenters.size < 3) {
+                fb.className = "mt-4 font-bold text-center text-sm sm:text-base text-emerald-700";
+                fb.textContent = `✔ Rất tốt! Đã vẽ được ${drawnCenters.size}/3 đường tròn. Hãy chọn tiếp tâm còn lại!`;
+            } else {
+                fb.className = "mt-4 font-black text-center text-base sm:text-lg text-emerald-700";
+                fb.textContent = "🎉 HOÀN HẢO! Em đã vẽ đúng 3 hình tròn giống hệt mẫu bên trái!";
+                document.getElementById('badge-2').classList.remove('hidden');
+                showToast("🎉 Hoàn thành Bài 2! Chuyển sang Bài 3 tô màu nhé!");
+            }
+        }
+
+        function resetEx2() {
+            drawnCenters.clear();
+            document.getElementById('student-circles-group').innerHTML = '';
+            document.querySelectorAll('#clickable-dots circle').forEach(c => {
+                c.setAttribute('fill', 'rgba(59, 130, 246, 0.25)');
+                c.setAttribute('stroke', '#2563eb');
+            });
+            const fb = document.getElementById('ex2-feedback');
+            fb.className = "mt-4 font-bold text-center text-sm sm:text-base text-blue-800";
+            fb.textContent = "👉 Nhấn vào các chấm tròn xanh trên đường kẻ ngang bên phải để đặt đầu nhọn compa (Đã vẽ: 0/3 hình tròn).";
+        }
+
+        // ==================== LOGIC BÀI 3: TÔ MÀU TRANG TRÍ ====================
+        let selectedColor = '#ef4444';
+
+        function selectColor(color, btn) {
+            selectedColor = color;
+            document.querySelectorAll('.color-swatch').forEach(el => el.classList.remove('active'));
+            btn.classList.add('active');
+            playTone('pop');
+        }
+
+        // Gắn sự kiện click tô màu cho tất cả các phần tử .paintable
+        document.querySelectorAll('.paintable').forEach(el => {
+            el.addEventListener('click', function(e) {
+                e.stopPropagation();
+                this.setAttribute('fill', selectedColor);
+                playTone('pop');
+            });
+        });
+
+        function clearAllColors() {
+            document.querySelectorAll('.paintable').forEach(el => {
+                el.setAttribute('fill', '#ffffff');
+            });
+            showToast("🧽 Đã tẩy trắng toàn bộ hình vẽ!");
+        }
+
+        function autoColorSample() {
+            const svgs = document.querySelectorAll('#section-3 svg');
+            // Tô mẫu Hình 1
+            const shapes1 = svgs[0].querySelectorAll('.paintable');
+            shapes1[0].setAttribute('fill', '#fef08a'); // nền vàng nhạt
+            const colors1 = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#a855f7'];
+            for (let i = 1; i < shapes1.length; i++) {
+                shapes1[i].setAttribute('fill', colors1[(i - 1) % colors1.length]);
+            }
+
+            // Tô mẫu Hình 2
+            const shapes2 = svgs[1].querySelectorAll('.paintable');
+            shapes2[0].setAttribute('fill', '#e0f2fe'); // nền xanh nhạt
+            for (let i = 1; i <= 4; i++) shapes2[i].setAttribute('fill', '#ec4899'); // 4 cánh hồng
+            shapes2[5].setAttribute('fill', '#facc15'); // nhụy vàng
+
+            // Tô mẫu Hình 3
+            const shapes3 = svgs[2].querySelectorAll('.paintable');
+            shapes3[0].setAttribute('fill', '#dcfce7'); // nền xanh lá nhạt
+            for (let i = 1; i <= 4; i++) shapes3[i].setAttribute('fill', '#06b6d4'); // viền cung
+            for (let i = 5; i <= 8; i++) shapes3[i].setAttribute('fill', '#f97316'); // 4 cánh cam
+            for (let i = 9; i <= 12; i++) shapes3[i].setAttribute('fill', '#22c55e'); // 4 lá xanh
+            shapes3[13].setAttribute('fill', '#facc15'); // vòng nhụy vàng
+            shapes3[14].setAttribute('fill', '#ef4444'); // tâm đỏ
+
+            playTone('success');
+            showToast("✨ Đã áp dụng gợi ý phối màu mẫu!");
+        }
+
+        function completeEx3() {
+            playTone('success');
+            document.getElementById('badge-3').classList.remove('hidden');
+            showToast("🎨 Tuyệt đẹp! Em đã hoàn thành cả 3 bài thực hành!");
+            setTimeout(() => switchTab(4), 1000);
+        }
+
+        // --- SAO CHÉP NỘI DUNG GHI BÀI ---
+        function copySummary() {
+            const text = 
+`BÀI 27: ĐƯỜNG TRÒN. CHU VI VÀ DIỆN TÍCH HÌNH TRÒN (TIẾT 1)
+1. Vẽ đường tròn bằng compa:
+- Câu a) Đường tròn tâm O đường kính 6 cm -> Bán kính r = 6 : 2 = 3 cm.
+- Câu b) Đường tròn tâm I bán kính 20 mm -> Đổi 20 mm = 2 cm.
+2. Vẽ 3 hình tròn theo mẫu:
+- Vẽ 3 hình tròn cùng có bán kính 2 ô vuông, tâm nằm trên cùng đường thẳng ngang và cách đều nhau 2 ô vuông.
+3. Tô màu trang trí hình tròn đối xứng, hài hòa.`;
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast("✅ Đã sao chép nội dung ghi bài!");
+        }
+    </script>
+</body>
+</html>
