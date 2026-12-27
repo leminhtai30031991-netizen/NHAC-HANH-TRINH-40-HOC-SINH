@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hành Trình Nghệ Thuật Muôn Màu - Tiếng Việt 5</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Quicksand & Nunito -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Tone.js for sound effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #fef3c7 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Quicksand', sans-serif;
+        }
+        .bubble-btn {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
+        }
+        .bubble-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18);
+        }
+        .bubble-btn:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
+        }
+        .card-shadow {
+            box-shadow: 0 10px 25px -5px rgba(14, 165, 233, 0.15), 0 8px 10px -6px rgba(14, 165, 233, 0.1);
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        .vbt-notebook {
+            background-image: linear-gradient(#e2e8f0 1px, transparent 1px);
+            background-size: 100% 2rem;
+            line-height: 2rem;
+        }
+    </style>
+</head>
+<body class="text-slate-800 select-none">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white/90 backdrop-blur-md border-b-2 border-sky-200 sticky top-0 z-40 px-4 py-3 shadow-sm">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-500 text-white flex items-center justify-center text-xl shadow-md">
+                    <i class="fa-solid fa-palette"></i>
+                </div>
+                <div>
+                    <h1 class="font-display font-extrabold text-lg sm:text-xl text-sky-900 leading-tight">
+                        NGHỆ THUẬT MUÔN MÀU
+                    </h1>
+                    <p class="text-xs font-semibold text-sky-600">Vừa Giảng Bài • Vừa Chữa VBT Tiếng Việt 5 (Bài 25 → HK1)</p>
+                </div>
+            </div>
+
+            <!-- Controls & Score -->
+            <div class="flex items-center gap-2 sm:gap-4">
+                <!-- Teacher Mode Toggle -->
+                <button id="toggleTeacherMode" onclick="toggleTeacherGuide()" class="bubble-btn px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-bold text-xs sm:text-sm flex items-center gap-2" title="Bật/Tắt khung hướng dẫn học sinh ghi vào VBT">
+                    <i class="fa-solid fa-book-open text-amber-600"></i>
+                    <span id="teacherModeLabel">Gợi ý ghi VBT: BẬT</span>
+                </button>
+
+                <!-- Sound Toggle -->
+                <button id="soundToggle" onclick="toggleSound()" class="bubble-btn w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center" title="Bật/Tắt âm thanh">
+                    <i id="soundIcon" class="fa-solid fa-volume-high text-sky-600"></i>
+                </button>
+
+                <!-- Stars Score -->
+                <div class="bg-gradient-to-r from-yellow-400 to-amber-500 text-white px-4 py-1.5 rounded-2xl font-extrabold flex items-center gap-2 shadow-sm">
+                    <i class="fa-solid fa-star text-yellow-100 animate-spin" style="animation-duration: 8s;"></i>
+                    <span id="totalStars">0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-6xl mx-auto px-4 py-6">
+
+        <!-- VIEW 1: MAP / LESSON SELECTOR -->
+        <section id="mapView" class="space-y-6">
+            <div class="bg-white rounded-3xl p-6 card-shadow border-2 border-sky-100 text-center relative overflow-hidden">
+                <div class="absolute -top-10 -left-10 w-32 h-32 bg-sky-100 rounded-full opacity-50"></div>
+                <div class="absolute -bottom-10 -right-10 w-40 h-40 bg-amber-100 rounded-full opacity-50"></div>
+                
+                <span class="inline-block px-4 py-1 rounded-full bg-sky-100 text-sky-700 font-bold text-xs uppercase tracking-wider mb-2">
+                    Bản đồ học tập tương tác trên lớp
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mb-2">
+                    Chọn Bài Học Để Bắt Đầu Giảng & Chữa VBT
+                </h2>
+                <p class="text-slate-600 max-w-2xl mx-auto text-sm sm:text-base">
+                    Thầy/Cô chọn từng bài bên dưới để tổ chức trò chơi tương tác cho học sinh. Sau mỗi câu hỏi, hệ thống sẽ hiển thị <strong class="text-amber-600">Khung Hướng Dẫn Ghi VBT</strong> (kèm số trang VBT) để cả lớp cùng hoàn thiện bài ngay tại lớp!
+                </p>
+
+                <!-- Progress Bar -->
+                <div class="max-w-md mx-auto mt-5">
+                    <div class="flex justify-between text-xs font-bold text-slate-500 mb-1">
+                        <span>Tiến độ hoàn thành các bài</span>
+                        <span id="progressText">0 / 9 bài</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200">
+                        <div id="progressBar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid of 9 Lessons -->
+            <div id="lessonGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Cards injected by JS -->
+            </div>
+        </section>
+
+        <!-- VIEW 2: ACTIVE GAME & VBT TEACHING ARENA -->
+        <section id="gameView" class="hidden space-y-5">
+            <!-- Top Lesson Header -->
+            <div class="bg-white rounded-3xl p-4 sm:p-5 card-shadow border-2 border-sky-100 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <button onclick="returnToMap()" class="bubble-btn px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-map-location-dot text-sky-600"></i>
+                        <span>Bản đồ bài học</span>
+                    </button>
+                    <div>
+                        <span id="currentLessonBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-sky-100 text-sky-700">TUẦN 14 • BÀI 25</span>
+                        <h2 id="currentLessonTitle" class="text-lg sm:text-xl font-extrabold text-slate-800 mt-0.5">Tiếng đàn ba-la-lai-ca trên sông Đà</h2>
+                    </div>
+                </div>
+
+                <!-- Question Stepper -->
+                <div id="questionDots" class="flex items-center gap-1.5 flex-wrap">
+                    <!-- Dots injected by JS -->
+                </div>
+            </div>
+
+            <!-- Main Interactive Workspace: Left (Game Question) + Right (VBT Guide) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- LEFT COLUMN: INTERACTIVE GAME QUESTION (7 cols) -->
+                <div id="questionColumn" class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-7 card-shadow border-2 border-sky-100 space-y-5">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <span id="qSectionTag" class="px-3 py-1 rounded-xl bg-indigo-100 text-indigo-700 font-extrabold text-xs uppercase">
+                            ĐỌC HIỂU • CÂU 1
+                        </span>
+                        <span id="qVbtPage" class="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-xl">
+                            <i class="fa-solid fa-bookmark text-rose-500 mr-1"></i> VBT Trang 74
+                        </span>
+                    </div>
+
+                    <!-- Question Prompt -->
+                    <div id="qPromptArea" class="space-y-3">
+                        <h3 id="qText" class="text-lg sm:text-xl font-extrabold text-slate-800 leading-relaxed">
+                            Nội dung câu hỏi sẽ hiển thị ở đây...
+                        </h3>
+                        <div id="qPassage" class="hidden p-4 rounded-2xl bg-sky-50/80 border border-sky-200 text-slate-700 text-sm sm:text-base italic leading-relaxed">
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Interaction Area (Multiple Choice / Multi-Select / Fill Blank / Matching) -->
+                    <div id="interactionArea" class="space-y-3 pt-1">
+                        <!-- Options injected by JS -->
+                    </div>
+
+                    <!-- Feedback Banner -->
+                    <div id="feedbackBanner" class="hidden p-4 rounded-2xl border-2 flex items-start gap-3 transition-all">
+                        <div id="feedbackIcon" class="text-2xl mt-0.5"></div>
+                        <div class="flex-1">
+                            <h4 id="feedbackTitle" class="font-extrabold text-base"></h4>
+                            <p id="feedbackDesc" class="text-sm mt-0.5"></p>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Action Buttons -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+                        <button id="prevBtn" onclick="prevQuestion()" class="bubble-btn px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm disabled:opacity-40">
+                            <i class="fa-solid fa-arrow-left mr-1"></i> Câu trước
+                        </button>
+
+                        <div class="flex items-center gap-2">
+                            <button id="checkAnswerBtn" onclick="checkCurrentAnswer()" class="bubble-btn px-6 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-extrabold text-sm sm:text-base shadow-md">
+                                <i class="fa-solid fa-check-circle mr-1.5"></i> Kiểm tra đáp án
+                            </button>
+                            <button id="revealVbtBtn" onclick="revealAnswerDirectly()" class="bubble-btn px-4 py-2.5 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-sm" title="Dành cho giáo viên mở nhanh đáp án chữa bài">
+                                <i class="fa-solid fa-eye mr-1"></i> Chữa bài luôn
+                            </button>
+                            <button id="nextBtn" onclick="nextQuestion()" class="bubble-btn hidden px-6 py-2.5 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-500 text-white font-extrabold text-sm sm:text-base shadow-md">
+                                Câu tiếp theo <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: VBT LIVE GUIDE & BOARD (5 cols) -->
+                <div id="vbtGuideColumn" class="lg:col-span-5 bg-amber-50/90 rounded-3xl p-6 card-shadow border-2 border-amber-200 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-sm">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-extrabold text-amber-950 text-base">BẢNG HƯỚNG DẪN GHI VBT</h3>
+                                <p class="text-xs font-semibold text-amber-700">Chiếu lên bảng cho học sinh đối chiếu & điền vở</p>
+                            </div>
+                        </div>
+                        <span id="vbtLockBadge" class="px-2.5 py-1 rounded-lg bg-amber-200/80 text-amber-900 font-bold text-xs">
+                            <i class="fa-solid fa-lock mr-1"></i> Chờ trả lời
+                        </span>
+                    </div>
+
+                    <!-- VBT Notebook Paper Look -->
+                    <div class="bg-white rounded-2xl p-5 border-2 border-amber-200/80 shadow-inner min-h-[240px] flex flex-col justify-between">
+                        <div id="vbtContentHidden" class="my-auto text-center py-8 space-y-2">
+                            <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-500 flex items-center justify-center mx-auto text-xl animate-float">
+                                <i class="fa-solid fa-lightbulb"></i>
+                            </div>
+                            <p class="font-bold text-slate-600 text-sm">Học sinh thảo luận & trả lời câu hỏi bên trái trước nhé!</p>
+                            <p class="text-xs text-slate-400">Đáp án chuẩn xác để ghi vào VBT sẽ tự động mở ra ngay sau khi kiểm tra.</p>
+                        </div>
+
+                        <div id="vbtContentRevealed" class="hidden space-y-3">
+                            <div class="flex items-center justify-between text-xs font-extrabold text-rose-600 border-b border-dashed border-rose-200 pb-2">
+                                <span id="vbtExactLocation"><i class="fa-solid fa-book mr-1"></i> VBT Trang 74 - Bài 1 (Đọc)</span>
+                                <span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded">Chuẩn đáp án VBT</span>
+                            </div>
+                            <div id="vbtModelText" class="vbt-notebook text-slate-800 font-bold text-base pt-1">
+                                <!-- Exact VBT answer injected here -->
+                            </div>
+                            <div id="vbtTeacherTip" class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900 leading-relaxed">
+                                <!-- Pedagogical note for teacher -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Classroom Timer -->
+                    <div class="bg-white/80 rounded-2xl p-3.5 border border-amber-200 flex items-center justify-between">
+                        <div class="flex items-center gap-2 text-xs font-bold text-slate-700">
+                            <i class="fa-solid fa-stopwatch text-rose-500 text-base"></i>
+                            <span>Đồng hồ làm VBT:</span>
+                            <span id="timerDisplay" class="font-mono text-base font-extrabold text-rose-600 bg-rose-50 px-2.5 py-0.5 rounded-lg border border-rose-200">01:30</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="startTimer(60)" class="px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold text-xs">1p</button>
+                            <button onclick="startTimer(120)" class="px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold text-xs">2p</button>
+                            <button onclick="stopTimer()" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs"><i class="fa-solid fa-stop"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- VIEW 3: LESSON SUMMARY MODAL / CARD -->
+        <section id="summaryView" class="hidden max-w-2xl mx-auto bg-white rounded-3xl p-8 card-shadow border-2 border-emerald-200 text-center space-y-5">
+            <div class="w-20 h-20 rounded-full bg-gradient-to-tr from-yellow-400 to-amber-500 text-white flex items-center justify-center text-4xl mx-auto shadow-lg animate-bounce">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <div>
+                <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 font-extrabold text-xs uppercase">Hoàn thành chặng học tập</span>
+                <h2 id="summaryLessonName" class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-2">Tuyệt vời! Cả lớp đã xong Bài 25</h2>
+                <p class="text-slate-600 text-sm mt-1">Thầy/Cô kiểm tra nhanh xem các bạn đã hoàn thiện đủ các bài tập trong VBT chưa nhé!</p>
+            </div>
+
+            <div class="bg-amber-50 rounded-2xl p-4 border border-amber-200 flex justify-around items-center">
+                <div>
+                    <p class="text-xs font-bold text-slate-500">Số sao đạt được</p>
+                    <p id="summaryStars" class="text-2xl font-extrabold text-amber-600">+50 ⭐</p>
+                </div>
+                <div class="h-10 w-px bg-amber-200"></div>
+                <div>
+                    <p class="text-xs font-bold text-slate-500">Trạng thái VBT</p>
+                    <p class="text-base font-extrabold text-emerald-600"><i class="fa-solid fa-check-double mr-1"></i>Đã chữa xong</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-3 pt-2">
+                <button onclick="returnToMap()" class="bubble-btn px-6 py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-sm sm:text-base">
+                    <i class="fa-solid fa-map mr-2"></i>Quay lại Bản đồ chọn bài tiếp
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // ==========================================
+        // DATA: TOÀN BỘ BÀI 25 -> ÔN TẬP CUỐI HK1
+        // ==========================================
+        const LESSONS = [
+            {
+                id: "bai25",
+                week: "TUẦN 14 • BÀI 25",
+                title: "Tiếng đàn ba-la-lai-ca trên sông Đà",
+                subtitle: "Đọc hiểu • Điệp từ, điệp ngữ • Viết cảm xúc bài thơ",
+                color: "from-sky-500 to-blue-600",
+                icon: "fa-guitar",
+                pages: "Trang 74 – 77",
+                questions: [
+                    {
+                        section: "ĐỌC • BÀI 1",
+                        page: "VBT Trang 74",
+                        type: "multi",
+                        prompt: "Đánh dấu ✓ vào các hình ảnh so sánh được dùng để tả tiếng đàn ba-la-lai-ca (Chọn 3 đáp án đúng):",
+                        options: [
+                            "Ngọn gió bình yên thổi qua rừng bạch dương.",
+                            "Ánh trăng sáng lấp loáng trên dòng sông Đà.",
+                            "Dòng sông đang tìm về biển cả mênh mông.",
+                            "Ngọn sóng vỗ trắng phau ghềnh đá."
+                        ],
+                        correct: [0, 2, 3],
+                        vbtLocation: "VBT Trang 74 – Phần Đọc – Câu 1",
+                        vbtAnswer: "Đánh dấu ✓ vào 3 ô:<br>• Ngọn gió bình yên thổi qua rừng bạch dương.<br>• Dòng sông đang tìm về biển cả mênh mông.<br>• Ngọn sóng vỗ trắng phau ghềnh đá.",
+                        teacherTip: "Lưu ý HS: 'Ánh trăng sáng lấp loáng trên dòng sông Đà' là hình ảnh tả cảnh đêm trăng, không phải hình ảnh so sánh tiếng đàn."
+                    },
+                    {
+                        section: "ĐỌC • BÀI 2 & 3",
+                        page: "VBT Trang 74",
+                        type: "multi",
+                        prompt: "Chọn 2 từ được dùng để tả không gian đêm trăng khi tiếng đàn vang ngân:",
+                        options: ["náo nức", "chơi vơi", "ngân nga", "lấp loáng"],
+                        correct: [1, 3],
+                        vbtLocation: "VBT Trang 74 – Phần Đọc – Câu 2 & 3",
+                        vbtAnswer: "<strong>Câu 2:</strong> Đánh dấu ✓ vào: <strong>chơi vơi</strong>, <strong>lấp loáng</strong>.<br><strong>Câu 3 (Tìm thêm 3 từ):</strong> náo nức, tự hào, biết ơn, xúc động...",
+                        teacherTip: "Cho HS đọc lại khổ thơ cuối để cảm nhận không khí náo nức, tự hào trên công trường thuỷ điện sông Đà."
+                    },
+                    {
+                        section: "LUYỆN TỪ VÀ CÂU • BÀI 1",
+                        page: "VBT Trang 75",
+                        type: "single",
+                        prompt: "Điệp từ 'xanh' được lặp lại nhiều lần trong đoạn văn miêu tả mùa xuân của tác giả Thái Bình có tác dụng gì?",
+                        passage: "“Mùa xuân mang màu xanh tươi mới đến muôn nơi. Bầu trời xanh và trong veo... Những hàng cây... xanh nõn nà. Vạt cỏ dưới chân cũng biêng biếc, xanh như mặt nước hồ...”",
+                        options: [
+                            "A. Nhấn mạnh vẻ đẹp, sự thay đổi của bầu trời khi mùa xuân về.",
+                            "B. Nhấn mạnh vẻ đẹp, sự thay đổi của cảnh vật khi mùa xuân về.",
+                            "C. Nhấn mạnh vẻ đẹp, màu sắc chủ đạo của hoa cỏ mùa xuân.",
+                            "D. Nhấn mạnh vẻ đẹp, màu sắc chủ đạo của mây khi mùa xuân về."
+                        ],
+                        correct: [1],
+                        vbtLocation: "VBT Trang 75 – Luyện từ và câu – Câu 1",
+                        vbtAnswer: "Khoanh tròn vào chữ cái: <strong>B</strong>",
+                        teacherTip: "Giải thích cho HS: Từ 'xanh' xuất hiện ở cả bầu trời, hàng cây, vạt cỏ nên nó nhấn mạnh sự thay đổi chung của toàn bộ cảnh vật mùa xuân."
+                    },
+                    {
+                        section: "LUYỆN TỪ VÀ CÂU • BÀI 2",
+                        page: "VBT Trang 75",
+                        type: "single",
+                        prompt: "Điệp từ, điệp ngữ nào được lặp lại trong đoạn văn về chiếc nón Huế và tác dụng của nó là gì?",
+                        passage: "“...Nón Huế như hoạ nên nét đẹp dịu dàng của người phụ nữ cố đô. Nón Huế cũng từ các làng nghề đi vào đời sống dân dã, thân thuộc hằng ngày.”",
+                        options: [
+                            "A. Điệp từ 'chiếc nón' – Tả cách làm nón tỉ mỉ.",
+                            "B. Điệp ngữ 'nón Huế' – Khắc sâu hình ảnh chiếc nón lá của xứ Huế.",
+                            "C. Điệp từ 'nghệ nhân' – Ca ngợi bàn tay khéo léo của người thợ."
+                        ],
+                        correct: [1],
+                        vbtLocation: "VBT Trang 75 – Luyện từ và câu – Câu 2",
+                        vbtAnswer: "• Gạch dưới điệp ngữ: <strong>nón Huế</strong> (3 lần).<br>• Tác dụng: <strong>Khắc sâu hình ảnh chiếc nón lá của xứ Huế.</strong>",
+                        teacherTip: "Hướng dẫn HS dùng thước gạch chân đủ 3 cụm từ 'nón Huế' trong đoạn văn VBT trang 75."
+                    },
+                    {
+                        section: "VIẾT & VUI HỌC",
+                        page: "VBT Trang 76 – 77",
+                        type: "fill",
+                        prompt: "Điền lần lượt 4 từ chỉ màu vàng vào đoạn thơ về mùa thu (VBT trang 77):",
+                        passage: "“Nắng mùa thu dìu dịu [1] trên cánh đồng / Lúa [2], trĩu bông / Toả hương thơm mùa gặt / Cúc ven đường [3] / Trò chuyện cùng gió thu / Cam, bưởi trước hiên nhà / Đã ngả màu [4].”",
+                        blanks: [
+                            { label: "Chỗ trống [1] (Nắng thu):", options: ["vàng mơ", "vàng sẫm", "vàng rực"], answer: "vàng mơ" },
+                            { label: "Chỗ trống [2] (Lúa trĩu bông):", options: ["vàng óng", "vàng mơ", "vàng sẫm"], answer: "vàng óng" },
+                            { label: "Chỗ trống [3] (Hoa cúc):", options: ["vàng rực", "vàng sẫm", "vàng mơ"], answer: "vàng rực" },
+                            { label: "Chỗ trống [4] (Cam, bưởi):", options: ["vàng sẫm", "vàng mơ", "vàng óng"], answer: "vàng sẫm" }
+                        ],
+                        vbtLocation: "VBT Trang 76 (Viết) & Trang 77 (Giải đố/Điền từ)",
+                        vbtAnswer: "• <strong>Trang 76 (Câu 1):</strong> a. Khoanh <strong>A, B, C</strong> | b. Đánh dấu ✓ vào <strong>xúc động</strong>.<br>• <strong>Trang 77 (Điền từ):</strong> Lần lượt điền: <strong>vàng mơ, vàng óng, vàng rực, vàng sẫm</strong>.",
+                        teacherTip: "Thầy/Cô kết hợp chữa nhanh trang 76 (cách viết đoạn văn cảm xúc về bài thơ) và cho HS điền 4 từ chỉ màu vàng ở đầu trang 77."
+                    }
+                ]
+            },
+            {
+                id: "bai26",
+                week: "TUẦN 14 • BÀI 26",
+                title: "Trí tưởng tượng phong phú",
+                subtitle: "Đọc hiểu • MRVT Sáng tạo • Tìm ý đoạn văn cảm xúc",
+                color: "from-indigo-500 to-purple-600",
+                icon: "fa-wand-magic-sparkles",
+                pages: "Trang 77 – 79",
+                questions: [
+                    {
+                        section: "ĐỌC • BÀI 1",
+                        page: "VBT Trang 77",
+                        type: "single",
+                        prompt: "Điều gì khiến Giô-an Rô-linh quyết định viết ra câu chuyện mình tưởng tượng?",
+                        options: [
+                            "A. Em gái muốn Giô-an viết ra giấy để tự đọc khi vắng chị.",
+                            "B. Giô-an thích đọc đi đọc lại những câu chuyện mình nghĩ ra.",
+                            "C. Giô-an nghĩ rằng nhà văn thì phải viết các câu chuyện lên giấy.",
+                            "D. Giô-an muốn lưu giữ những câu chuyện trước khi quên mất."
+                        ],
+                        correct: [3],
+                        vbtLocation: "VBT Trang 77 – Phần Đọc – Câu 1",
+                        vbtAnswer: "Khoanh tròn vào chữ cái: <strong>D</strong>",
+                        teacherTip: "Nhắc HS đọc kĩ đoạn đầu bài 'Trí tưởng tượng phong phú' để tìm chi tiết chính xác."
+                    },
+                    {
+                        section: "ĐỌC • BÀI 2 & 3",
+                        page: "VBT Trang 77 – 78",
+                        type: "fill",
+                        prompt: "Xác định Đúng (Đ) hoặc Sai (S) về hành trình Giô-an sáng tác, xuất bản Ha-ri Pốt-tơ:",
+                        blanks: [
+                            { label: "1. Ý tưởng nảy nở khi ngồi làm việc ở văn phòng công ty:", options: ["S", "Đ"], answer: "S" },
+                            { label: "2. Tưởng tượng cậu bé có phép thuật tên là Ha-ri Pốt-tơ:", options: ["Đ", "S"], answer: "Đ" },
+                            { label: "3. Viết tập truyện đầu tiên trong ba năm ròng rã:", options: ["S", "Đ"], answer: "S" },
+                            { label: "4. Bản thảo được chấp nhận sau rất nhiều lần bị từ chối:", options: ["Đ", "S"], answer: "Đ" }
+                        ],
+                        vbtLocation: "VBT Trang 77 – 78 – Phần Đọc – Câu 2 & 3",
+                        vbtAnswer: "• <strong>Câu 2:</strong> Thứ tự điền: <strong>S – Đ – S – Đ</strong>.<br>• <strong>Câu 3:</strong> Câu nói thể hiện niềm đam mê sáng tác: <em>“Nếu không sáng tác, tôi sẽ không thể ngủ ngon.”</em>",
+                        teacherTip: "Giải thích thêm: Ý tưởng nảy ra trên chuyến tàu bị trễ, và bà viết trong 5 năm (không phải 3 năm)."
+                    },
+                    {
+                        section: "MRVT SÁNG TẠO • BÀI 1",
+                        page: "VBT Trang 78",
+                        type: "fill",
+                        prompt: "Nối từ ở cột trái với nghĩa tương ứng ở cột phải:",
+                        blanks: [
+                            { label: "sáng tác:", options: ["Viết ra, làm ra tác phẩm văn học, nghệ thuật.", "Tạo ra những giá trị mới về vật chất hoặc tinh thần."], answer: "Viết ra, làm ra tác phẩm văn học, nghệ thuật." },
+                            { label: "sáng tạo:", options: ["Tạo ra những giá trị mới về vật chất hoặc tinh thần.", "Tin tưởng và mong chờ điều tốt đẹp đến."], answer: "Tạo ra những giá trị mới về vật chất hoặc tinh thần." },
+                            { label: "mơ ước:", options: ["Mong muốn một cách thiết tha điều tốt đẹp trong tương lai.", "Tin tưởng và mong chờ điều tốt đẹp đến."], answer: "Mong muốn một cách thiết tha điều tốt đẹp trong tương lai." },
+                            { label: "hi vọng:", options: ["Tin tưởng và mong chờ điều tốt đẹp đến.", "Viết ra, làm ra tác phẩm văn học, nghệ thuật."], answer: "Tin tưởng và mong chờ điều tốt đẹp đến." }
+                        ],
+                        vbtLocation: "VBT Trang 78 – Luyện từ và câu – Câu 1",
+                        vbtAnswer: "• <strong>sáng tác</strong> – Viết ra, làm ra tác phẩm văn học, nghệ thuật.<br>• <strong>sáng tạo</strong> – Tạo ra những giá trị mới về vật chất hoặc tinh thần.<br>• <strong>mơ ước</strong> – Mong muốn một cách thiết tha điều tốt đẹp trong tương lai.<br>• <strong>hi vọng</strong> – Tin tưởng và mong chờ điều tốt đẹp đến.",
+                        teacherTip: "Phân biệt rõ cho HS: 'sáng tác' gắn với văn học nghệ thuật, còn 'sáng tạo' rộng hơn (tạo ra cái mới)."
+                    },
+                    {
+                        section: "MRVT & GIẢI ĐỐ • BÀI 2",
+                        page: "VBT Trang 78 – 79",
+                        type: "fill",
+                        prompt: "Chọn từ thích hợp điền vào chỗ trống và giải câu đố cuối trang 79:",
+                        blanks: [
+                            { label: "a. Chúng tôi thường lên (...) cho hoạt động trải nghiệm:", options: ["ý tưởng", "ý kiến"], answer: "ý tưởng" },
+                            { label: "b. Nhà văn Giô-an Rô-linh đã (...) nên nhân vật đặc biệt:", options: ["sáng tạo", "sáng tác"], answer: "sáng tạo" },
+                            { label: "c. Đắm chìm trong thế giới (...) kì diệu:", options: ["tưởng tượng", "mơ tưởng"], answer: "tưởng tượng" },
+                            { label: "Giải đố: Ai viết giai điệu tự hào / Cho em nghe thấy dạt dào thương yêu?", options: ["Nhạc sĩ", "Hoạ sĩ", "Ca sĩ"], answer: "Nhạc sĩ" }
+                        ],
+                        vbtLocation: "VBT Trang 78 (Câu 2) & Trang 79 (Viết + Giải đố)",
+                        vbtAnswer: "• <strong>Câu 2:</strong> a. <strong>ý tưởng</strong>; b. <strong>sáng tạo</strong>; c. <strong>tưởng tượng</strong>.<br>• <strong>Giải đố (Trang 79):</strong> Là <strong>Nhạc sĩ</strong>.",
+                        teacherTip: "Dành 3 phút cho HS hoàn thành sơ đồ tìm ý ở trang 79 (Mở đầu: Tên bài thơ/tác giả -> Triển khai: Điều ấn tượng & Cảm xúc -> Kết thúc: Khẳng định tình cảm)."
+                    }
+                ]
+            },
+            {
+                id: "bai27",
+                week: "TUẦN 15 • BÀI 27",
+                title: "Tranh làng Hồ",
+                subtitle: "Đọc hiểu • Luyện tập điệp từ, điệp ngữ • Viết đoạn văn",
+                color: "from-amber-500 to-orange-600",
+                icon: "fa-image",
+                pages: "Trang 80 – 82",
+                questions: [
+                    {
+                        section: "ĐỌC • BÀI 1",
+                        page: "VBT Trang 80",
+                        type: "multi",
+                        prompt: "Đánh dấu ✓ vào các từ ngữ thể hiện tình cảm, cảm xúc của tác giả đối với tranh làng Hồ (Chọn 2 đáp án):",
+                        options: [
+                            "thích",
+                            "hóm hỉnh và tươi vui",
+                            "thấm thía một nỗi biết ơn",
+                            "thuần phác"
+                        ],
+                        correct: [0, 2],
+                        vbtLocation: "VBT Trang 80 – Phần Đọc – Câu 1",
+                        vbtAnswer: "Đánh dấu ✓ vào 2 ô: <strong>thích</strong>; <strong>thấm thía một nỗi biết ơn</strong>.",
+                        teacherTip: "Giúp HS phân biệt: 'hóm hỉnh và tươi vui', 'thuần phác' là từ miêu tả đặc điểm bức tranh."
+                    },
+                    {
+                        section: "ĐỌC • BÀI 2 & 3",
+                        page: "VBT Trang 80 – 81",
+                        type: "fill",
+                        prompt: "Ghép kĩ thuật tạo màu và vẻ đẹp tương ứng với Màu đen và Màu trắng của tranh làng Hồ:",
+                        blanks: [
+                            { label: "Màu đen (Chất liệu):", options: ["Luyện bằng bột than từ rơm bếp, cói chiếu, lá tre.", "Tạo nên từ bột của vỏ sò, vỏ điệp."], answer: "Luyện bằng bột than từ rơm bếp, cói chiếu, lá tre." },
+                            { label: "Màu đen (Vẻ đẹp):", options: ["Tạo nên từ chất liệu gợi nhắc thiết tha đến đồng quê Việt Nam.", "Nhấp nhánh muôn ngàn hạt phấn, khiến hình ảnh sống động."], answer: "Tạo nên từ chất liệu gợi nhắc thiết tha đến đồng quê Việt Nam." },
+                            { label: "Màu trắng (Chất liệu):", options: ["Tạo nên từ bột của vỏ sò, vỏ điệp.", "Luyện bằng bột than từ rơm bếp, cói chiếu, lá tre."], answer: "Tạo nên từ bột của vỏ sò, vỏ điệp." },
+                            { label: "Màu trắng (Vẻ đẹp):", options: ["Nhấp nhánh muôn ngàn hạt phấn, khiến hình ảnh sống động.", "Tạo nên từ chất liệu gợi nhắc thiết tha đến đồng quê Việt Nam."], answer: "Nhấp nhánh muôn ngàn hạt phấn, khiến hình ảnh sống động." }
+                        ],
+                        vbtLocation: "VBT Trang 80 (Câu 2) & Trang 81 (Câu 3)",
+                        vbtAnswer: "• <strong>Câu 2:</strong> Mỗi màu nối với 2 thẻ tương ứng như trên.<br>• <strong>Câu 3 (Tên 2–3 tranh làng Hồ):</strong> <em>Đám cưới chuột, Chăn trâu thổi sáo, Thả diều, Gà đàn, Lợn đàn...</em>",
+                        teacherTip: "Cho HS viết tên 2–3 bức tranh làng Hồ vào 3 khung ở đầu trang 81."
+                    },
+                    {
+                        section: "LUYỆN TỪ VÀ CÂU • BÀI 1",
+                        page: "VBT Trang 81",
+                        type: "single",
+                        prompt: "Tìm điệp ngữ trong đoạn thơ chia tay mái trường và nêu đúng tác dụng của nó:",
+                        passage: "“Chào nhé, trường thân yêu ơi / Mai này tớ lên lớp Sáu... Chào nhé, hàng cây, ghế đá / Góc sân rộn vang tiếng cười...”",
+                        options: [
+                            "A. Điệp ngữ 'chào nhé' – Nhấn mạnh lời chào tạm biệt, gợi cảm xúc lưu luyến, bịn rịn.",
+                            "B. Điệp ngữ 'chào nhé' – Nhấn mạnh lời chào tạm biệt, tạo nên nhịp điệu dễ thương.",
+                            "C. Điệp ngữ 'chỗ này' – Nhấn mạnh rằng mùa hè đã đến.",
+                            "D. Điệp ngữ 'lớp Sáu' – Thông báo sắp có nhiều trò chơi thú vị."
+                        ],
+                        correct: [0],
+                        vbtLocation: "VBT Trang 81 – Luyện từ và câu – Câu 1 & 2",
+                        vbtAnswer: "• Gạch dưới điệp ngữ: <strong>chào nhé</strong> (2 lần).<br>• Khoanh tròn vào: <strong>A</strong>.",
+                        teacherTip: "Sau khi chữa câu 1, GV hướng dẫn HS viết 2–3 câu về một bức tranh đẹp có dùng điệp từ/điệp ngữ ở Câu 2 (cuối trang 81) và hoàn thiện bài viết trang 82."
+                    }
+                ]
+            },
+            {
+                id: "bai28",
+                week: "TUẦN 15 • BÀI 28",
+                title: "Tập hát quan họ",
+                subtitle: "Đọc hiểu • MRVT Nghệ thuật • Chỉnh sửa đoạn văn",
+                color: "from-rose-500 to-pink-600",
+                icon: "fa-music",
+                pages: "Trang 83 – 84",
+                questions: [
+                    {
+                        section: "ĐỌC • BÀI 1",
+                        page: "VBT Trang 83",
+                        type: "multi",
+                        prompt: "Khoanh vào chữ cái trước các câu miêu tả khung cảnh thơ mộng nơi các liền chị tập hát (Chọn 3 đáp án):",
+                        options: [
+                            "A. Những cây táo cổ thụ rợp bóng mát lành.",
+                            "B. Phiến đá xanh thơm nức hương thơm của những quả táo chín.",
+                            "C. Khu vườn tràn ngập những khóm hoa tầm xuân tươi thắm.",
+                            "D. Nắng ấm xuyên qua vòm lá, rơi lổ đổ xuống thảm lá khô."
+                        ],
+                        correct: [0, 1, 3],
+                        vbtLocation: "VBT Trang 83 – Phần Đọc – Câu 1",
+                        vbtAnswer: "Khoanh tròn vào các chữ cái: <strong>A, B, D</strong>",
+                        teacherTip: "Lưu ý HS chi tiết C (hoa tầm xuân) không có trong bài đọc."
+                    },
+                    {
+                        section: "ĐỌC • BÀI 2 & 3",
+                        page: "VBT Trang 83",
+                        type: "fill",
+                        prompt: "Ghép tên điệu quan họ với cách hát phù hợp và xác định cảm xúc nhân vật 'tôi':",
+                        blanks: [
+                            { label: "Điệu Ngỏ lời:", options: ["Hát với giọng thẹn thùng, e ấp,...", "Hát với giọng nồng cháy, thiết tha."], answer: "Hát với giọng thẹn thùng, e ấp,..." },
+                            { label: "Điệu Thương nhau:", options: ["Hát với giọng nồng cháy, thiết tha.", "Hát với giọng lưu luyến, dùng dằng, đau đáu, thấm đượm nỗi buồn."], answer: "Hát với giọng nồng cháy, thiết tha." },
+                            { label: "Điệu Giã bạn:", options: ["Hát với giọng lưu luyến, dùng dằng, đau đáu, thấm đượm nỗi buồn.", "Hát với giọng thẹn thùng, e ấp,..."], answer: "Hát với giọng lưu luyến, dùng dằng, đau đáu, thấm đượm nỗi buồn." },
+                            { label: "Câu 3: Cảm xúc của nhân vật 'tôi' ở cuối truyện:", options: ["C. Mong ngóng được tự mình hát điệu Giã bạn.", "A. Buồn bã khi nghĩ tới điệu Giã bạn."], answer: "C. Mong ngóng được tự mình hát điệu Giã bạn." }
+                        ],
+                        vbtLocation: "VBT Trang 83 – Phần Đọc – Câu 2 & 3",
+                        vbtAnswer: "• <strong>Câu 2:</strong> Nối đúng 3 điệu hát như trên.<br>• <strong>Câu 3:</strong> Khoanh vào <strong>C</strong>.",
+                        teacherTip: "Cho HS nối bằng thước kẻ gọn gàng vào 3 khung hình trang 83."
+                    },
+                    {
+                        section: "MRVT & TRÒ CHƠI NGHỆ SĨ",
+                        page: "VBT Trang 83 – 84",
+                        type: "fill",
+                        prompt: "Tìm từ không cùng nhóm (Câu 1) và gọi tên người hoạt động nghệ thuật qua hình (Trang 84):",
+                        blanks: [
+                            { label: "a. Từ không cùng nhóm (quan họ, ca trù, cải lương, tuồng, gõ trống):", options: ["gõ (trống)", "ca trù", "cải lương"], answer: "gõ (trống)" },
+                            { label: "b. Từ không cùng nhóm (hát, hoà tấu, biểu diễn, ca nương, múa):", options: ["ca nương", "hoà tấu", "biểu diễn"], answer: "ca nương" },
+                            { label: "Hình 2 (Các nghệ sĩ mặc áo tứ thân, khăn xếp hát dân ca):", options: ["Liền anh, liền chị", "Ca nương", "Nhạc sĩ"], answer: "Liền anh, liền chị" },
+                            { label: "Hình 3 (Người viết bản nhạc bên đàn piano) & Hình 4 (Sân khấu cổ truyền):", options: ["Nhạc sĩ; Diễn viên tuồng, chèo, cải lương", "Hoạ sĩ; Nghệ sĩ xiếc"], answer: "Nhạc sĩ; Diễn viên tuồng, chèo, cải lương" }
+                        ],
+                        vbtLocation: "VBT Trang 83 – 84 (MRVT & Trò chơi nhìn hình)",
+                        vbtAnswer: "• <strong>Câu 1:</strong> Gạch dưới: a. <strong>gõ (trống)</strong>; b. <strong>ca nương</strong>.<br>• <strong>Câu 2 (Đặt câu):</strong> a. <em>Giã bạn</em> là điệu kết thúc hội hát. b. Em rất thích tiết mục múa hát <em>Dân ca ba miền</em>.<br>• <strong>Trò chơi (Trang 84):</strong> <strong>Liền anh, liền chị</strong>; <strong>Nhạc sĩ</strong>; <strong>Diễn viên tuồng, chèo, cải lương / Nghệ sĩ sân khấu</strong>.",
+                        teacherTip: "HS điền tên nghệ sĩ ngay dưới 3 bức tranh ở cuối trang 84 và tự chỉnh sửa 1–2 câu văn ở phần Viết."
+                    }
+                ]
+            },
+            {
+                id: "bai29",
+                week: "TUẦN 16 • BÀI 29",
+                title: "Phim hoạt hình Chú ốc sên bay",
+                subtitle: "Đọc tờ quảng cáo • Kết từ • Tìm hiểu đoạn văn giới thiệu nhân vật",
+                color: "from-emerald-500 to-teal-600",
+                icon: "fa-film",
+                pages: "Trang 85 – 87",
+                questions: [
+                    {
+                        section: "ĐỌC • BÀI 1 & 2",
+                        page: "VBT Trang 85",
+                        type: "multi",
+                        prompt: "Trong tờ quảng cáo phim 'Chú ốc sên bay', dòng chữ màu xanh có tác dụng gì? (Chọn 2 đáp án đúng):",
+                        options: [
+                            "A. Nêu bật những điểm mới của bộ phim.",
+                            "B. Tạo ấn tượng và thu hút sự chú ý của khán giả.",
+                            "C. Đảm bảo quy định về cách trình bày quảng cáo.",
+                            "D. Tạo nên sự đa dạng về màu sắc cho tờ quảng cáo."
+                        ],
+                        correct: [0, 1],
+                        vbtLocation: "VBT Trang 85 – Phần Đọc – Câu 1 & 2",
+                        vbtAnswer: "• <strong>Câu 1 (Thông tin tô đậm nổi bật nhất):</strong> Khoanh <strong>B (Tên bộ phim hoạt hình)</strong>.<br>• <strong>Câu 2 (Tác dụng chữ màu xanh):</strong> Khoanh <strong>A, B</strong>.",
+                        teacherTip: "Hướng dẫn HS quan sát cách trình bày một tờ quảng cáo: Tên phim luôn to, đậm nhất; các chi tiết màu xanh dùng để thu hút người xem."
+                    },
+                    {
+                        section: "LUYỆN TỪ VÀ CÂU • BÀI 1",
+                        page: "VBT Trang 85",
+                        type: "fill",
+                        prompt: "Xác định các kết từ có trong 3 câu văn ở Bài 1 (VBT trang 85):",
+                        blanks: [
+                            { label: "a. ...bung nở trên các ngọn đồi (...) công viên bờ biển Hi-ta-chi.", options: ["của", "trên", "các"], answer: "của" },
+                            { label: "b. Sao mình đi qua đây hoài (...) giờ mới thấy sóc thế nhỉ?", options: ["mà", "sau", "qua"], answer: "mà" },
+                            { label: "c. Những chú thỏ (...) nhanh nhẹn (...) rất háu ăn.", options: ["không những ... mà còn", "những ... rất"], answer: "không những ... mà còn" }
+                        ],
+                        vbtLocation: "VBT Trang 85 – 86 – Luyện từ và câu – Câu 1 & 2",
+                        vbtAnswer: "• <strong>Câu 1:</strong> Gạch dưới các kết từ: a. <strong>của</strong>; b. <strong>mà</strong>; c. <strong>không những, mà còn</strong>.<br>• <strong>Câu 2 (Tham khảo):</strong> a. <em>Cừu vui vẻ và Sói xám</em> là một bộ phim hoạt hình thú vị của Trung Quốc. b. Tháng Chạp, làng hoa giấy Thanh Tiên trở nên sôi động và rực rỡ sắc màu.",
+                        teacherTip: "Lưu ý HS: Ở câu a, từ 'trên' là danh từ chỉ vị trí; kết từ nối 'ngọn đồi' với 'công viên' là từ 'của'."
+                    },
+                    {
+                        section: "VIẾT • BÀI 1 & 2",
+                        page: "VBT Trang 86 – 87",
+                        type: "multi",
+                        prompt: "Những lưu ý nào đúng khi viết đoạn văn giới thiệu nhân vật hoạt hình? (Chọn tất cả ý đúng):",
+                        options: [
+                            "A. Chú ý các chi tiết về ngoại hình, hành động,... giúp người đọc thấy rõ đó là nhân vật hoạt hình.",
+                            "B. Cần thường xuyên dùng các từ ngữ thể hiện tình cảm, cảm xúc với nhân vật hoạt hình.",
+                            "C. Nên đưa dẫn chứng (hình ảnh, âm thanh,...) giúp cho đặc điểm của nhân vật trở nên nổi bật.",
+                            "D. Nên thể hiện cảm xúc, đánh giá của bản thân về nhân vật và về bộ phim hoạt hình."
+                        ],
+                        correct: [0, 2, 3],
+                        vbtLocation: "VBT Trang 86 (Dàn ý Thỏ trắng) & Trang 87 (Câu 2)",
+                        vbtAnswer: "• <strong>Trang 86 (Dàn ý phim Dưới một mái nhà):</strong><br>- <em>Mở đầu:</em> Giới thiệu nhân vật <strong>thỏ trắng</strong> trong phim <em>Dưới một mái nhà</em> của đạo diễn <strong>Phan Trung</strong>.<br>- <em>Triển khai:</em> Ngoại hình (lông trắng muốt, mắt to tròn, tai dài...); Lời nói (hồn nhiên...); Tính cách (tốt bụng, bao dung...).<br>- <em>Kết thúc:</em> Nêu <strong>bài học</strong> rút ra từ nhân vật và bộ phim hoạt hình.<br>• <strong>Trang 87 (Câu 2):</strong> Khoanh <strong>A, C, D</strong>.",
+                        teacherTip: "Chiếu bảng dàn ý trang 86 để HS điền đầy đủ các từ khoá còn thiếu vào sơ đồ."
+                    }
+                ]
+            },
+            {
+                id: "bai30",
+                week: "TUẦN 16 • BÀI 30",
+                title: "Nghệ thuật múa ba lê",
+                subtitle: "Đọc văn bản thông tin • Kết từ • Tìm ý đoạn văn giới thiệu nhân vật",
+                color: "from-fuchsia-500 to-purple-600",
+                icon: "fa-person-dress",
+                pages: "Trang 88 – 90",
+                questions: [
+                    {
+                        section: "ĐỌC • BÀI 1",
+                        page: "VBT Trang 88",
+                        type: "multi",
+                        prompt: "Thông tin nào về múa ba lê được giới thiệu ngay ở đoạn đầu bài đọc? (Chọn 3 đáp án):",
+                        options: [
+                            "A. Có nguồn gốc từ châu Âu.",
+                            "B. Cách thức giới thiệu nghệ thuật múa ba lê: qua các vở ba lê.",
+                            "C. Giới thiệu tên một số vở ba lê: Lọ Lem, Hồ thiên nga,...",
+                            "D. Giới thiệu về vở ba lê: thể loại vũ kịch (kết hợp kịch, âm nhạc, vũ đạo)."
+                        ],
+                        correct: [0, 1, 3],
+                        vbtLocation: "VBT Trang 88 – Phần Đọc – Câu 1",
+                        vbtAnswer: "Khoanh tròn vào các chữ cái: <strong>A, B, D</strong>",
+                        teacherTip: "Tên các vở ba lê nổi tiếng (ý C) nằm ở đoạn cuối bài đọc, không phải đoạn đầu."
+                    },
+                    {
+                        section: "ĐỌC • BÀI 2 & 3",
+                        page: "VBT Trang 88",
+                        type: "fill",
+                        prompt: "Nối thông tin ở cột bên trái phù hợp với đặc điểm ở cột bên phải:",
+                        blanks: [
+                            { label: "Các vở kịch:", options: ["ca ngợi tình yêu, sự thánh thiện, ước mơ,...", "dùng động tác múa thể hiện nội dung."], answer: "ca ngợi tình yêu, sự thánh thiện, ước mơ,..." },
+                            { label: "Các diễn viên:", options: ["dùng động tác múa thể hiện nội dung.", "đòi hỏi diễn viên phải dày công khổ luyện."], answer: "dùng động tác múa thể hiện nội dung." },
+                            { label: "Kĩ thuật phức tạp:", options: ["đòi hỏi diễn viên phải dày công khổ luyện.", "ca ngợi tình yêu, sự thánh thiện, ước mơ,..."], answer: "đòi hỏi diễn viên phải dày công khổ luyện." }
+                        ],
+                        vbtLocation: "VBT Trang 88 – Phần Đọc – Câu 2 & 3",
+                        vbtAnswer: "• <strong>Câu 2:</strong> Nối đúng 3 cặp ý như trên.<br>• <strong>Câu 3 (Câu cuối bài đọc cho biết điều gì?):</strong> <em>Sự nổi tiếng / lan toả rộng rãi của nghệ thuật múa ba lê trên thế giới.</em>",
+                        teacherTip: "Cho HS hoàn thành nhanh câu 2 và câu 3 ở trang 88."
+                    },
+                    {
+                        section: "LUYỆN TỪ VÀ CÂU • BÀI 1 & 2",
+                        page: "VBT Trang 88 – 89",
+                        type: "fill",
+                        prompt: "Tìm kết từ thích hợp điền vào chỗ trống trong các câu sau (VBT trang 89):",
+                        blanks: [
+                            { label: "a. Ba lê là một loại hình vũ kịch có nguồn gốc (...) châu Âu.", options: ["từ", "của", "ở"], answer: "từ" },
+                            { label: "b1. (...) chỉ dùng động tác múa thay cho lời nói...", options: ["Mặc dù", "Vì", "Nếu"], answer: "Mặc dù" },
+                            { label: "b2. ...(...) vẻ đẹp cuộc sống...", options: ["nhưng", "nên", "thì"], answer: "nhưng" },
+                            { label: "b3 & b4. ...(...) những thông điệp (...) tình yêu thương vẫn được thể hiện rõ nét.", options: ["và / về", "của / với"], answer: "và / về" }
+                        ],
+                        vbtLocation: "VBT Trang 88 – 89 – Luyện từ và câu – Câu 1 & 2",
+                        vbtAnswer: "• <strong>Câu 1 (Trang 88):</strong> Gạch dưới 3 kết từ: <strong>và, vì, như</strong>.<br>• <strong>Câu 2 (Trang 89):</strong> Lần lượt điền: a. <strong>từ</strong>; b. <strong>Mặc dù, nhưng, và, về</strong>.",
+                        teacherTip: "Sau khi điền xong kết từ, GV dành thời gian hướng dẫn HS lập sơ đồ tìm ý nhân vật phim hoạt hình ở trang 89."
+                    }
+                ]
+            },
+            {
+                id: "bai31",
+                week: "TUẦN 17 • BÀI 31",
+                title: "Một ngôi chùa độc đáo",
+                subtitle: "Đọc hiểu • Luyện tập về kết từ • Viết đoạn văn",
+                color: "from-cyan-500 to-sky-600",
+                icon: "fa-gopuram",
+                pages: "Trang 90 – 93",
+                questions: [
+                    {
+                        section: "ĐỌC • BÀI 1 & 2",
+                        page: "VBT Trang 90",
+                        type: "multi",
+                        prompt: "Khoanh vào chữ cái trước các ý miêu tả nét độc đáo của chùa Một Cột (Chọn 2 đáp án):",
+                        options: [
+                            "A. Chùa xây dựng năm 1049, thời vua Lý Thái Tông.",
+                            "B. Chùa ngự trên một cột đá tròn với tám thanh gỗ tựa như một đài sen bao quanh.",
+                            "C. Chùa ban đầu được gọi là Liên Hoa Đài vì trông như một đoá sen khổng lồ.",
+                            "D. Nóc chùa được trang trí hai con rồng chầu mặt nguyệt."
+                        ],
+                        correct: [1, 3],
+                        vbtLocation: "VBT Trang 90 – Phần Đọc – Câu 1 & 2",
+                        vbtAnswer: "• <strong>Câu 1:</strong> Khoanh tròn vào <strong>B, D</strong>.<br>• <strong>Câu 2 (Nội dung đoạn 2 và 3):</strong> Khoanh tròn vào <strong>B</strong> <em>(Miêu tả nét độc đáo về kiến trúc và nét đẹp cổ kính của ngôi chùa)</em>.",
+                        teacherTip: "Ý A nói về lịch sử, ý C giải thích tên gọi; chỉ có B và D miêu tả trực tiếp nét độc đáo về kiến trúc."
+                    },
+                    {
+                        section: "LUYỆN TỪ VÀ CÂU • BÀI 1",
+                        page: "VBT Trang 91 – 92",
+                        type: "fill",
+                        prompt: "Chọn kết từ thích hợp (mà, và, bằng, từ) điền vào chỗ trống đoạn văn về nghề đan cỏ bàng ở ấp Trà Phố:",
+                        blanks: [
+                            { label: "1. ...ép thành sợi bóng dẻo (...) bền.", options: ["và", "mà", "từ"], answer: "và" },
+                            { label: "2. Mùa thu hoạch, (...) sáng sớm, người dân ấp Trà Phố...", options: ["từ", "bằng", "và"], answer: "từ" },
+                            { label: "3. ...bàn tay thô ráp (...) vô cùng khéo léo...", options: ["mà", "và", "bằng"], answer: "mà" },
+                            { label: "4. Họ kể câu chuyện cỏ bàng ngát xanh (...) tình yêu mộc mạc...", options: ["bằng", "từ", "mà"], answer: "bằng" }
+                        ],
+                        vbtLocation: "VBT Trang 91 – 92 – Luyện từ và câu – Câu 1",
+                        vbtAnswer: "Lần lượt điền 4 kết từ: <strong>và, từ, mà, bằng</strong>.",
+                        teacherTip: "Cho HS đọc lại cả đoạn văn sau khi điền để kiểm tra sự mạch lạc."
+                    },
+                    {
+                        section: "LUYỆN TỪ VÀ CÂU • BÀI 2 & 3",
+                        page: "VBT Trang 92",
+                        type: "fill",
+                        prompt: "Nối vế câu ở cột trái với vế câu thích hợp ở cột phải để tạo câu ghép có cặp kết từ:",
+                        blanks: [
+                            { label: "Chùa Một Cột không những nổi tiếng bởi kiến trúc độc đáo...", options: ["mà còn được biết đến với nét cổ kính đậm chất Á Đông.", "bằng những gam màu tạo nên từ các chất liệu dân dã."], answer: "mà còn được biết đến với nét cổ kính đậm chất Á Đông." },
+                            { label: "Mặc dù thời tiết ở Huế khá khắc nghiệt...", options: ["nhưng đền đài, lăng tẩm vẫn giữ được nét màu xưa cũ, nguyên sơ.", "thì chắc chắn không thể không biết đến bức Hoa diên vĩ."], answer: "nhưng đền đài, lăng tẩm vẫn giữ được nét màu xưa cũ, nguyên sơ." },
+                            { label: "Các nghệ nhân làng Thanh Tiên thổi hồn cho hoa giấy...", options: ["bằng những gam màu tạo nên từ các chất liệu dân dã.", "mà còn được biết đến với nét cổ kính đậm chất Á Đông."], answer: "bằng những gam màu tạo nên từ các chất liệu dân dã." },
+                            { label: "Nếu bạn đã tìm hiểu về danh hoạ Van Gốc...", options: ["thì chắc chắn không thể không biết đến bức Hoa diên vĩ nổi tiếng của ông.", "nhưng đền đài, lăng tẩm vẫn giữ được nét màu xưa cũ."], answer: "thì chắc chắn không thể không biết đến bức Hoa diên vĩ nổi tiếng của ông." }
+                        ],
+                        vbtLocation: "VBT Trang 92 (Câu 2 & 3) & Trang 93 (Viết)",
+                        vbtAnswer: "• <strong>Câu 2:</strong> Nối đúng 4 câu và gạch dưới các kết từ: <em>không những – mà còn; Mặc dù – nhưng; bằng; Nếu – thì</em>.<br>• <strong>Câu 3 (Tham khảo):</strong> a. ...tìm những thông tin thú vị về chùa Một Cột. | b. ...tôi muốn khám phá vẻ đẹp của chùa Một Cột. | c. ...những giai điệu tuyệt vời khiến chúng ta thư giãn, yêu đời. | d. ...chúng ta hãy cùng nhau thưởng thức những giai điệu tuyệt vời mỗi ngày.",
+                        teacherTip: "Lưu ý HS nhớ gạch chân dưới các kết từ sau khi nối xong ở Câu 2 trang 92."
+                    }
+                ]
+            },
+            {
+                id: "bai32",
+                week: "TUẦN 17 • BÀI 32",
+                title: "Sự tích chú Tễu",
+                subtitle: "Đọc hiểu kịch • Từ có tiếng 'tâm' • Chỉnh sửa đoạn văn",
+                color: "from-orange-500 to-red-600",
+                icon: "fa-masks-theater",
+                pages: "Trang 94 – 96",
+                questions: [
+                    {
+                        section: "ĐỌC • BÀI 1 & 2",
+                        page: "VBT Trang 94",
+                        type: "multi",
+                        prompt: "Đánh dấu ✓ vào các thẻ chữ nêu đúng điều anh Tễu tự giới thiệu về bản thân trong cảnh 1 (Chọn 3 đáp án):",
+                        options: [
+                            "Tên: Tễu",
+                            "Nguyện vọng: Mong muốn thay đổi diện mạo.",
+                            "Nguyện vọng: Muốn xin học nghề.",
+                            "Lí do học rối nước: Tò mò về những tiết mục vui nhộn của quân hề.",
+                            "Lí do học rối nước: Thích ca hát và mong giấu tướng mạo khó coi."
+                        ],
+                        correct: [0, 2, 4],
+                        vbtLocation: "VBT Trang 94 – Phần Đọc – Câu 1, 2 & 3",
+                        vbtAnswer: "• <strong>Câu 1:</strong> Đánh dấu ✓ vào 3 thẻ: <strong>Tên: Tễu</strong>; <strong>Nguyện vọng: Muốn xin học nghề</strong>; <strong>Lí do học rối nước: Thích ca hát và mong giấu tướng mạo khó coi</strong>.<br>• <strong>Câu 2 (Vì sao anh Tễu đăm chiêu?):</strong> Khoanh <strong>B</strong>.<br>• <strong>Câu 3 (Bài học từ anh Tễu):</strong> <em>Vui vẻ, hài hước, chăm chỉ, có khát vọng, ước mơ...</em>",
+                        teacherTip: "Cho HS giải thích thêm vì sao anh Tễu đăm chiêu (vì muốn phát triển nghề rối ở nhà thuỷ đình mênh mông)."
+                    },
+                    {
+                        section: "MRVT TIẾNG 'TÂM' • BÀI 1 & 2",
+                        page: "VBT Trang 95",
+                        type: "fill",
+                        prompt: "Tìm từ có tiếng 'tâm' KHÔNG cùng nghĩa với các từ còn lại trong mỗi nhóm và tìm từ tả chú Tễu:",
+                        blanks: [
+                            { label: "a. Nhóm (tâm huyết, tâm ý, tâm đắc, tâm điểm, tâm nguyện) – Từ khác nghĩa:", options: ["tâm điểm", "tâm huyết", "tâm đắc"], answer: "tâm điểm" },
+                            { label: "b. Nhóm (tâm bão, trung tâm, tâm trạng, tâm chấn, hồng tâm) – Từ khác nghĩa:", options: ["tâm trạng", "tâm bão", "hồng tâm"], answer: "tâm trạng" },
+                            { label: "Trang 96 (Vui học): 3 từ chỉ dáng vẻ đáng yêu của chú Tễu:", options: ["tròn trịa, mũm mĩm, tươi cười", "dũng cảm, kiên cường, thông minh"], answer: "tròn trịa, mũm mĩm, tươi cười" },
+                            { label: "Trang 96 (Vui học): 3 từ chỉ phẩm chất đáng quý của chú Tễu:", options: ["chăm chỉ, lạc quan, sáng tạo", "tròn trịa, mũm mĩm, ngộ nghĩnh"], answer: "chăm chỉ, lạc quan, sáng tạo" }
+                        ],
+                        vbtLocation: "VBT Trang 95 (MRVT & Viết) & Trang 96 (Tìm từ về chú Tễu)",
+                        vbtAnswer: "• <strong>Câu 1 (Trang 95):</strong> Gạch dưới: a. <strong>tâm điểm</strong>; b. <strong>tâm trạng</strong>.<br>• <strong>Câu 2 (Đặt câu tham khảo):</strong> a. Ông tôi rất <strong>tâm đắc</strong> khi nghe đọc bài viết về nguồn gốc rối nước. | b. Người dân ở vùng <strong>tâm bão</strong> đang cố gắng chống chọi với gió lớn.<br>• <strong>Đầu trang 96:</strong> a. <em>tròn trịa, mũm mĩm, tươi cười</em>; b. <em>chăm chỉ, lạc quan, sáng tạo</em>.",
+                        teacherTip: "Giải thích nghĩa của 'tâm': có 2 nghĩa chính là 'lòng, tình cảm, ý chí' (tâm huyết, tâm trạng) và 'điểm chính giữa' (tâm điểm, tâm bão)."
+                    }
+                ]
+            },
+            {
+                id: "ontap_hk1",
+                week: "TUẦN 18 • ÔN TẬP CUỐI HK1",
+                title: "Ôn tập tổng hợp Cuối Học Kì I (Tiết 1 – 5)",
+                subtitle: "Hệ thống kiến thức Đọc hiểu • LTVC • Viết đoạn văn",
+                color: "from-violet-600 to-indigo-700",
+                icon: "fa-graduation-cap",
+                pages: "Trang 96 – 99",
+                questions: [
+                    {
+                        section: "TIẾT 1–2 • BÀI 1 & 2",
+                        page: "VBT Trang 96 – 97",
+                        type: "fill",
+                        prompt: "Nhìn hình viết tên bài đọc (Trang 96) và điền kết từ thích hợp vào đoạn văn về nhà bác học Lê Quý Đôn (Trang 97):",
+                        blanks: [
+                            { label: "Tên 3 bài đọc theo hình (Trang 96):", options: ["Một ngôi chùa độc đáo; Bộ sưu tập độc đáo; Giới thiệu sách Dế mèn phiêu lưu kí", "Tranh làng Hồ; Tập hát quan họ; Sự tích chú Tễu"], answer: "Một ngôi chùa độc đáo; Bộ sưu tập độc đáo; Giới thiệu sách Dế mèn phiêu lưu kí" },
+                            { label: "Chỗ trống 1: ...các sử sách (...) những triết gia nổi tiếng.", options: ["của", "và", "nhưng"], answer: "của" },
+                            { label: "Chỗ trống 2 & 3: (...) lắm lúc bận rộn (...) ông chưa bao giờ dừng đọc sách.", options: ["dù (mặc dù / tuy) ... nhưng (song)", "vì ... nên"], answer: "dù (mặc dù / tuy) ... nhưng (song)" },
+                            { label: "Chỗ trống 4: Ông đọc hàng vạn cuốn sách (...) biên soạn khoảng 40 bộ sách.", options: ["và", "nhưng", "của"], answer: "và" }
+                        ],
+                        vbtLocation: "VBT Trang 96 – 97 – Tiết 1–2 – Bài 1 & 2",
+                        vbtAnswer: "• <strong>Bài 1 (Trang 96):</strong> <em>Một ngôi chùa độc đáo; Bộ sưu tập độc đáo; Giới thiệu sách Dế mèn phiêu lưu kí</em>.<br>• <strong>Bài 2 (Trang 97):</strong> Lần lượt điền: <strong>của</strong>, <strong>dù</strong> (hoặc mặc dù/tuy), <strong>nhưng</strong> (hoặc song), <strong>và</strong>.",
+                        teacherTip: "Sau khi điền xong Bài 2, cho HS viết tiếp cuộc trò chuyện giữa Sóc và Thỏ trắng ở Bài 3 trang 97 (nhớ dùng ít nhất 2 đại từ xưng hô như tớ, cậu, mình...)."
+                    },
+                    {
+                        section: "TIẾT 3–4 • BÀI 1",
+                        page: "VBT Trang 98",
+                        type: "fill",
+                        prompt: "Ghép khái niệm tiếng Việt ở cột trái với định nghĩa, tác dụng phù hợp ở cột phải:",
+                        blanks: [
+                            { label: "Đại từ xưng hô:", options: ["Là những từ dùng để xưng hô (chỉ người nói, người nghe) trong giao tiếp.", "Được dùng để nối các từ, các vế câu, các câu với nhau."], answer: "Là những từ dùng để xưng hô (chỉ người nói, người nghe) trong giao tiếp." },
+                            { label: "Kết từ:", options: ["Được dùng để nối các từ, các vế câu, các câu với nhau.", "Là những từ có nghĩa giống nhau hoặc gần giống nhau."], answer: "Được dùng để nối các từ, các vế câu, các câu với nhau." },
+                            { label: "Từ đồng nghĩa:", options: ["Là những từ có nghĩa giống nhau hoặc gần giống nhau.", "Được sử dụng để nhấn mạnh hoặc làm nổi bật sự vật, hoạt động."], answer: "Là những từ có nghĩa giống nhau hoặc gần giống nhau." },
+                            { label: "Biện pháp điệp từ, điệp ngữ:", options: ["Được sử dụng để nhấn mạnh hoặc làm nổi bật sự vật, hoạt động, làm tăng tính biểu cảm.", "Là những từ dùng để xưng hô trong giao tiếp."], answer: "Được sử dụng để nhấn mạnh hoặc làm nổi bật sự vật, hoạt động, làm tăng tính biểu cảm." }
+                        ],
+                        vbtLocation: "VBT Trang 98 – Tiết 3–4 – Bài 1",
+                        vbtAnswer: "Nối đúng 4 cặp định nghĩa kiến thức tiếng Việt như bảng trên.",
+                        teacherTip: "Đây là phần hệ thống hoá lí thuyết trọng tâm thi Học kì I, GV cho cả lớp đồng thanh nhắc lại để khắc sâu."
+                    },
+                    {
+                        section: "TIẾT 3–4 & TIẾT 5 • BÀI 2, 3, 4",
+                        page: "VBT Trang 98 – 99",
+                        type: "single",
+                        prompt: "Tìm điệp từ trong đoạn thơ của Hoàng Khánh Trang (Bài 2 trang 98) và nêu đúng tác dụng:",
+                        passage: "“Có những nụ cười mang tên mùa xuân / Tươi mới, trong ngần / Nụ cười em lấp lánh từ hiên nhà đến lớp / Nụ cười như chồi non xanh mướt...”",
+                        options: [
+                            "A. Điệp từ 'mùa xuân' – Tả vẻ đẹp thiên nhiên mùa xuân.",
+                            "B. Điệp từ 'nụ cười' – Nhấn mạnh hình ảnh gợi nhắc niềm vui, sự hân hoan và hồn nhiên của trẻ thơ.",
+                            "C. Điệp từ 'lấp lánh' – Tả ánh nắng buổi sáng đến trường."
+                        ],
+                        correct: [1],
+                        vbtLocation: "VBT Trang 98 – 99 – Tiết 3–4 (Bài 2, 3, 4) & Tiết 5",
+                        vbtAnswer: "• <strong>Bài 2 (Trang 98):</strong> Gạch dưới điệp từ: <strong>nụ cười</strong> (3 lần). Tác dụng: <em>Nhấn mạnh hình ảnh gợi nhắc niềm vui, sự hân hoan và hồn nhiên của trẻ thơ.</em><br>• <strong>Bài 4 (Trang 99 - Đặt câu tham khảo):</strong><br>a. <strong>Vì</strong> các bạn lớp 5A rất chủ động tìm tòi, sáng tạo <strong>nên</strong> sản phẩm kĩ thuật mang những dấu ấn riêng độc đáo.<br>b. Các bạn học sinh <strong>không những</strong> yêu thích đọc báo <strong>mà còn</strong> tích cực chia sẻ, học hỏi lẫn nhau.",
+                        teacherTip: "Kết thúc tiết học, GV hướng dẫn HS hoàn thiện bài viết Tiết 5 trang 99 (Giới thiệu nhân vật có đóng góp cho cộng đồng trong cuốn sách, bài báo đã đọc)."
+                    }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // STATE & SOUND ENGINE (Tone.js)
+        // ==========================================
+        let state = {
+            currentLessonIdx: null,
+            currentQuestionIdx: 0,
+            totalStars: 0,
+            completedLessons: {}, // { lessonId: true }
+            answeredQuestions: {}, // { "lessonId_qIdx": true }
+            userSelections: [],
+            soundEnabled: true,
+            teacherGuideVisible: true,
+            timerInterval: null,
+            timeLeft: 90
+        };
+
+        let synth = null;
+        function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                synth = new Tone.PolySynth(Tone.Synth).toDestination();
+            }
+        }
+
+        function playSound(type) {
+            if (!state.soundEnabled) return;
+            try {
+                initAudio();
+                if (Tone.context.state !== 'running') Tone.start();
+                if (type === 'click') {
+                    synth.triggerAttackRelease("C5", "32n");
+                } else if (type === 'correct') {
+                    const now = Tone.now();
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("E5", "16n", now + 0.08);
+                    synth.triggerAttackRelease("G5", "8n", now + 0.16);
+                } else if (type === 'wrong') {
+                    const now = Tone.now();
+                    synth.triggerAttackRelease("E3", "16n", now);
+                    synth.triggerAttackRelease("D3", "8n", now + 0.12);
+                } else if (type === 'win') {
+                    const now = Tone.now();
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("E5", "16n", now + 0.1);
+                    synth.triggerAttackRelease("G5", "16n", now + 0.2);
+                    synth.triggerAttackRelease("C6", "4n", now + 0.3);
+                }
+            } catch (e) { /* Ignore audio errors */ }
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            const icon = document.getElementById('soundIcon');
+            icon.className = state.soundEnabled ? 'fa-solid fa-volume-high text-sky-600' : 'fa-solid fa-volume-xmark text-slate-400';
+        }
+
+        function toggleTeacherGuide() {
+            state.teacherGuideVisible = !state.teacherGuideVisible;
+            const label = document.getElementById('teacherModeLabel');
+            const vbtCol = document.getElementById('vbtGuideColumn');
+            const qCol = document.getElementById('questionColumn');
+
+            label.textContent = state.teacherGuideVisible ? "Gợi ý ghi VBT: BẬT" : "Gợi ý ghi VBT: TẮT";
+            if (state.teacherGuideVisible) {
+                vbtCol.classList.remove('hidden');
+                qCol.classList.replace('lg:col-span-12', 'lg:col-span-7');
+            } else {
+                vbtCol.classList.add('hidden');
+                qCol.classList.replace('lg:col-span-7', 'lg:col-span-12');
+            }
+        }
+
+        // ==========================================
+        // RENDER MAP VIEW
+        // ==========================================
+        function renderMap() {
+            const grid = document.getElementById('lessonGrid');
+            grid.innerHTML = '';
+
+            let completedCount = 0;
+
+            LESSONS.forEach((lesson, idx) => {
+                const isDone = !!state.completedLessons[lesson.id];
+                if (isDone) completedCount++;
+
+                const card = document.createElement('div');
+                card.className = `bg-white rounded-3xl p-5 card-shadow border-2 ${isDone ? 'border-emerald-300' : 'border-sky-100'} hover:border-sky-400 transition-all flex flex-col justify-between cursor-pointer group`;
+                card.onclick = () => startLesson(idx);
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-3 py-1 rounded-xl bg-gradient-to-r ${lesson.color} text-white font-extrabold text-xs shadow-sm">
+                                ${lesson.week}
+                            </span>
+                            <span class="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
+                                ${lesson.pages}
+                            </span>
+                        </div>
+                        <div class="flex items-start gap-3.5 mt-2">
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${lesson.color} text-white flex items-center justify-center text-xl shrink-0 shadow-md group-hover:scale-110 transition-transform">
+                                <i class="fa-solid ${lesson.icon}"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-extrabold text-slate-800 text-lg leading-snug group-hover:text-sky-600 transition-colors">
+                                    ${lesson.title}
+                                </h3>
+                                <p class="text-xs text-slate-500 font-semibold mt-1">${lesson.subtitle}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-xs font-bold ${isDone ? 'text-emerald-600' : 'text-sky-600'}">
+                            ${isDone ? '<i class="fa-solid fa-circle-check mr-1"></i>Đã hoàn thành' : `<i class="fa-solid fa-play-circle mr-1"></i>${lesson.questions.length} chặng thử thách`}
+                        </span>
+                        <span class="w-8 h-8 rounded-full bg-sky-50 group-hover:bg-sky-500 group-hover:text-white text-sky-600 flex items-center justify-center transition-colors">
+                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            document.getElementById('progressText').textContent = `${completedCount} / ${LESSONS.length} bài`;
+            document.getElementById('progressBar').style.width = `${(completedCount / LESSONS.length) * 100}%`;
+        }
+
+        function returnToMap() {
+            playSound('click');
+            stopTimer();
+            document.getElementById('gameView').classList.add('hidden');
+            document.getElementById('summaryView').classList.add('hidden');
+            document.getElementById('mapView').classList.remove('hidden');
+            renderMap();
+        }
+
+        // ==========================================
+        // LESSON & QUESTION ENGINE
+        // ==========================================
+        function startLesson(lessonIdx) {
+            playSound('click');
+            state.currentLessonIdx = lessonIdx;
+            state.currentQuestionIdx = 0;
+            state.userSelections = [];
+
+            document.getElementById('mapView').classList.add('hidden');
+            document.getElementById('summaryView').classList.add('hidden');
+            document.getElementById('gameView').classList.remove('hidden');
+
+            const lesson = LESSONS[lessonIdx];
+            document.getElementById('currentLessonBadge').textContent = lesson.week;
+            document.getElementById('currentLessonTitle').textContent = lesson.title;
+
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const lesson = LESSONS[state.currentLessonIdx];
+            const q = lesson.questions[state.currentQuestionIdx];
+            const qKey = `${lesson.id}_${state.currentQuestionIdx}`;
+            const isAlreadyAnswered = !!state.answeredQuestions[qKey];
+
+            // Render stepper dots
+            const dotsEl = document.getElementById('questionDots');
+            dotsEl.innerHTML = lesson.questions.map((_, i) => {
+                const done = !!state.answeredQuestions[`${lesson.id}_${i}`];
+                const active = i === state.currentQuestionIdx;
+                return `<button onclick="jumpToQuestion(${i})" class="w-8 h-8 rounded-xl font-extrabold text-xs transition-all ${
+                    active ? 'bg-sky-600 text-white scale-110 shadow' :
+                    done ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
+                }">${i + 1}</button>`;
+            }).join('');
+
+            // Header tags
+            document.getElementById('qSectionTag').textContent = q.section;
+            document.getElementById('qVbtPage').innerHTML = `<i class="fa-solid fa-bookmark text-rose-500 mr-1"></i> ${q.page}`;
+            document.getElementById('qText').textContent = q.prompt;
+
+            // Passage
+            const passageEl = document.getElementById('qPassage');
+            if (q.passage) {
+                passageEl.textContent = q.passage;
+                passageEl.classList.remove('hidden');
+            } else {
+                passageEl.classList.add('hidden');
+            }
+
+            // Reset feedback & buttons
+            const fb = document.getElementById('feedbackBanner');
+            fb.classList.add('hidden');
+            document.getElementById('prevBtn').disabled = state.currentQuestionIdx === 0;
+
+            if (isAlreadyAnswered) {
+                document.getElementById('checkAnswerBtn').classList.add('hidden');
+                document.getElementById('revealVbtBtn').classList.add('hidden');
+                document.getElementById('nextBtn').classList.remove('hidden');
+                document.getElementById('nextBtn').innerHTML = state.currentQuestionIdx === lesson.questions.length - 1
+                    ? 'Hoàn thành bài học <i class="fa-solid fa-flag-checkered ml-1.5"></i>'
+                    : 'Câu tiếp theo <i class="fa-solid fa-arrow-right ml-1.5"></i>';
+                showVbtGuide(q);
+            } else {
+                state.userSelections = [];
+                document.getElementById('checkAnswerBtn').classList.remove('hidden');
+                document.getElementById('revealVbtBtn').classList.remove('hidden');
+                document.getElementById('nextBtn').classList.add('hidden');
+                hideVbtGuide();
+            }
+
+            // Render interaction controls
+            const area = document.getElementById('interactionArea');
+            area.innerHTML = '';
+
+            if (q.type === 'single' || q.type === 'multi') {
+                q.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    const isCorrectOpt = q.correct.includes(idx);
+                    let extraStyle = 'bg-slate-50 hover:bg-sky-50 border-slate-200 text-slate-800';
+                    let iconHtml = q.type === 'multi'
+                        ? '<i class="fa-regular fa-square text-slate-400 text-lg"></i>'
+                        : '<i class="fa-regular fa-circle text-slate-400 text-lg"></i>';
+
+                    if (isAlreadyAnswered && isCorrectOpt) {
+                        extraStyle = 'bg-emerald-50 border-emerald-400 text-emerald-900 font-extrabold';
+                        iconHtml = '<i class="fa-solid fa-circle-check text-emerald-500 text-lg"></i>';
+                    }
+
+                    btn.className = `option-btn w-full text-left p-4 rounded-2xl border-2 font-bold text-sm sm:text-base flex items-center gap-3 transition-all ${extraStyle}`;
+                    btn.dataset.idx = idx;
+                    btn.innerHTML = `<span class="shrink-0">${iconHtml}</span><span>${opt}</span>`;
+                    if (!isAlreadyAnswered) {
+                        btn.onclick = () => selectOption(idx, q.type);
+                    }
+                    area.appendChild(btn);
+                });
+            } else if (q.type === 'fill') {
+                q.blanks.forEach((blank, bIdx) => {
+                    const row = document.createElement('div');
+                    row.className = 'p-3.5 rounded-2xl bg-slate-50 border-2 border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+                    
+                    const optionsHtml = blank.options.map(o => 
+                        `<option value="${o}" ${isAlreadyAnswered && o === blank.answer ? 'selected' : ''}>${o}</option>`
+                    ).join('');
+
+                    row.innerHTML = `
+                        <label class="font-bold text-sm text-slate-700">${blank.label}</label>
+                        <select data-bidx="${bIdx}" ${isAlreadyAnswered ? 'disabled' : ''} class="fill-select px-3 py-2 rounded-xl border-2 ${isAlreadyAnswered ? 'border-emerald-400 bg-emerald-50 text-emerald-900 font-extrabold' : 'border-sky-300 bg-white text-slate-800 font-bold'} text-sm focus:outline-none focus:border-sky-500">
+                            <option value="">-- Chọn đáp án --</option>
+                            ${optionsHtml}
+                        </select>
+                    `;
+                    area.appendChild(row);
+                });
+            }
+        }
+
+        function selectOption(idx, type) {
+            playSound('click');
+            if (type === 'single') {
+                state.userSelections = [idx];
+            } else {
+                const pos = state.userSelections.indexOf(idx);
+                if (pos > -1) state.userSelections.splice(pos, 1);
+                else state.userSelections.push(idx);
+            }
+
+            // Update UI
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(btn => {
+                const bIdx = parseInt(btn.dataset.idx);
+                const selected = state.userSelections.includes(bIdx);
+                const iconSpan = btn.querySelector('span:first-child');
+                if (selected) {
+                    btn.className = 'option-btn w-full text-left p-4 rounded-2xl border-2 font-extrabold text-sm sm:text-base flex items-center gap-3 transition-all bg-sky-100 border-sky-500 text-sky-950 shadow-sm';
+                    iconSpan.innerHTML = type === 'multi'
+                        ? '<i class="fa-solid fa-square-check text-sky-600 text-lg"></i>'
+                        : '<i class="fa-solid fa-circle-dot text-sky-600 text-lg"></i>';
+                } else {
+                    btn.className = 'option-btn w-full text-left p-4 rounded-2xl border-2 font-bold text-sm sm:text-base flex items-center gap-3 transition-all bg-slate-50 hover:bg-sky-50 border-slate-200 text-slate-800';
+                    iconSpan.innerHTML = type === 'multi'
+                        ? '<i class="fa-regular fa-square text-slate-400 text-lg"></i>'
+                        : '<i class="fa-regular fa-circle text-slate-400 text-lg"></i>';
+                }
+            });
+        }
+
+        function checkCurrentAnswer() {
+            const lesson = LESSONS[state.currentLessonIdx];
+            const q = lesson.questions[state.currentQuestionIdx];
+            let isCorrect = false;
+
+            if (q.type === 'single' || q.type === 'multi') {
+                if (state.userSelections.length === 0) {
+                    showFeedback(false, "Chưa chọn đáp án!", "Thầy/Cô mời một bạn học sinh chọn đáp án trước khi kiểm tra nhé.");
+                    return;
+                }
+                const sortedUser = [...state.userSelections].sort().join(',');
+                const sortedCorrect = [...q.correct].sort().join(',');
+                isCorrect = sortedUser === sortedCorrect;
+            } else if (q.type === 'fill') {
+                const selects = document.querySelectorAll('.fill-select');
+                let allFilled = true;
+                let allRight = true;
+                selects.forEach(sel => {
+                    const bIdx = parseInt(sel.dataset.bidx);
+                    if (!sel.value) allFilled = false;
+                    if (sel.value !== q.blanks[bIdx].answer) allRight = false;
+                });
+                if (!allFilled) {
+                    showFeedback(false, "Chưa chọn đủ các ô!", "Các em hãy chọn đầy đủ tất cả các ô trống rồi mới kiểm tra nhé.");
+                    return;
+                }
+                isCorrect = allRight;
+            }
+
+            if (isCorrect) {
+                playSound('correct');
+                const qKey = `${lesson.id}_${state.currentQuestionIdx}`;
+                if (!state.answeredQuestions[qKey]) {
+                    state.answeredQuestions[qKey] = true;
+                    state.totalStars += 10;
+                    document.getElementById('totalStars').textContent = state.totalStars;
+                }
+                showFeedback(true, "Chính xác! (+10 ⭐)", "Cả lớp thưởng cho bạn một tràng pháo tay nào! Bây giờ các em hãy mở VBT và ghi đáp án bên phải nhé.");
+                renderQuestion(); // Lock & show VBT
+            } else {
+                playSound('wrong');
+                showFeedback(false, "Chưa chính xác rồi!", "Các em hãy đọc kĩ lại đoạn văn trong SGK/VBT và suy nghĩ thêm một chút nhé!");
+            }
+        }
+
+        function revealAnswerDirectly() {
+            playSound('click');
+            const lesson = LESSONS[state.currentLessonIdx];
+            const qKey = `${lesson.id}_${state.currentQuestionIdx}`;
+            state.answeredQuestions[qKey] = true;
+            renderQuestion();
+            showFeedback(true, "Đã mở đáp án chữa bài!", "Thầy/Cô hướng dẫn học sinh đối chiếu và ghi vào VBT theo khung bên phải.");
+        }
+
+        function showFeedback(success, title, desc) {
+            const fb = document.getElementById('feedbackBanner');
+            const icon = document.getElementById('feedbackIcon');
+            const titleEl = document.getElementById('feedbackTitle');
+            const descEl = document.getElementById('feedbackDesc');
+
+            fb.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-900', 'bg-rose-50', 'border-rose-300', 'text-rose-900');
+            if (success) {
+                fb.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+                icon.innerHTML = '<i class="fa-solid fa-face-laugh-beam text-emerald-500"></i>';
+            } else {
+                fb.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-900');
+                icon.innerHTML = '<i class="fa-solid fa-circle-exclamation text-rose-500"></i>';
+            }
+            titleEl.textContent = title;
+            descEl.textContent = desc;
+        }
+
+        function showVbtGuide(q) {
+            document.getElementById('vbtContentHidden').classList.add('hidden');
+            document.getElementById('vbtContentRevealed').classList.remove('hidden');
+            document.getElementById('vbtLockBadge').innerHTML = '<i class="fa-solid fa-lock-open mr-1"></i> Đã mở hướng dẫn';
+            document.getElementById('vbtLockBadge').className = 'px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-xs';
+
+            document.getElementById('vbtExactLocation').innerHTML = `<i class="fa-solid fa-book mr-1"></i> ${q.vbtLocation}`;
+            document.getElementById('vbtModelText').innerHTML = q.vbtAnswer;
+            document.getElementById('vbtTeacherTip').innerHTML = `<i class="fa-solid fa-chalkboard-user text-sky-600 mr-1"></i> <strong>Lưu ý giảng bài:</strong> ${q.teacherTip}`;
+        }
+
+        function hideVbtGuide() {
+            document.getElementById('vbtContentHidden').classList.remove('hidden');
+            document.getElementById('vbtContentRevealed').classList.add('hidden');
+            document.getElementById('vbtLockBadge').innerHTML = '<i class="fa-solid fa-lock mr-1"></i> Chờ trả lời';
+            document.getElementById('vbtLockBadge').className = 'px-2.5 py-1 rounded-lg bg-amber-200/80 text-amber-900 font-bold text-xs';
+        }
+
+        function prevQuestion() {
+            if (state.currentQuestionIdx > 0) {
+                playSound('click');
+                state.currentQuestionIdx--;
+                renderQuestion();
+            }
+        }
+
+        function jumpToQuestion(idx) {
+            playSound('click');
+            state.currentQuestionIdx = idx;
+            renderQuestion();
+        }
+
+        function nextQuestion() {
+            const lesson = LESSONS[state.currentLessonIdx];
+            if (state.currentQuestionIdx < lesson.questions.length - 1) {
+                playSound('click');
+                state.currentQuestionIdx++;
+                renderQuestion();
+            } else {
+                // Lesson completed!
+                playSound('win');
+                stopTimer();
+                state.completedLessons[lesson.id] = true;
+                document.getElementById('gameView').classList.add('hidden');
+                document.getElementById('summaryView').classList.remove('hidden');
+                document.getElementById('summaryLessonName').textContent = `Tuyệt vời! Cả lớp đã hoàn thành ${lesson.week}`;
+                document.getElementById('summaryStars').textContent = `${state.totalStars} ⭐`;
+
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+                }
+            }
+        }
+
+        // ==========================================
+        // CLASSROOM TIMER
+        // ==========================================
+        function startTimer(seconds) {
+            playSound('click');
+            stopTimer();
+            state.timeLeft = seconds;
+            updateTimerDisplay();
+            state.timerInterval = setInterval(() => {
+                state.timeLeft--;
+                updateTimerDisplay();
+                if (state.timeLeft <= 0) {
+                    stopTimer();
+                    playSound('win');
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (state.timerInterval) {
+                clearInterval(state.timerInterval);
+                state.timerInterval = null;
+            }
+        }
+
+        function updateTimerDisplay() {
+            const m = Math.floor(state.timeLeft / 60).toString().padStart(2, '0');
+            const s = (state.timeLeft % 60).toString().padStart(2, '0');
+            document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            renderMap();
+        };
+    </script>
+</body>
+</html>
